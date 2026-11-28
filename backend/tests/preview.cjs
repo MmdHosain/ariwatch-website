@@ -14,7 +14,7 @@ const { PostgresWatchRepository } = require('../dist/infrastructure/repositories
   await mkdir(dirname(dataDirectory), { recursive: true });
   const pg = new PGlite(dataDirectory);
   await require('./helpers/schema.cjs').applySchema(pg);
-  await pg.exec(await readFile(join(__dirname, '../src/infrastructure/database/init.sql'), 'utf8'));
+  if (process.env.SEED_CATALOG === 'true') await pg.exec(await readFile(join(__dirname, '../src/infrastructure/database/init.sql'), 'utf8'));
   const adapter = executor => async (sql, params = []) => {
     if (sql.includes('pg_advisory_xact_lock')) return { rows: [], rowCount: 1 };
     const result = await executor.query(sql, params);

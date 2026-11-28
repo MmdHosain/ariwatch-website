@@ -48,7 +48,7 @@ export async function initDb(): Promise<void> {
   await transaction(async client => {
     await client.query("SELECT pg_advisory_xact_lock(hashtext('watch-shop-schema'))");
     await applySchema(client);
-    if (process.env.SEED_CATALOG !== 'false') await client.query(seeds);
+    if (process.env.SEED_CATALOG === 'true') await client.query(seeds);
     const admins = (process.env.ADMIN_MOBILES ?? (process.env.NODE_ENV === 'production' ? '' : '09123456789'))
       .split(',').map(m => m.trim()).filter(Boolean).map(mobileNumber);
     await client.query("UPDATE users SET role='admin' WHERE mobile=ANY($1::text[])", [admins]);
