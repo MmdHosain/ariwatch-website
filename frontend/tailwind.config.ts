@@ -22,9 +22,10 @@ const config: Config = {
         widest: '.25em',
       },
       fontFamily: {
-        sans: ['Manrope', 'Vazirmatn', 'VazirmatnLocal', 'sans-serif'],
+        sans: ['Manrope', '"Dibaj FaNum"', 'Vazirmatn', 'VazirmatnLocal', 'sans-serif'],
         inter: ['Manrope', 'var(--font-inter)', 'InterLocal', 'system-ui', 'sans-serif'],
-        vazir: ['Vazirmatn', 'var(--font-vazir)', 'VazirmatnLocal', 'Tahoma', 'sans-serif'],
+        dibaj: ['"Dibaj FaNum"', 'var(--font-dibaj)', 'Tahoma', 'Arial', 'sans-serif'],
+        vazir: ['"Dibaj FaNum"', 'var(--font-vazir)', 'Tahoma', 'sans-serif'],
         manrope: ['Manrope', '"Avenir Next"', '"Helvetica Neue"', 'Arial', 'sans-serif'],
         serif: ['Didot', '"Bodoni MT"', '"Times New Roman"', 'Georgia', 'serif'],
       },

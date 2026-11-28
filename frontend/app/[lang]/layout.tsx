@@ -29,7 +29,7 @@ export default async function RootLayout({
 
   return (
     <html lang={lang} dir={isFa ? 'rtl' : 'ltr'}>
-      <body className={`${isFa ? 'font-vazir' : 'font-inter'} bg-white text-ariwatch-black`}>
+      <body className={`${isFa ? 'font-dibaj' : 'font-inter'} bg-white text-ariwatch-black`}>
         <CartProvider>
           <CollectionProvider>
             <Suspense fallback={null}>

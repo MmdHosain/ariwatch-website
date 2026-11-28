@@ -10,6 +10,7 @@ import { DEFAULT_STOREFRONT_CONFIG, type HeaderConfig, type HeroStyle } from "..
 import { buildMegaSections, DesktopMegaBar } from "./header/MegaMenu";
 import { SearchDrawer } from "./header/SearchDrawer";
 import { FullMenuDrawer } from "./header/FullMenuDrawer";
+import { BrandLogo } from "./BrandLogo";
 
 interface HeaderProps {
   lang: 'en' | 'fa';
@@ -65,7 +66,7 @@ export function Header({ lang, dict, isFa, config, heroStyle = 'ariwatch' }: Hea
     ? 'bg-transparent border-transparent'
     : 'bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-[0_1px_3px_rgba(0,0,0,0.04)]';
   const textColor = isOverlay ? 'text-white' : 'text-ariwatch-black hover:text-ariwatch-red';
-  const logoColor = '#d91424';
+  const logoColor = '#9e1b1e';
   const megaSections = buildMegaSections(lang, dict, cfg);
 
   return (
@@ -101,13 +102,14 @@ export function Header({ lang, dict, isFa, config, heroStyle = 'ariwatch' }: Hea
             )}
           </div>
 
-          <div className="flex-1 text-center">
+          <div className="flex-1 flex justify-center">
             <Link
               href={`/${lang}`}
-              className="inline-block text-xl md:text-2xl font-bold tracking-[0.24em] font-serif transition-transform hover:scale-[1.01]"
+              className="inline-flex items-center justify-center transition-transform hover:scale-[1.02]"
               style={{ color: logoColor }}
+              aria-label="ARIWATCH"
             >
-              ARIWATCH
+              <BrandLogo className="h-11 md:h-14 w-auto" />
             </Link>
           </div>
 
