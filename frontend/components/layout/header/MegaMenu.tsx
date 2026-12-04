@@ -12,54 +12,49 @@ export interface MegaSection {
 
 export function buildMegaSections(lang: string, dict: any, config: HeaderConfig): MegaSection[] {
   const m = dict.header.mega || {};
+  const h = dict.header || {};
   return [
     {
-      key: "watches", enabled: config.showWatchesMenu, label: dict.header.watches, href: `/${lang}/watches`,
+      key: "watches",
+      enabled: config.showWatchesMenu,
+      label: h.watches || (lang === "fa" ? "ساعت‌ها" : "WATCHES"),
+      href: `/${lang}/watches`,
       items: [
         { label: m.allWatches || "ALL WATCHES", href: `/${lang}/watches` },
-        { label: m.inStock || "IN STOCK", href: `/${lang}/watches?category=original` },
         { label: m.men || "MEN", href: `/${lang}/watches?q=men` },
         { label: m.women || "WOMEN", href: `/${lang}/watches?q=women` },
+        { label: m.compareWatches || "COMPARE WATCHES", href: `/${lang}/compare` },
       ],
     },
     {
-      key: "original", enabled: config.showOriginalMenu, label: dict.header.original, href: `/${lang}/watches?category=original`,
-      items: [
-        { label: m.allOriginal || "ALL ORIGINAL WATCHES", href: `/${lang}/watches?category=original` },
-        { label: m.originalInStock || "ORIGINAL IN STOCK", href: `/${lang}/watches?category=original` },
-        { label: m.originalMen || "ORIGINAL MEN", href: `/${lang}/watches?category=original&q=men` },
-        { label: m.originalWomen || "ORIGINAL WOMEN", href: `/${lang}/watches?category=original&q=women` },
-        { label: m.originalBrands || "ORIGINAL BRANDS", href: `/${lang}/watches?category=original` },
-      ],
-    },
-    {
-      key: "highcopy", enabled: config.showHighCopyMenu, label: dict.header.highCopy, href: `/${lang}/watches?category=highcopy`,
+      key: "highcopy",
+      enabled: config.showHighCopyMenu,
+      label: h.highCopy || (lang === "fa" ? "های‌کپی" : "HIGH COPY"),
+      href: `/${lang}/watches?category=highcopy`,
       items: [
         { label: m.allHighCopy || "ALL HIGH COPY WATCHES", href: `/${lang}/watches?category=highcopy` },
-        { label: m.highCopyInStock || "HIGH COPY IN STOCK", href: `/${lang}/watches?category=highcopy` },
         { label: m.highCopyMen || "HIGH COPY MEN", href: `/${lang}/watches?category=highcopy&q=men` },
         { label: m.highCopyWomen || "HIGH COPY WOMEN", href: `/${lang}/watches?category=highcopy&q=women` },
-        { label: m.highCopyBrands || "HIGH COPY BRANDS", href: `/${lang}/watches?category=highcopy` },
+        { label: m.highCopyOrder || "CUSTOM HIGH COPY", href: `/${lang}/concierge` },
       ],
     },
     {
-      key: "custom", enabled: config.showCustomOrderMenu, label: dict.header.customOrder, href: `/${lang}/concierge`,
+      key: "original",
+      enabled: config.showOriginalMenu,
+      label: h.original || (lang === "fa" ? "اورجینال" : "ORIGINAL"),
+      href: `/${lang}/watches?category=original`,
       items: [
-        { label: m.originalOrder || "ORIGINAL ORDER", href: `/${lang}/concierge` },
-        { label: m.highCopyOrder || "HIGH COPY ORDER", href: `/${lang}/concierge` },
-        { label: m.requestModel || "REQUEST A MODEL", href: `/${lang}/concierge` },
-        { label: m.priceAvailability || "PRICE & AVAILABILITY", href: `/${lang}/concierge` },
+        { label: m.allOriginal || "ALL ORIGINAL WATCHES", href: `/${lang}/watches?category=original` },
+        { label: m.originalMen || "ORIGINAL MEN", href: `/${lang}/watches?category=original&q=men` },
+        { label: m.originalWomen || "ORIGINAL WOMEN", href: `/${lang}/watches?category=original&q=women` },
+        { label: m.originalOrder || "CUSTOM ORIGINAL", href: `/${lang}/concierge` },
       ],
     },
     {
-      key: "brands", enabled: config.showBrandsMenu, label: dict.header.brands, href: `/${lang}/watches`,
-      items: [
-        { label: m.originalBrands || "ORIGINAL BRANDS", href: `/${lang}/watches?category=original` },
-        { label: m.highCopyBrands || "HIGH COPY BRANDS", href: `/${lang}/watches?category=highcopy` },
-      ],
-    },
-    {
-      key: "guide", enabled: config.showBuyingGuideMenu, label: dict.header.buyingGuide, href: `/${lang}/support`,
+      key: "guide",
+      enabled: config.showBuyingGuideMenu,
+      label: h.buyingGuide || (lang === "fa" ? "راهنمای خرید" : "BUYING GUIDE"),
+      href: `/${lang}/support`,
       items: [
         { label: m.originalVsHighCopy || "ORIGINAL VS HIGH COPY", href: `/${lang}/support` },
         { label: m.purchaseGuide || "PURCHASE GUIDE", href: `/${lang}/support` },
@@ -67,38 +62,65 @@ export function buildMegaSections(lang: string, dict: any, config: HeaderConfig)
         { label: m.faq || "FAQ", href: `/${lang}/support` },
       ],
     },
+    {
+      key: "world",
+      enabled: config.showJournalMenu,
+      label: h.worldOfAriwatch || (lang === "fa" ? "دنیای آری‌واچ" : "WORLD OF ARIWATCH"),
+      href: `/${lang}/story`,
+      items: [
+        { label: m.brandStory || "BRAND STORY", href: `/${lang}/story` },
+        { label: m.journal || "JOURNAL & REVIEWS", href: `/${lang}/blog` },
+        { label: m.arashCompany || "ARASH ARIA RAD CO.", href: `/${lang}/story/company` },
+        { label: m.behindTheScenes || "BEHIND THE SCENES", href: `/${lang}/story/behind-the-scenes` },
+      ],
+    },
   ].filter(section => section.enabled);
 }
 
-export function DesktopMegaBar({ lang, dict, config }: { lang: string; dict: any; config: HeaderConfig }) {
-  if (!config.showMegaMenu) return null;
-  const sections = buildMegaSections(lang, dict, config);
-  if (!sections.length && !config.showJournalMenu) return null;
+export function DesktopMegaBar({
+  sections,
+  isFa,
+  textColor,
+  showDropdown,
+}: {
+  sections: MegaSection[];
+  isFa: boolean;
+  textColor: string;
+  showDropdown: boolean;
+}) {
+  if (!sections.length) return null;
   return (
-    <nav aria-label="Main categories" className="hidden lg:flex justify-center items-center gap-8 border-t border-gray-100 py-2.5 px-6 bg-white/95">
+    <nav
+      aria-label="Primary"
+      dir={isFa ? "rtl" : "ltr"}
+      className="hidden md:flex items-center justify-center gap-7 lg:gap-9 pb-3 pt-0.5"
+    >
       {sections.map(sec => (
         <div key={sec.key} className="relative group py-1">
-          <Link href={sec.href} className="text-[11px] font-bold tracking-[0.2em] uppercase text-ariwatch-black group-hover:text-ariwatch-red transition-colors">
+          <Link
+            href={sec.href}
+            className={`text-[11px] font-medium tracking-[0.16em] uppercase transition-colors ${textColor}`}
+          >
             {sec.label}
           </Link>
-          <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-200 absolute top-full start-0 pt-2 z-50 min-w-56">
-            <ul className="bg-white border border-gray-200 shadow-xl py-3 px-4 space-y-2.5">
-              {sec.items.map(item => (
-                <li key={item.label}>
-                  <Link href={item.href} className="block text-[11px] tracking-widest uppercase text-gray-600 hover:text-ariwatch-red transition-colors whitespace-nowrap">
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {showDropdown && sec.items.length > 0 && (
+            <div className="invisible opacity-0 translate-y-1 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:visible group-focus-within:opacity-100 group-focus-within:translate-y-0 transition-all duration-200 absolute top-full start-0 pt-2.5 z-50 min-w-56">
+              <ul className="bg-white border border-gray-100 shadow-2xl py-3.5 px-5 space-y-2.5">
+                {sec.items.map(item => (
+                  <li key={item.label}>
+                    <Link
+                      href={item.href}
+                      className="block text-[11px] tracking-[0.12em] uppercase text-gray-600 hover:text-ariwatch-red transition-colors whitespace-nowrap"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       ))}
-      {config.showJournalMenu && (
-        <Link href={`/${lang}/blog`} className="text-[11px] font-bold tracking-[0.2em] uppercase text-ariwatch-black hover:text-ariwatch-red transition-colors">
-          {lang === 'fa' ? 'مجله' : 'JOURNAL'}
-        </Link>
-      )}
     </nav>
   );
 }

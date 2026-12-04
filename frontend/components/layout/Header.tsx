@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { AuthModal } from "../auth/AuthModal";
 import { authService } from "../../services/auth.service";
 import { useCart } from "../../context/CartContext";
@@ -29,7 +29,6 @@ export function Header({ lang, dict, isFa, config, heroStyle = 'ariwatch' }: Hea
   const [isAdmin, setIsAdmin] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const { cartItems } = useCart();
 
   const isHome = /^\/(en|fa)\/?$/.test(pathname || '');
@@ -65,99 +64,84 @@ export function Header({ lang, dict, isFa, config, heroStyle = 'ariwatch' }: Hea
   const headerBg = isOverlay
     ? 'bg-transparent border-transparent'
     : 'bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-[0_1px_3px_rgba(0,0,0,0.04)]';
-  const textColor = isOverlay ? 'text-white' : 'text-ariwatch-black hover:text-ariwatch-red';
-  const logoColor = '#9e1b1e';
+  const textColor = isOverlay ? 'text-white hover:text-white/80' : 'text-ariwatch-black hover:text-ariwatch-red';
   const megaSections = buildMegaSections(lang, dict, cfg);
 
   return (
     <>
-      <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-[background-color,border-color,box-shadow] duration-300 ${headerBg}`}
-        dir="ltr"
-      >
-        <div className="max-w-[1440px] mx-auto px-6 md:px-12 h-16 md:h-20 flex items-center justify-between">
+      <header className={`fixed top-0 left-0 right-0 z-50 transition-[background-color,border-color,box-shadow] duration-300 ${headerBg}`} dir={isFa ? "rtl" : "ltr"}>
+        <div className="max-w-[1440px] mx-auto px-6 md:px-12 h-14 md:h-16 flex items-center justify-between">
           <div className="flex-1 flex items-center gap-5">
-            <button
-              type="button"
-              onClick={() => setIsMenuOpen(true)}
-              className={`flex items-center gap-2.5 text-[11px] font-bold tracking-[0.18em] uppercase transition-colors ${textColor}`}
-              aria-label={dict.header.menu}
-            >
+            <button type="button" onClick={() => setIsMenuOpen(true)} className={`md:hidden flex items-center gap-2 text-[11px] font-bold tracking-[0.18em] uppercase transition-colors ${textColor}`} aria-label={dict.header.menu}>
               <span className="flex flex-col gap-1 w-4" aria-hidden="true">
                 <span className={`block h-[1.5px] w-4 ${isOverlay ? 'bg-white' : 'bg-ariwatch-black'}`} />
                 <span className={`block h-[1.5px] w-4 ${isOverlay ? 'bg-white' : 'bg-ariwatch-black'}`} />
                 <span className={`block h-[1.5px] w-3 ${isOverlay ? 'bg-white' : 'bg-ariwatch-black'}`} />
               </span>
-              <span className="hidden sm:inline">{dict.header.menu}</span>
             </button>
+            <Link href={`/${lang}/concierge`} className={`hidden md:inline text-[10px] font-medium tracking-[0.18em] uppercase transition-colors ${textColor}`}>
+              {dict.header.customOrder || (isFa ? "سفارش اختصاصی" : "CUSTOM ORDER")}
+            </Link>
             {cfg.showWhatsapp && (
-              <a
-                href={cfg.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`hidden lg:inline text-[11px] font-bold tracking-[0.18em] uppercase transition-colors ${textColor}`}
-              >
-                {dict.header.contactWhatsapp || 'WHATSAPP'}
+              <a href={cfg.whatsappUrl} target="_blank" rel="noopener noreferrer" className={`hidden md:inline text-[10px] font-medium tracking-[0.18em] uppercase transition-colors ${textColor}`}>
+                {dict.header.expertAdvice || (isFa ? "مشاوره کارشناسی" : "EXPERT ADVICE")}
               </a>
             )}
           </div>
 
           <div className="flex-1 flex justify-center">
-            <Link
-              href={`/${lang}`}
-              className="inline-flex items-center justify-center transition-transform hover:scale-[1.02]"
-              style={{ color: logoColor }}
-              aria-label="ARIWATCH"
-            >
-              <BrandLogo className="h-11 md:h-14 w-auto" />
+            <Link href={`/${lang}`} className="inline-flex items-center justify-center transition-transform hover:scale-[1.02]" style={{ color: '#9e1b1e' }} aria-label="ARIWATCH">
+              <BrandLogo className="h-10 md:h-12 w-auto" />
             </Link>
           </div>
 
-          <div className="flex-1 flex justify-end items-center gap-4 md:gap-6">
-            {cfg.showLanguageToggle && (
-              <Link
-                href={languagePath + (searchParams.toString() ? `?${searchParams.toString()}` : '')}
-                hrefLang={targetLanguage}
-                className={`hidden sm:inline text-[11px] font-bold tracking-widest uppercase ${textColor}`}
-                aria-label={isFa ? 'English' : 'فارسی'}
-              >
-                {isFa ? 'EN' : 'فا'}
-              </Link>
-            )}
+          <div className="flex-1 flex justify-end items-center gap-4 md:gap-5">
             {cfg.showSearch && (
-              <button
-                type="button"
-                onClick={() => setIsSearchOpen(true)}
-                className={`text-[11px] font-bold tracking-[0.18em] uppercase transition-colors ${textColor}`}
-                aria-label="Search"
-              >
-                {dict.header.search}
+              <button type="button" onClick={() => setIsSearchOpen(true)} className={`p-1 transition-colors ${textColor}`} aria-label={dict.header.search}>
+                <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-3.5-3.5" strokeLinecap="round" />
+                </svg>
               </button>
             )}
+            <Link href={`/${lang}/wishlist`} className={`p-1 transition-colors ${textColor}`} aria-label={dict.header.wishlist || (isFa ? "علاقه‌مندی‌ها" : "Wishlist")}>
+              <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+              </svg>
+            </Link>
             {cfg.showAccount && (
               isAuthenticated ? (
-                <Link href={`/${lang}/orders`} className={`hidden md:inline text-[11px] font-bold tracking-[0.18em] uppercase ${textColor}`}>
-                  {dict.header.account}
+                <Link href={`/${lang}/orders`} className={`relative p-1 transition-colors ${textColor}`} aria-label={dict.header.account}>
+                  <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                  <span className="absolute top-0.5 end-0.5 w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
                 </Link>
               ) : (
-                <button type="button" onClick={() => setIsAuthModalOpen(true)} className={`hidden md:inline text-[11px] font-bold tracking-[0.18em] uppercase ${textColor}`}>
-                  {dict.header.account}
+                <button type="button" onClick={() => setIsAuthModalOpen(true)} className={`p-1 transition-colors ${textColor}`} aria-label={dict.header.account}>
+                  <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
                 </button>
               )
             )}
-            {cfg.showCart && (
-              <Link href={`/${lang}/cart`} className={`flex items-center gap-1.5 text-[11px] font-bold tracking-[0.18em] uppercase ${textColor}`} aria-label="Cart">
-                <span>{dict.header.cart}</span>
-                {cartCount > 0 && (
-                  <span className="w-4 h-4 bg-ariwatch-red text-white text-[9px] font-bold flex items-center justify-center rounded-full">
-                    {cartCount}
-                  </span>
-                )}
+            {cfg.showCart && cartCount > 0 && (
+              <Link href={`/${lang}/cart`} className={`relative p-1 transition-colors ${textColor}`} aria-label={dict.header.cart}>
+                <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 7h12l1 13H5L6 7z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 7V5a3 3 0 0 1 6 0v2" />
+                </svg>
+                <span className="absolute -top-1 -end-1.5 w-4 h-4 bg-ariwatch-red text-white text-[9px] font-bold flex items-center justify-center rounded-full">
+                  {cartCount}
+                </span>
               </Link>
             )}
           </div>
         </div>
-        {!isOverlay && <DesktopMegaBar lang={lang} dict={dict} config={cfg} />}
+
+        <DesktopMegaBar sections={megaSections} isFa={isFa} textColor={textColor} showDropdown={cfg.showMegaMenu} />
       </header>
 
       <FullMenuDrawer

@@ -11,12 +11,12 @@ interface EditorialSliderProps {
   lang: 'en' | 'fa';
   dict: any;
   isFa: boolean;
-  config?: EditorialConfig;
+  config?: EditorialConfig; mediaFiles?: string[];
 }
 
 const BRAND_KEYS: EditorialBrandKey[] = ['cartier', 'rolex', 'omega', 'patek', 'swatch'];
 
-export function EditorialSlider({ lang, dict, isFa, config }: EditorialSliderProps) {
+export function EditorialSlider({ lang, dict, isFa, config, mediaFiles }: EditorialSliderProps) {
   const cfg = config || DEFAULT_STOREFRONT_CONFIG.editorial;
   const [currentSlide, setCurrentSlide] = useState(0);
   if (!cfg.enabled) return null;
@@ -59,7 +59,7 @@ export function EditorialSlider({ lang, dict, isFa, config }: EditorialSliderPro
               brand={activeSlide.brand}
               currentSlide={safeIndex}
               showVideo={cfg.showVideo}
-              videoUrl={cfg.videoUrl}
+              videoUrl={cfg.videoUrl} mediaFiles={mediaFiles}
             />
           </div>
         )}

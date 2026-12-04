@@ -17,9 +17,10 @@ interface HeroSectionProps {
   isFa: boolean;
   heroStyle?: HeroStyle;
   config?: HeroConfig;
+  mediaFiles?: string[];
 }
 
-export function HeroSection({ lang, dict, isFa, heroStyle = "watch-photos", config }: HeroSectionProps) {
+export function HeroSection({ lang, dict, isFa, heroStyle = "watch-photos", config, mediaFiles }: HeroSectionProps) {
   const cfg = config || DEFAULT_STOREFRONT_CONFIG.hero;
   const classic = heroStyle === "classic-clock";
   const slides = classic ? CLASSIC_HERO_SLIDES : HERO_SLIDES;
@@ -27,7 +28,7 @@ export function HeroSection({ lang, dict, isFa, heroStyle = "watch-photos", conf
 
   if (!cfg.enabled) return null;
   if (heroStyle === "ariwatch") {
-    return <AriWatchHero lang={lang} dict={dict} isFa={isFa} config={cfg} />;
+    return <AriWatchHero lang={lang} dict={dict} isFa={isFa} config={cfg} mediaFiles={mediaFiles} />;
   }
 
   return (

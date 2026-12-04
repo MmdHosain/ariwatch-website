@@ -23,8 +23,8 @@
     "mega": {
       "allWatches": "همه ساعت‌ها",
       "inStock": "موجود در انبار",
-      "men": "مردانه",
-      "women": "زنانه",
+      "men": "ساعت‌های مردانه",
+      "women": "ساعت‌های زنانه",
       "allOriginal": "همه ساعت‌های اورجینال",
       "originalInStock": "اورجینال موجود",
       "originalMen": "اورجینال مردانه",
@@ -35,15 +35,23 @@
       "highCopyMen": "های‌کپی مردانه",
       "highCopyWomen": "های‌کپی زنانه",
       "highCopyBrands": "برندهای های‌کپی",
-      "originalOrder": "سفارش اورجینال",
-      "highCopyOrder": "سفارش های‌کپی",
+      "originalOrder": "سفارش اختصاصی اورجینال",
+      "highCopyOrder": "سفارش اختصاصی های‌کپی",
       "requestModel": "درخواست مدل خاص",
       "priceAvailability": "قیمت و موجودی",
       "originalVsHighCopy": "تفاوت اصل و های‌کپی",
       "purchaseGuide": "راهنمای خرید",
       "shippingPayment": "ارسال و پرداخت",
-      "faq": "سوالات متداول"
-    }
+      "faq": "سوالات متداول",
+      "compareWatches": "مقایسه ساعت‌ها",
+      "brandStory": "داستان آری‌واچ",
+      "journal": "مجله و بررسی‌ها",
+      "arashCompany": "شرکت آرش آریا راد",
+      "behindTheScenes": "پشت صحنه و مدل‌های جدید"
+    },
+    "expertAdvice": "مشاوره کارشناسی",
+    "worldOfAriwatch": "دنیای آری‌واچ",
+    "wishlist": "علاقه‌مندی‌ها"
   },
   "auth": {
     "title": "ورود یا ثبت‌نام",

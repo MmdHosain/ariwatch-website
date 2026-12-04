@@ -35,15 +35,23 @@
       "highCopyMen": "HIGH COPY MEN",
       "highCopyWomen": "HIGH COPY WOMEN",
       "highCopyBrands": "HIGH COPY BRANDS",
-      "originalOrder": "ORIGINAL ORDER",
-      "highCopyOrder": "HIGH COPY ORDER",
+      "originalOrder": "CUSTOM ORIGINAL",
+      "highCopyOrder": "CUSTOM HIGH COPY",
       "requestModel": "REQUEST A MODEL",
       "priceAvailability": "PRICE & AVAILABILITY",
       "originalVsHighCopy": "ORIGINAL VS HIGH COPY",
       "purchaseGuide": "PURCHASE GUIDE",
       "shippingPayment": "SHIPPING & PAYMENT",
-      "faq": "FAQ"
-    }
+      "faq": "FAQ",
+      "compareWatches": "COMPARE WATCHES",
+      "brandStory": "BRAND STORY",
+      "journal": "JOURNAL & REVIEWS",
+      "arashCompany": "ARASH ARIA RAD CO.",
+      "behindTheScenes": "BEHIND THE SCENES"
+    },
+    "expertAdvice": "EXPERT ADVICE",
+    "worldOfAriwatch": "WORLD OF ARIWATCH",
+    "wishlist": "WISHLIST"
   },
   "auth": {
     "title": "LOGIN OR REGISTER",

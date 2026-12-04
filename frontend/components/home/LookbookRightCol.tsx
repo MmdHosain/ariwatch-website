@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { type RefObject } from "react";
 import type { LookbookConfig } from "../../services/store-settings";
+import { SmartBackgroundVideo } from "../ui/SmartBackgroundVideo";
 
 export function LookbookRightCol({
   lang,
@@ -11,8 +11,7 @@ export function LookbookRightCol({
   activeIdx,
   slidesCount,
   canPlayVideo,
-  resolvedVideo,
-  videoRef,
+  videoSources,
   paused,
   toggleVideo,
   onVideoError,
@@ -27,8 +26,7 @@ export function LookbookRightCol({
   activeIdx: number;
   slidesCount: number;
   canPlayVideo: boolean;
-  resolvedVideo: string;
-  videoRef: RefObject<HTMLVideoElement | null>;
+  videoSources: string[];
   paused: boolean;
   toggleVideo: () => void;
   onVideoError: () => void;
@@ -40,15 +38,11 @@ export function LookbookRightCol({
       <div className="relative w-full aspect-[16/8.2] bg-[#f2f2f2] overflow-hidden">
         {canPlayVideo ? (
           <>
-            <video
-              ref={videoRef}
-              src={resolvedVideo}
+            <SmartBackgroundVideo
+              sources={videoSources}
               poster="/resourses/lifestyle-watch-1.jpg"
-              autoPlay
-              muted
-              loop
-              playsInline
-              onError={onVideoError}
+              paused={paused}
+              onAllFailed={onVideoError}
               className="w-full h-full object-cover"
             />
             <button

@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
-import { getApiBaseUrl } from "../../services/api";
+import { getPublicApiBaseUrl } from "../../services/api";
 import { DEFAULT_STOREFRONT_CONFIG, type LookbookConfig } from "../../services/store-settings";
+import { buildStorefrontVideoSources } from "../../services/storefront-media";
 import { LookbookRightCol } from "./LookbookRightCol";
 
 const PAIRED_MEDIA = [
@@ -19,19 +20,25 @@ export function CategorisedLookbook({
   lang,
   dict,
   isFa,
-  config,
+  config, mediaFiles,
 }: {
   lang: string;
   dict: any;
   isFa: boolean;
-  config?: LookbookConfig;
+  config?: LookbookConfig; mediaFiles?: string[];
 }) {
   const cfg = config || DEFAULT_STOREFRONT_CONFIG.lookbook;
   const [activeIdx, setActiveIdx] = useState(0);
-  const [useFallbackStream, setUseFallbackStream] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
   const [paused, setPaused] = useState(false);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  const videoSources = useMemo(() => {
+    const custom =
+      cfg.videoUrl && cfg.videoUrl !== "/resourses/ariwatch-lookbook.mp4"
+        ? cfg.videoUrl
+        : undefined;
+    return buildStorefrontVideoSources([custom, "/resourses/ariwatch-lookbook.mp4", `${getPublicApiBaseUrl()}/api/storefront/video/lookbook`], mediaFiles);
+  }, [cfg.videoUrl, mediaFiles]);
 
   if (!cfg.enabled) return null;
 
@@ -47,18 +54,8 @@ export function CategorisedLookbook({
   const title = (isFa ? cfg.customTitleFa : cfg.customTitleEn) || dict.lookbook.title;
   const current = slides[activeIdx % slides.length];
   const media = PAIRED_MEDIA[activeIdx % PAIRED_MEDIA.length];
-  const primarySrc = cfg.videoUrl && cfg.videoUrl !== '/resourses/ariwatch-lookbook.mp4'
-    ? cfg.videoUrl
-    : `${getApiBaseUrl()}/api/storefront/video/lookbook`;
-  const resolvedVideo = useFallbackStream ? `${getApiBaseUrl()}/api/storefront/video/lookbook` : primarySrc;
   const canPlayVideo = cfg.showVideo && !videoFailed;
-
-  const toggleVideo = () => {
-    const el = videoRef.current;
-    if (!el) return;
-    if (el.paused) { void el.play(); setPaused(false); }
-    else { el.pause(); setPaused(true); }
-  };
+  const toggleVideo = () => setPaused((prev) => !prev);
 
   return (
     <section className="bg-white py-20 w-full border-t border-gray-100">
@@ -126,17 +123,10 @@ export function CategorisedLookbook({
             activeIdx={activeIdx}
             slidesCount={slides.length}
             canPlayVideo={canPlayVideo}
-            resolvedVideo={resolvedVideo}
-            videoRef={videoRef}
+            videoSources={videoSources}
             paused={paused}
             toggleVideo={toggleVideo}
-            onVideoError={() => {
-              if (!useFallbackStream && resolvedVideo !== `${getApiBaseUrl()}/api/storefront/video/lookbook`) {
-                setUseFallbackStream(true);
-              } else {
-                setVideoFailed(true);
-              }
-            }}
+            onVideoError={() => setVideoFailed(true)}
             onPrev={() => setActiveIdx(prev => (prev === 0 ? slides.length - 1 : prev - 1))}
             onNext={() => setActiveIdx(prev => (prev + 1) % slides.length)}
           />

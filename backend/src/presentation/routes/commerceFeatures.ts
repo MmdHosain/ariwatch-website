@@ -11,10 +11,10 @@ import { salesReport } from '../../application/commerce/sales';
 import { configuredAdminMobiles } from '../../application/auth/adminMobiles';
 import { createStoreSettingsRoutes } from './storeSettingsRoutes';
 
-export function createCommerceFeatureRoutes(auth: AuthService, orders: OrderService, db: Database) {
+export function createCommerceFeatureRoutes(auth: AuthService, orders: OrderService, db: Database, storefrontMediaDirectory?: string) {
   const router = Router();
   const authenticated = authMiddleware(auth);
-  router.use(createStoreSettingsRoutes(auth, db));
+  router.use(createStoreSettingsRoutes(auth, db, storefrontMediaDirectory));
   router.post('/checkout/quote', rateLimit(60, 60_000), asyncRoute(async (req, res) => { res.json(await orders.quote(req.body)); }));
   router.get('/admin/discounts', authenticated, requirePermission('settings'), asyncRoute(async (_req, res) => {
     res.json((await db.query('SELECT * FROM discount_codes ORDER BY created_at DESC LIMIT 500')).rows.map(mapDiscount));

@@ -4,6 +4,7 @@ export class ApiError extends Error {
 export const getApiBaseUrl = () => typeof window === 'undefined'
   ? process.env.INTERNAL_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'
   : process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
+export const getPublicApiBaseUrl = () => process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
 interface ApiOptions { method?: string; body?: unknown; authenticated?: boolean; headers?: Record<string, string>; }
 export async function apiRequest<T>(path: string, options: ApiOptions = {}): Promise<T> {
   const headers: Record<string, string> = { ...options.headers };

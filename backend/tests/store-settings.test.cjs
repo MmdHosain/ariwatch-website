@@ -1,7 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { randomBytes, createHash } = require('node:crypto');
-const { readFile } = require('node:fs/promises');
+const { readFile, mkdtemp, writeFile, rm } = require('node:fs/promises');
+const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const { PGlite } = require('@electric-sql/pglite');
 const { applySchema } = require('./helpers/schema.cjs');
@@ -112,4 +113,34 @@ test('hero migration supplies the photo default and preserves existing shipping 
   await pg.exec(migration);
   assert.deepEqual((await pg.query('SELECT shipping_cost,hero_style FROM store_settings')).rows[0], { shipping_cost: '654000', hero_style: 'classic-clock' });
   await assert.rejects(pg.query("UPDATE store_settings SET hero_style='invalid'"), error => error.code === '23514');
+});
+
+test('storefront media endpoint lists and serves VPS-hosted videos while ignoring dotfiles', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'ariwatch-storefront-media-'));
+  let server;
+  t.after(async () => {
+    if (server) await new Promise(resolve => server.close(resolve));
+    await rm(dir, { recursive: true, force: true });
+  });
+  await writeFile(join(dir, 'ariwatch-hero-1-4k.mp4'), Buffer.from('mp4-bytes'));
+  await writeFile(join(dir, 'hero-poster.avif'), Buffer.from('avif-bytes'));
+  await writeFile(join(dir, '.hidden.mp4'), Buffer.from('secret'));
+  await writeFile(join(dir, 'notes.txt'), Buffer.from('ignore-me'));
+
+  server = createApp({ storefrontMediaDirectory: dir }).listen(0, '127.0.0.1');
+  await new Promise(resolve => server.once('listening', resolve));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+
+  const listRes = await fetch(`${origin}/api/storefront/media`);
+  assert.equal(listRes.status, 200);
+  assert.equal(listRes.headers.get('Cache-Control'), 'no-store');
+  assert.deepEqual(await listRes.json(), { files: ['ariwatch-hero-1-4k.mp4', 'hero-poster.avif'] });
+
+  const mediaRes = await fetch(`${origin}/media/storefront/ariwatch-hero-1-4k.mp4`);
+  assert.equal(mediaRes.status, 200);
+  assert.equal(mediaRes.headers.get('Cross-Origin-Resource-Policy'), 'cross-origin');
+  assert.equal(await mediaRes.text(), 'mp4-bytes');
+
+  const dotfileRes = await fetch(`${origin}/media/storefront/.hidden.mp4`);
+  assert.notEqual(dotfileRes.status, 200);
 });

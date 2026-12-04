@@ -39,7 +39,6 @@ export const SECTIONS_5_TO_8: SectionDefinition[] = [
       { key: 'showBrandMarquee', en: 'Show Scrolling Brand Marquee', fa: 'نمایش نوار متحرک نام برندها' },
       { key: 'showShopByBrand', en: 'Show Standalone Shop By Brand Banner', fa: 'نمایش بنر مجزای خرید بر اساس برند' },
       { key: 'showInstagram', en: 'Show Instagram Feed Section', fa: 'نمایش بخش پست‌های اینستاگرام' },
-      { key: 'showFloatingConcierge', en: 'Show Floating WhatsApp Concierge Button', fa: 'نمایش دکمه شناور واتساپ در گوشه صفحه' },
     ],
     texts: [
       { key: 'originalImageUrl', en: 'Original Spotlight Watch Image URL', fa: 'تصویر ساعت بخش اورجینال', dir: 'ltr' },

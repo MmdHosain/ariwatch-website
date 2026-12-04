@@ -43,8 +43,10 @@ services:
       OTP_PROVIDER_TOKEN: ${OTP_PROVIDER_TOKEN:-}
       SEED_CATALOG: ${SEED_CATALOG:-false}
       MEDIA_DIRECTORY: /app/uploads/catalog
+      STOREFRONT_MEDIA_DIRECTORY: /app/uploads/storefront
     volumes:
       - ariwatch_catalog_media:/app/uploads/catalog
+      - ${STOREFRONT_MEDIA_DIR:-./storefront-media}:/app/uploads/storefront:ro
     networks:
       - ariwatch_internal
       - proxy

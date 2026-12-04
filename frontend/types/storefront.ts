@@ -194,7 +194,7 @@ export const DEFAULT_STOREFRONT_CONFIG: StorefrontConfig = {
     showHighCopyShowcase: true,
     highCopyLeftImageUrl: '/resourses/lifestyle-watch-2.jpg',
     highCopyRightImageUrl: '/resourses/hero-santos.png',
-    showCustomOrderBanner: false, showShopByBrand: false, showInstagram: true, showFloatingConcierge: true,
+    showCustomOrderBanner: false, showShopByBrand: false, showInstagram: true, showFloatingConcierge: false,
   },
   storyGrid: {
     enabled: true, showShopByBrandHeader: true, showVideo: false, videoUrl: '/resourses/ariwatch-story.mp4',

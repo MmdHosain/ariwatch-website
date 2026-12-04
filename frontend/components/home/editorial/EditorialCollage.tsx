@@ -1,7 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { getApiBaseUrl } from "../../../services/api";
+import { useMemo, useState } from "react";
+import { getPublicApiBaseUrl } from "../../../services/api";
+import { SmartBackgroundVideo } from "../../ui/SmartBackgroundVideo";
+import { buildStorefrontVideoSources } from "../../../services/storefront-media";
 
 export function EditorialCollage({
   activeImages,
@@ -9,30 +11,31 @@ export function EditorialCollage({
   currentSlide,
   showVideo = true,
   videoUrl = "",
+  mediaFiles,
 }: {
   activeImages: string[];
   brand: string;
   currentSlide: number;
   showVideo?: boolean;
   videoUrl?: string;
+  mediaFiles?: string[];
 }) {
-  const [useFallbackStream, setUseFallbackStream] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
   const [paused, setPaused] = useState(false);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
 
-  const primarySrc = videoUrl && videoUrl !== '/resourses/ariwatch-editorial.mp4'
-    ? videoUrl
-    : `${getApiBaseUrl()}/api/storefront/video/editorial`;
-  const resolvedVideo = useFallbackStream ? `${getApiBaseUrl()}/api/storefront/video/editorial` : primarySrc;
+  const videoSources = useMemo(() => {
+    const custom =
+      videoUrl && videoUrl !== "/resourses/ariwatch-editorial.mp4"
+        ? videoUrl
+        : undefined;
+    return buildStorefrontVideoSources(
+      [custom, "/resourses/ariwatch-editorial.mp4", `${getPublicApiBaseUrl()}/api/storefront/video/editorial`],
+      mediaFiles
+    );
+  }, [videoUrl, mediaFiles]);
+
   const canPlayVideo = showVideo && !videoFailed;
-
-  const toggleVideo = () => {
-    const el = videoRef.current;
-    if (!el) return;
-    if (el.paused) { void el.play(); setPaused(false); }
-    else { el.pause(); setPaused(true); }
-  };
+  const toggleVideo = () => setPaused((prev) => !prev);
 
   return (
     <div className="w-full relative aspect-[16/11] max-w-2xl mx-auto lg:mx-0" key={`collage-${currentSlide}`}>
@@ -69,21 +72,11 @@ export function EditorialCollage({
         <div className="w-full h-full overflow-hidden relative bg-black">
           {canPlayVideo ? (
             <>
-              <video
-                ref={videoRef}
-                src={resolvedVideo}
+              <SmartBackgroundVideo
+                sources={videoSources}
                 poster={activeImages[1]}
-                autoPlay
-                muted
-                loop
-                playsInline
-                onError={() => {
-                  if (!useFallbackStream && resolvedVideo !== `${getApiBaseUrl()}/api/storefront/video/editorial`) {
-                    setUseFallbackStream(true);
-                  } else {
-                    setVideoFailed(true);
-                  }
-                }}
+                paused={paused}
+                onAllFailed={() => setVideoFailed(true)}
                 className="w-full h-full object-cover"
               />
               <button

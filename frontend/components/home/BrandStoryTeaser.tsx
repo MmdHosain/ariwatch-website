@@ -3,17 +3,19 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { DEFAULT_STOREFRONT_CONFIG, type StoryGridConfig } from '../../services/store-settings';
+import { SmartBackgroundVideo } from '../ui/SmartBackgroundVideo';
+import { buildStorefrontVideoSources } from '../../services/storefront-media';
 
 export function BrandStoryTeaser({
   lang,
   dict,
   isFa,
-  config,
+  config, mediaFiles,
 }: {
   lang: string;
   dict: any;
   isFa: boolean;
-  config?: StoryGridConfig;
+  config?: StoryGridConfig; mediaFiles?: string[];
 }) {
   const cfg = config || DEFAULT_STOREFRONT_CONFIG.storyGrid;
   const [videoFailed, setVideoFailed] = useState(false);
@@ -89,14 +91,10 @@ export function BrandStoryTeaser({
                     <span className="text-[10px] text-[#c8102e] tracking-widest mt-1">{cfg.companyWebsite || 'www.arichem.ir'}</span>
                   </div>
                 ) : kind === 'video-or-photo' && canPlayVideo ? (
-                  <video
-                    src={cfg.videoUrl}
+                  <SmartBackgroundVideo
+                    sources={buildStorefrontVideoSources([cfg.videoUrl, '/resourses/ariwatch-story.mp4'], mediaFiles)}
                     poster={image}
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    onError={() => setVideoFailed(true)}
+                    onAllFailed={() => setVideoFailed(true)}
                     className="w-full h-full object-cover"
                   />
                 ) : (

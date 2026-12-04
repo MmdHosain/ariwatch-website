@@ -1,11 +1,19 @@
 const { test } = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), Module = require('node:module'), ts = require('typescript');
-const filename = path.resolve(__dirname, '../services/media.ts');
-const instance = new Module(filename);
-instance._compile(ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
-  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-}).outputText, filename);
-const { localMediaUrl } = instance.exports;
+const cache = new Map();
+function load(filename) {
+  if (cache.has(filename)) return cache.get(filename).exports;
+  const instance = new Module(filename);
+  instance.filename = filename;
+  cache.set(filename, instance);
+  instance.require = id => id.startsWith('.') ? load(path.resolve(path.dirname(filename), id) + '.ts') : require(id);
+  instance._compile(ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText, filename);
+  return instance.exports;
+}
+const { localMediaUrl } = load(path.resolve(__dirname, '../services/media.ts'));
+const { resolveStorefrontMediaUrl, buildStorefrontVideoSources } = load(path.resolve(__dirname, '../services/storefront-media.ts'));
 
 test('historical demo URLs use local files regardless of their image transformations', () => {
   const prefix = 'https://images.unsplash.com/photo-1524592094714-0f0654e20314';
@@ -28,4 +36,33 @@ test('custom uploads, unrelated remote images and local paths retain their origi
     'https://images.unsplash.com.example.com/photo-1524592094714-0f0654e20314']) {
     assert.equal(localMediaUrl(source), source);
   }
+});
+
+test('VPS storefront media overrides bundled /resourses assets only when present on disk', () => {
+  const api = 'https://api.ariwatch.ir/';
+  assert.equal(
+    resolveStorefrontMediaUrl('/resourses/ariwatch-hero-1-4k.mp4', ['ariwatch-hero-1-4k.mp4'], api),
+    'https://api.ariwatch.ir/media/storefront/ariwatch-hero-1-4k.mp4'
+  );
+  assert.equal(
+    resolveStorefrontMediaUrl('/resourses/ariwatch-hero-1.mp4', ['ariwatch-hero-1-4k.mp4'], api),
+    '/resourses/ariwatch-hero-1.mp4'
+  );
+  assert.equal(
+    resolveStorefrontMediaUrl('/media/storefront/campaign.mp4', [], api),
+    'https://api.ariwatch.ir/media/storefront/campaign.mp4'
+  );
+  assert.deepEqual(
+    buildStorefrontVideoSources(
+      ['/media/storefront/custom.mp4', '/resourses/ariwatch-hero-1-4k.mp4', '/resourses/ariwatch-hero-1.mp4'],
+      ['ariwatch-hero-1-4k.mp4'],
+      api
+    ),
+    [
+      'https://api.ariwatch.ir/media/storefront/custom.mp4',
+      'https://api.ariwatch.ir/media/storefront/ariwatch-hero-1-4k.mp4',
+      '/resourses/ariwatch-hero-1-4k.mp4',
+      '/resourses/ariwatch-hero-1.mp4',
+    ]
+  );
 });

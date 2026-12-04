@@ -7,7 +7,7 @@ const PAGES = [
   'https://ariwatch.ir/in-stock-watches/',
 ];
 
-const FALLBACK_MACRO_VIDEO = 'https://assets.mixkit.co/videos/preview/mixkit- gears-of-a-pocket-watch-in-macro-shot-42817-large.mp4';
+const FALLBACK_MACRO_VIDEO = 'https://assets.mixkit.co/videos/preview/mixkit-gears-of-a-pocket-watch-in-macro-shot-42817-large.mp4';
 let cachedVideos: string[] | null = null;
 
 export function extractVideoUrls(html: string, baseUrl = 'https://ariwatch.ir'): string[] {

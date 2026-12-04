@@ -9,12 +9,12 @@ export function AriWatchHero({
   lang,
   dict,
   isFa,
-  config,
+  config, mediaFiles,
 }: {
   lang: "en" | "fa";
   dict: any;
   isFa: boolean;
-  config: HeroConfig;
+  config: HeroConfig; mediaFiles?: string[];
 }) {
   const ah = dict.home.ariwatchHero || {};
   const customBadge = isFa ? config.customBadgeFa : config.customBadgeEn;
@@ -79,7 +79,7 @@ export function AriWatchHero({
         showVideo={config.showVideo}
         paused={paused}
         onVideoEnded={handleVideoEnded}
-        customVideoUrl={config.videoUrl}
+        customVideoUrl={config.videoUrl} mediaFiles={mediaFiles}
       />
 
       {config.showIndicators && rawSlides.length > 1 && (

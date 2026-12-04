@@ -25,8 +25,9 @@ import { createBlogRoutes } from './routes/blogRoutes';
 import { createAdminBlogRoutes } from './routes/adminBlogRoutes';
 import { createBulkCatalogRoutes } from './routes/bulkCatalogRoutes';
 import { createOrderExportRoutes } from './routes/orderExportRoutes';
+import { resolveStorefrontMediaDirectory } from '../infrastructure/media/storefrontMedia';
 
-export function createApp(options: { db?: Database; auth?: AuthService; gateway?: PaymentGateway; watchRepository?: WatchRepository; integrationProviders?: IntegrationProviders } = {}) {
+export function createApp(options: { db?: Database; auth?: AuthService; gateway?: PaymentGateway; watchRepository?: WatchRepository; integrationProviders?: IntegrationProviders; storefrontMediaDirectory?: string } = {}) {
   const app = express();
   app.disable('x-powered-by');
   const trustedHops = process.env.TRUST_PROXY;
@@ -77,6 +78,12 @@ export function createApp(options: { db?: Database; auth?: AuthService; gateway?
   app.use('/media/catalog', express.static(mediaDirectory, { dotfiles: 'deny', index: false, maxAge: '7d', setHeaders: res => {
     res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('Content-Security-Policy', "default-src 'none'");
   } }));
+  const storefrontMediaDirectory = resolveStorefrontMediaDirectory(options.storefrontMediaDirectory);
+  app.use('/media/storefront', express.static(storefrontMediaDirectory, { dotfiles: 'deny', index: false, maxAge: '7d', setHeaders: res => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Security-Policy', "default-src 'none'");
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+  } }));
   app.get('/health', (_req, res) => { res.json({ status: 'OK' }); });
   app.get('/ready', async (_req, res) => {
     try { await db.query('SELECT 1'); res.json({ status: 'READY' }); }
@@ -93,7 +100,7 @@ export function createApp(options: { db?: Database; auth?: AuthService; gateway?
   app.use('/api/orders', createOrderRoutes(auth, orders));
   app.use('/api/payments', createPaymentRoutes(orders));
   app.use('/api/admin', createAdminRoutes(auth, orders, db));
-  app.use('/api', createCommerceFeatureRoutes(auth, orders, db));
+  app.use('/api', createCommerceFeatureRoutes(auth, orders, db, storefrontMediaDirectory));
   app.use('/api', createIntegrationRoutes(auth, integrations, bot, notifications, db));
   app.use('/torob_api/v3', createTorobRoutes(db));
   app.use('/api', createFormRoutes(db));

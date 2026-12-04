@@ -103,6 +103,18 @@ If your VPS already runs Nginx + Certbot:
 
 ---
 
+## Storefront Videos & Media on VPS (Without Bloating Git)
+
+The backend serves any video/poster files placed in `/srv/ariwatch/storefront-media` (configurable via `STOREFRONT_MEDIA_DIR`) at `https://api.ariwatch.ir/media/storefront/<filename>`, and the storefront automatically prioritizes matching filenames over the bundled `/resourses/` assets.
+
+To upload or replace a video directly on the VPS without committing large binaries to Git:
+```sh
+scp ./ariwatch-hero-1-4k.mp4 root@<SERVER_IP>:/srv/ariwatch/storefront-media/
+```
+Known slot filenames (`ariwatch-hero-1-4k.mp4`, `ariwatch-hero-1.mp4`, `ariwatch-hero-2.mp4`, `ariwatch-editorial.mp4`, `ariwatch-lookbook.mp4`, `ariwatch-story.mp4`, `hero-poster.avif`) take effect immediately with zero container restarts. For a brand-new filename (e.g. `campaign.mp4`), enter `/media/storefront/campaign.mp4` or `https://api.ariwatch.ir/media/storefront/campaign.mp4` in **Admin -> Storefront Settings**.
+
+---
+
 ## Backups & Restore (Docker VPS)
 
 Run manual or scheduled (cron) backups of both PostgreSQL and uploaded catalog media:

@@ -4,7 +4,6 @@ import "../globals.css";
 import { getDictionary } from "../dictionaries";
 import { Header } from "../../components/layout/Header";
 import { Footer } from "../../components/layout/Footer";
-import { ConciergeFAB } from "../../components/layout/ConciergeFAB";
 import { TopProgressBar } from "../../components/layout/TopProgressBar";
 import { CartProvider } from "../../context/CartContext";
 import { CollectionProvider } from "../../context/CollectionContext";
@@ -54,9 +53,6 @@ export default async function RootLayout({
               config={settings.storefront.footer}
               whatsappUrl={settings.storefront.header.whatsappUrl}
             />
-            {settings.storefront.spotlights.showFloatingConcierge && (
-              <ConciergeFAB lang={lang} dict={dict} isFa={isFa} />
-            )}
           </CollectionProvider>
         </CartProvider>
       </body>

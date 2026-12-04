@@ -145,6 +145,8 @@ jobs:
             echo "ERROR: ${DEPLOY_PATH}/.env not found."
             exit 1
           fi
+          STOREFRONT_DIR=\$(awk -F= '/^STOREFRONT_MEDIA_DIR=/{print substr(\$0, index(\$0,\$2))}' .env | tail -n 1 | tr -d '\r"'\''')
+          mkdir -p "\${STOREFRONT_DIR:-./storefront-media}"
           echo "${GHCR_TOKEN}" | docker login ghcr.io -u "${GHCR_USER}" --password-stdin
           export IMAGE_TAG="${IMAGE_TAG}"
           docker compose -p ariwatch -f docker-compose.vps.yml pull

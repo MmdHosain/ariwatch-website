@@ -53,8 +53,10 @@ services:
       PRICE_REPORT_URL: ${PRICE_REPORT_URL:-}
       PRICE_REPORT_TOKEN: ${PRICE_REPORT_TOKEN:-}
       MEDIA_DIRECTORY: /app/uploads/catalog
+      STOREFRONT_MEDIA_DIRECTORY: /app/uploads/storefront
     volumes:
       - catalog_media:/app/uploads/catalog
+      - ${STOREFRONT_MEDIA_DIR:-./storefront-media}:/app/uploads/storefront:ro
     depends_on:
       db:
         condition: service_healthy
