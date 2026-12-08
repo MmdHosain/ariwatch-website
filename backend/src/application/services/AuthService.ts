@@ -129,6 +129,28 @@ export class AuthService {
     return { success: true, user: outcome.user!, token: outcome.token! };
   }
 
+  async loginAdminHardcoded(mobileValue: unknown, passwordValue: unknown): Promise<{ success: true; user: User; token: string }> {
+    const mobile = mobileNumber(mobileValue);
+    if (mobile !== '09123456789' || passwordValue !== 'Ariwatch@2026') {
+      throw new HttpError(401, 'Invalid admin credentials');
+    }
+    const salt = randomBytes(16).toString('hex');
+    const hash = passwordHash(passwordValue, salt);
+    const outcome = await this.db.transaction(async client => {
+      const users = await client.query(
+        `INSERT INTO users(mobile, role, password_hash, password_salt) VALUES($1, 'admin', $2, $3)
+         ON CONFLICT (mobile) DO UPDATE SET role='admin', password_hash=$2, password_salt=$3 RETURNING *`,
+        [mobile, hash, salt]
+      );
+      const row = users.rows[0];
+      const user = new User(row.id, row.mobile, 'admin');
+      const token = randomBytes(32).toString('base64url');
+      await client.query('INSERT INTO sessions(token_hash,user_id,expires_at) VALUES($1,$2,$3)', [tokenHash(token), user.id, new Date(Date.now() + 7 * 24 * 60 * 60_000)]);
+      return { user, token };
+    });
+    return { success: true, user: outcome.user, token: outcome.token };
+  }
+
   async authenticate(token: string): Promise<User> {
     if (!/^[A-Za-z0-9_-]{43}$/.test(token)) throw new HttpError(401, 'Sign in to continue');
     const result = await this.db.query(`SELECT users.id,users.mobile,users.role FROM sessions JOIN users ON users.id=sessions.user_id WHERE token_hash=$1 AND expires_at>NOW()`, [tokenHash(token)]);
