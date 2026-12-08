@@ -75,13 +75,12 @@ export const SECTIONS_5_TO_8: SectionDefinition[] = [
   },
   {
     id: 'footer',
-    titleEn: '8. Footer, Newsletter & Socials',
-    titleFa: '۸. فوتر، خبرنامه و شبکه‌های اجتماعی',
-    descEn: 'Toggle footer columns, newsletter signup, and social links (IG, WA, TG, BA, RU).',
-    descFa: 'شخصی‌سازی ستون‌های فوتر، خبرنامه و لینک شبکه‌های اجتماعی (اینستاگرام، واتساپ، تلگرام، بله، روبیکا).',
+    titleEn: '8. Footer & Socials',
+    titleFa: '۸. فوتر و شبکه‌های اجتماعی',
+    descEn: 'Toggle footer columns and social links (IG, WA, TG, BA, RU).',
+    descFa: 'شخصی‌سازی ستون‌های فوتر و لینک شبکه‌های اجتماعی (اینستاگرام، واتساپ، تلگرام، بله، روبیکا).',
     toggles: [
       { key: 'enabled', en: 'Enable Entire Footer', fa: 'نمایش کل فوتر سایت' },
-      { key: 'showNewsletter', en: 'Show Newsletter Subscription Form', fa: 'نمایش فرم عضویت در خبرنامه' },
       { key: 'showCollectionCol', en: 'Column 1: THE COLLECTION +', fa: 'ستون ۱: مجموعه (THE COLLECTION +)' },
       { key: 'showFindCol', en: 'Column 2: FIND YOUR ARIWATCH +', fa: 'ستون ۲: پیدا کردن آری‌واچ (FIND YOUR ARIWATCH +)' },
       { key: 'showSupportCol', en: 'Column 3: PURCHASE SUPPORT +', fa: 'ستون ۳: پشتیبانی خرید (PURCHASE SUPPORT +)' },

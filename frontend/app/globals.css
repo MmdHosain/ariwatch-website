@@ -78,13 +78,28 @@
   --font-playfair: Georgia, 'Times New Roman', serif;
 }
 
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 4.5rem;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  overflow-x: clip;
+  min-height: 100dvh;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
 html[lang="fa"],
 html[lang="fa"] body {
   font-family: 'Dibaj FaNum', Tahoma, Arial, sans-serif;
 }
 html[lang="fa"] .font-serif {
   font-family: 'Dibaj FaNum Persian', Didot, 'Bodoni MT', 'Times New Roman', Georgia, serif;
+}
+html[lang="fa"] [class*="tracking-"]:not([dir="ltr"]):not([dir="ltr"] *) {
+  letter-spacing: 0;
 }
 html[lang="fa"] h1:not(.font-semibold):not(.font-medium),
 html[lang="fa"] h2:not(.font-semibold):not(.font-medium) {
@@ -97,7 +112,12 @@ html[lang="fa"] h6:not(.font-bold):not(.font-medium) {
   font-weight: 600;
 }
 button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
-:focus-visible { outline: 2px solid #c8102e; outline-offset: 4px; }
+:focus-visible { outline: 2px solid #c8102e; outline-offset: 2px; }
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]), textarea, select {
+    font-size: 16px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
@@ -107,5 +127,12 @@ button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
     background-image: radial-gradient(#d6d3d1 1.5px, transparent 1.5px);
     background-size: 12px 12px;
     background-color: #fcfbf9;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
   }
 }
