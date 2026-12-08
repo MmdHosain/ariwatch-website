@@ -9,6 +9,19 @@ export const authService = {
     notify();
     return data;
   },
+  async adminLogin(mobile: string, password: string) {
+    let data: { user: AuthUser; token: string };
+    try {
+      data = await apiRequest<{ user: AuthUser; token: string }>('/api/auth/admin-login', { method: 'POST', body: { mobile, password } });
+    } catch (error) {
+      if ((error as { status?: number }).status !== 401) throw error;
+      data = await apiRequest<{ user: AuthUser; token: string }>('/api/auth/login', { method: 'POST', body: { mobile, password } });
+    }
+    localStorage.setItem('ariwatch_token', data.token);
+    localStorage.setItem('ariwatch_user', JSON.stringify(data.user));
+    notify();
+    return data;
+  },
   async register(mobile: string, password: string) {
     const data = await apiRequest<{ user: AuthUser; token: string }>('/api/auth/register', { method: 'POST', body: { mobile, password } });
     localStorage.setItem('ariwatch_token', data.token);

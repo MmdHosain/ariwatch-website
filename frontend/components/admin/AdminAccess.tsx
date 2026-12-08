@@ -1,7 +1,6 @@
 "use client";
 
 import { createContext, useContext, useCallback, useEffect, useRef, useState } from "react";
-import { AuthModal } from "../auth/AuthModal";
 import { authService } from "../../services/auth.service";
 
 type AccessState = "checking" | "signed-out" | "denied" | "admin" | "error";
@@ -11,7 +10,10 @@ export const useAdminRole = () => useContext(AdminRole);
 export function AdminAccess({ children, lang, dict }: { children: React.ReactNode; lang: string; dict: any }) {
   const isFa = lang === "fa";
   const [access, setAccess] = useState<AccessState>("checking");
-  const [loginOpen, setLoginOpen] = useState(false);
+  const [mobile, setMobile] = useState("");
+  const [password, setPassword] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
   const [role, setRole] = useState('user');
   const verification = useRef(0);
 
@@ -50,13 +52,47 @@ export function AdminAccess({ children, lang, dict }: { children: React.ReactNod
     window.addEventListener("ariwatch:auth", recheck);
     window.addEventListener("focus", recheck);
     window.addEventListener("storage", storageChanged);
-    return () => {
+    const handlePasswordLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginError(null);
+    setSubmitting(true);
+    try {
+      if (access === "denied") await authService.logout();
+      await authService.adminLogin(mobile.trim(), password);
+      setPassword("");
+      await checkAccess();
+    } catch (error) {
+      const msg = (error as { message?: string }).message;
+      setLoginError(msg || (isFa ? "شماره موبایل یا رمز عبور اشتباه است." : "Invalid mobile number or password."));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return () => {
       verification.current++;
       window.removeEventListener("ariwatch:auth", recheck);
       window.removeEventListener("focus", recheck);
       window.removeEventListener("storage", storageChanged);
     };
   }, [checkAccess]);
+
+  const handlePasswordLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginError(null);
+    setSubmitting(true);
+    try {
+      if (access === "denied") await authService.logout();
+      await authService.adminLogin(mobile.trim(), password);
+      setPassword("");
+      await checkAccess();
+    } catch (error) {
+      const msg = (error as { message?: string }).message;
+      setLoginError(msg || (isFa ? "شماره موبایل یا رمز عبور اشتباه است." : "Invalid mobile number or password."));
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <div className="pt-28 md:pt-36 pb-12 bg-gray-50">
@@ -84,13 +120,50 @@ export function AdminAccess({ children, lang, dict }: { children: React.ReactNod
             </button>
           )}
           {(access === "signed-out" || access === "denied") && (
-            <button type="button" onClick={() => { if (access === "denied") void authService.logout(); setLoginOpen(true); }} className="mt-6 bg-ariwatch-black text-white px-6 py-3 text-sm">
-              {isFa ? "ورود به حساب" : "Sign in"}
-            </button>
+            <form onSubmit={(e) => { void handlePasswordLogin(e); }} className="mt-6 space-y-4 text-start">
+              <div>
+                <label htmlFor="admin-mobile" className="block text-xs font-medium text-gray-700 mb-1">
+                  {isFa ? "شماره موبایل" : "Mobile number"}
+                </label>
+                <input
+                  id="admin-mobile"
+                  type="tel"
+                  dir="ltr"
+                  required
+                  value={mobile}
+                  onChange={(e) => setMobile(e.target.value)}
+                  placeholder="09123456789"
+                  className="w-full border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:border-ariwatch-black"
+                />
+              </div>
+              <div>
+                <label htmlFor="admin-password" className="block text-xs font-medium text-gray-700 mb-1">
+                  {isFa ? "رمز عبور" : "Password"}
+                </label>
+                <input
+                  id="admin-password"
+                  type="password"
+                  dir="ltr"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:border-ariwatch-black"
+                />
+              </div>
+              {loginError && (
+                <p className="text-xs text-ariwatch-red" role="alert">{loginError}</p>
+              )}
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full bg-ariwatch-black text-white px-6 py-3 text-sm disabled:opacity-50"
+              >
+                {submitting ? (isFa ? "در حال ورود…" : "Signing in…") : (isFa ? "ورود به پنل مدیریت" : "Sign in to admin")}
+              </button>
+            </form>
           )}
         </div>
       )}
-      <AuthModal isOpen={loginOpen} onClose={() => setLoginOpen(false)} dict={dict} isFa={isFa} onSuccess={() => { void checkAccess(); }} />
     </div>
   );
 }
