@@ -10,10 +10,10 @@ import { CollectionActions } from '../collections/CollectionActions';
 export function ProductCard({ lang, dict, isFa, watch }: { lang: string; dict: any; isFa: boolean; watch: Watch }) {
   const category = watch.category || 'original', pricing = displayPrice(watch, useSaleClock(watch));
   const badge = category === 'original' ? dict.plp.filters.original : category === 'highcopy' ? dict.plp.filters.highCopy : dict.plp.filters.custom;
-  return <article className="group">
+  return <article className="group border border-transparent hover:border-gray-200 transition-colors duration-300 pb-4">
     <Link href={`/${lang}/watches/${watch.id}`} className="block">
       <div className="relative w-full aspect-[4/5] bg-[#f4f4f4] mb-5 overflow-hidden flex items-center justify-center border border-gray-100">
-        {watch.imageUrl && watch.imageUrl !== 'placeholder' ? <img src={localMediaUrl(watch.imageUrl)} alt={watch.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" /> : <span className="text-gray-400">{isFa ? 'تصویر ساعت' : 'Watch image'}</span>}
+        {watch.imageUrl && watch.imageUrl !== 'placeholder' ? <img src={localMediaUrl(watch.imageUrl)} alt={watch.name} className="w-full h-full object-cover group-hover:scale-150 transition-transform duration-500 ease-out" /> : <span className="text-gray-400">{isFa ? 'تصویر ساعت' : 'Watch image'}</span>}
         <span className="absolute top-4 start-4 text-[9px] font-bold bg-white border border-gray-200 px-2 py-1">{badge}</span>
         {pricing.onSale && <span className="absolute bottom-4 start-4 bg-ariwatch-red text-white px-3 py-1 text-xs">{isFa ? 'پیشنهاد ویژه' : 'Limited offer'}</span>}
       </div>

@@ -60,7 +60,6 @@ export function CollectionProvider({ children }: { children: React.ReactNode }) 
           const user = authService.getUser();
           identity.current = { token: authService.getToken() || '', key: user ? `ariwatch_wishlist_${user.id}` : GUEST };
           const ids = read(identity.current.key); wishes.current = ids; setWishlistIds(ids);
-          setError(cause instanceof Error ? cause.message : 'Could not load saved watches.');
         }
       } finally { if (version === generation.current) setHydrated(true); }
     };

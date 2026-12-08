@@ -28,11 +28,12 @@ export function Header({ lang, dict, isFa, config, heroStyle = 'ariwatch' }: Hea
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
   const pathname = usePathname();
   const { cartItems } = useCart();
 
   const isHome = /^\/(en|fa)\/?$/.test(pathname || '');
-  const isOverlay = isHome && heroStyle === 'ariwatch' && !scrolled;
+  const isOverlay = isHome && heroStyle === 'ariwatch' && !scrolled && !isHovered;
   const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
   const targetLanguage = lang === 'fa' ? 'en' : 'fa';
   const languagePath = /^\/(en|fa)\/blog\/.+/.test(pathname || '') ? `/${targetLanguage}/blog` :
@@ -69,7 +70,12 @@ export function Header({ lang, dict, isFa, config, heroStyle = 'ariwatch' }: Hea
 
   return (
     <>
-      <header className={`fixed top-0 left-0 right-0 z-50 transition-[background-color,border-color,box-shadow] duration-300 ${headerBg}`} dir={isFa ? "rtl" : "ltr"}>
+      <header
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        className={`fixed top-0 left-0 right-0 z-50 transition-[background-color,border-color,box-shadow] duration-300 ${headerBg}`}
+        dir={isFa ? "rtl" : "ltr"}
+      >
         <div className="max-w-[1440px] mx-auto px-6 md:px-12 h-14 md:h-16 flex items-center justify-between">
           <div className="flex-1 flex items-center gap-5">
             <button type="button" onClick={() => setIsMenuOpen(true)} className={`md:hidden flex items-center gap-2 text-[11px] font-bold tracking-[0.18em] uppercase transition-colors ${textColor}`} aria-label={dict.header.menu}>
@@ -90,7 +96,7 @@ export function Header({ lang, dict, isFa, config, heroStyle = 'ariwatch' }: Hea
           </div>
 
           <div className="flex-1 flex justify-center">
-            <Link href={`/${lang}`} className="inline-flex items-center justify-center transition-transform hover:scale-[1.02]" style={{ color: '#9e1b1e' }} aria-label="ARIWATCH">
+            <Link href={`/${lang}`} className="inline-flex items-center justify-center transition-all duration-300 hover:scale-[1.02]" style={{ color: isOverlay ? '#ffffff' : '#9e1b1e' }} aria-label="ARIWATCH">
               <BrandLogo className="h-10 md:h-12 w-auto" />
             </Link>
           </div>
