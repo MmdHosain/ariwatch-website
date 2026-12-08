@@ -61,12 +61,20 @@ export function createApp(options: { db?: Database; auth?: AuthService; gateway?
     if (process.env.NODE_ENV === 'production') res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     next();
   });
-  const origins = (process.env.FRONTEND_ORIGIN || 'http://localhost:3000').split(',').map(origin => origin.trim()).filter(Boolean);
+  const configuredOrigins = (process.env.FRONTEND_ORIGIN || 'http://localhost:3000')
+    .split(',')
+    .map(origin => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+  const origins = Array.from(new Set([
+    ...configuredOrigins,
+    'https://ariwatch.ir',
+    'https://www.ariwatch.ir',
+  ]));
   app.use((req, res, next) => {
-    const origin = req.header('Origin');
+    const origin = req.header('Origin')?.replace(/\/+$/, '');
     res.vary('Origin');
     if (origin && origins.includes(origin)) {
-      res.header('Access-Control-Allow-Origin', origin);
+      res.header('Access-Control-Allow-Origin', req.header('Origin')!);
       res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
       res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, Idempotency-Key');
     }
