@@ -8,6 +8,14 @@ import { configuredAdminMobiles } from '../auth/adminMobiles';
 
 export const tokenHash = (token: string) => createHash('sha256').update(token).digest('hex');
 const otpHash = (code: string, salt: string) => scryptSync(code, salt, 32).toString('hex');
+const passwordHash = (password: string, salt: string) => scryptSync(password, salt, 64).toString('hex');
+
+function validatePassword(value: unknown): string {
+  if (typeof value !== 'string' || value.length < 6 || value.length > 128) {
+    throw new HttpError(400, 'Password must be between 6 and 128 characters');
+  }
+  return value;
+}
 
 export class AuthService {
   constructor(private provider: OtpProvider, private db: Database) {}
@@ -52,6 +60,71 @@ export class AuthService {
       await client.query('INSERT INTO sessions(token_hash,user_id,expires_at) VALUES($1,$2,$3)', [tokenHash(token), user.id, new Date(Date.now() + 7 * 24 * 60 * 60_000)]);
       return { user, token };
     });
+    if (outcome.error) throw outcome.error;
+    return { success: true, user: outcome.user!, token: outcome.token! };
+  }
+
+  async register(mobileValue: unknown, passwordValue: unknown): Promise<{ success: true; user: User; token: string }> {
+    const mobile = mobileNumber(mobileValue);
+    const password = validatePassword(passwordValue);
+    const salt = randomBytes(16).toString('hex');
+    const hash = passwordHash(password, salt);
+    const admins = configuredAdminMobiles();
+    const assignedRole = admins.includes(mobile) ? 'admin' : 'user';
+
+    const outcome = await this.db.transaction(async client => {
+      const existing = await client.query('SELECT id, role, password_hash FROM users WHERE mobile=$1 FOR UPDATE', [mobile]);
+      if (existing.rows.length && existing.rows[0].password_hash) {
+        return { error: new HttpError(409, 'An account with this mobile number already exists; please sign in') };
+      }
+      const users = existing.rows.length
+        ? await client.query(
+            `UPDATE users SET password_hash=$1, password_salt=$2, role=CASE WHEN $3='admin' THEN 'admin' ELSE role END WHERE mobile=$4 RETURNING *`,
+            [hash, salt, assignedRole, mobile]
+          )
+        : await client.query(
+            `INSERT INTO users(mobile, role, password_hash, password_salt) VALUES($1, $2, $3, $4) RETURNING *`,
+            [mobile, assignedRole, hash, salt]
+          );
+      const row = users.rows[0];
+      const user = new User(row.id, row.mobile, row.role);
+      const token = randomBytes(32).toString('base64url');
+      await client.query('INSERT INTO sessions(token_hash,user_id,expires_at) VALUES($1,$2,$3)', [tokenHash(token), user.id, new Date(Date.now() + 7 * 24 * 60 * 60_000)]);
+      return { user, token };
+    });
+
+    if (outcome.error) throw outcome.error;
+    return { success: true, user: outcome.user!, token: outcome.token! };
+  }
+
+  async loginWithPassword(mobileValue: unknown, passwordValue: unknown): Promise<{ success: true; user: User; token: string }> {
+    const mobile = mobileNumber(mobileValue);
+    if (typeof passwordValue !== 'string' || !passwordValue.length) {
+      throw new HttpError(400, 'Enter your password');
+    }
+    const admins = configuredAdminMobiles();
+    const outcome = await this.db.transaction(async client => {
+      const result = await client.query('SELECT id, mobile, role, password_hash, password_salt FROM users WHERE mobile=$1 FOR UPDATE', [mobile]);
+      const row = result.rows[0];
+      if (!row?.password_hash || !row.password_salt) {
+        return { error: new HttpError(401, 'Invalid mobile number or password') };
+      }
+      const expected = Buffer.from(row.password_hash, 'hex');
+      const submitted = Buffer.from(passwordHash(passwordValue, row.password_salt), 'hex');
+      if (expected.length !== submitted.length || !timingSafeEqual(expected, submitted)) {
+        return { error: new HttpError(401, 'Invalid mobile number or password') };
+      }
+      let role = row.role;
+      if (admins.includes(mobile) && role !== 'admin') {
+        await client.query("UPDATE users SET role='admin' WHERE id=$1", [row.id]);
+        role = 'admin';
+      }
+      const user = new User(row.id, row.mobile, role);
+      const token = randomBytes(32).toString('base64url');
+      await client.query('INSERT INTO sessions(token_hash,user_id,expires_at) VALUES($1,$2,$3)', [tokenHash(token), user.id, new Date(Date.now() + 7 * 24 * 60 * 60_000)]);
+      return { user, token };
+    });
+
     if (outcome.error) throw outcome.error;
     return { success: true, user: outcome.user!, token: outcome.token! };
   }

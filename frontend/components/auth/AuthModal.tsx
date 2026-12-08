@@ -4,20 +4,20 @@ import { authService } from "../../services/auth.service";
 
 interface AuthModalProps { isOpen: boolean; onClose: () => void; dict: any; isFa: boolean; onSuccess: () => void; }
 const digits = (value: string) => value.replace(/[۰-۹]/g, ch => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(ch))).replace(/[٠-٩]/g, ch => String('٠١٢٣٤٥٦٧٨٩'.indexOf(ch)));
+
 export function AuthModal({ isOpen, onClose, dict, isFa, onSuccess }: AuthModalProps) {
-  const [step, setStep] = useState<'mobile' | 'otp'>('mobile');
+  const [mode, setMode] = useState<'login' | 'register'>('login');
   const [mobile, setMobile] = useState('');
-  const [otp, setOtp] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [devOtp, setDevOtp] = useState('');
-  const [cooldown, setCooldown] = useState(0);
   const panel = useRef<HTMLDivElement>(null);
   const t = (en: string, fa: string) => isFa ? fa : en;
 
   useEffect(() => {
     if (!isOpen) return;
-    setStep('mobile'); setOtp(''); setError(''); setDevOtp(''); setCooldown(0);
+    setMode('login'); setPassword(''); setConfirmPassword(''); setError('');
     const previous = document.activeElement as HTMLElement;
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -34,46 +34,131 @@ export function AuthModal({ isOpen, onClose, dict, isFa, onSuccess }: AuthModalP
     };
     document.addEventListener('keydown', onKey);
     return () => { document.body.style.overflow = overflow; document.removeEventListener('keydown', onKey); previous?.focus(); };
-  }, [isOpen]); // Modal callbacks may change while typing.
-  useEffect(() => {
-    if (cooldown <= 0) return;
-    const timer = window.setTimeout(() => setCooldown(value => value - 1), 1000);
-    return () => window.clearTimeout(timer);
-  }, [cooldown]);
+  }, [isOpen]);
 
-  async function requestCode(event?: React.FormEvent) {
-    event?.preventDefault(); setLoading(true); setError('');
+  async function handleSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    setError('');
+    if (mode === 'register' && password !== confirmPassword) {
+      setError(t('Passwords do not match.', 'رمز عبور و تکرار آن یکسان نیستند.'));
+      return;
+    }
+    setLoading(true);
     try {
-      const response = await authService.requestOtp(digits(mobile));
-      if (response.mobile) setMobile(response.mobile);
-      setStep('otp'); setOtp(''); setDevOtp(response.devOtp || ''); setCooldown(60);
-    } catch (err) { setError(err instanceof Error ? err.message : t('Could not send the code.', 'ارسال کد انجام نشد.')); }
-    finally { setLoading(false); }
+      if (mode === 'login') {
+        await authService.login(digits(mobile), password);
+      } else {
+        await authService.register(digits(mobile), password);
+      }
+      onSuccess();
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t('Authentication failed.', 'ورود یا ثبت‌نام انجام نشد.'));
+    } finally {
+      setLoading(false);
+    }
   }
-  async function verifyCode(event: React.FormEvent) {
-    event.preventDefault(); setLoading(true); setError('');
-    try { await authService.verifyOtp(digits(mobile), digits(otp)); onSuccess(); onClose(); }
-    catch (err) { setError(err instanceof Error ? err.message : t('Invalid code.', 'کد نامعتبر است.')); }
-    finally { setLoading(false); }
+
+  function switchMode(next: 'login' | 'register') {
+    setMode(next);
+    setPassword('');
+    setConfirmPassword('');
+    setError('');
   }
+
   if (!isOpen) return null;
-  return <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" dir={isFa ? 'rtl' : 'ltr'}>
-    <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
-    <div ref={panel} role="dialog" aria-modal="true" aria-labelledby="auth-title" className="relative w-full max-w-md bg-white p-8 md:p-12 shadow-2xl border border-gray-100">
-      <button onClick={onClose} aria-label={t('Close', 'بستن')} className="absolute top-4 right-4 p-2 text-2xl text-gray-500">×</button>
-      <h2 id="auth-title" className="text-2xl font-serif text-center mb-3">{step === 'mobile' ? dict.auth.title : dict.auth.otpTitle}</h2>
-      <p className="text-sm text-gray-500 text-center mb-8">{step === 'mobile' ? dict.auth.subtitle : dict.auth.otpSubtitle}</p>
-      {error && <p role="alert" className="mb-5 p-3 bg-red-50 text-red-700 text-sm">{error}</p>}
-      {devOtp && step === 'otp' && <p className="mb-5 p-3 bg-amber-50 text-amber-900 text-sm">{t('Development SMS code:', 'کد پیامک آزمایشی:')} <strong dir="ltr">{devOtp}</strong></p>}
-      <form onSubmit={step === 'mobile' ? requestCode : verifyCode} className="flex flex-col gap-5">
-        <label htmlFor="auth-input" className="text-xs font-bold">{step === 'mobile' ? dict.auth.mobileLabel : dict.auth.otpLabel}</label>
-        <input key={step} id="auth-input" autoFocus required disabled={loading} type={step === 'mobile' ? 'tel' : 'text'} autoComplete={step === 'mobile' ? 'tel' : 'one-time-code'} inputMode="numeric" maxLength={step === 'mobile' ? 16 : 6} value={step === 'mobile' ? mobile : otp} onChange={event => step === 'mobile' ? setMobile(digits(event.target.value)) : setOtp(digits(event.target.value).replace(/\D/g, ''))} placeholder={step === 'mobile' ? dict.auth.mobilePlaceholder : '123456'} dir="ltr" className="border-b border-gray-300 py-3 text-base focus:border-ariwatch-red outline-none" />
-        <button disabled={loading || (step === 'mobile' ? mobile.length < 10 : otp.length !== 6)} className="bg-ariwatch-black text-white py-4 text-xs font-bold disabled:opacity-50">{loading ? t('Please wait…', 'لطفاً صبر کنید…') : step === 'mobile' ? dict.auth.sendOtp : dict.auth.verifyOtp}</button>
-        {step === 'otp' && <>
-          <button type="button" disabled={loading || cooldown > 0} onClick={() => requestCode()} className="text-sm text-ariwatch-red disabled:text-gray-400">{t('Resend code', 'ارسال دوباره کد')}{cooldown > 0 ? ` (${cooldown})` : ''}</button>
-          <button type="button" disabled={loading} onClick={() => { setStep('mobile'); setOtp(''); setDevOtp(''); setError(''); }} className="text-sm text-gray-500">{dict.auth.changeMobile}</button>
-        </>}
-      </form>
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" dir={isFa ? 'rtl' : 'ltr'}>
+      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
+      <div ref={panel} role="dialog" aria-modal="true" aria-labelledby="auth-title" className="relative w-full max-w-md bg-white p-8 md:p-12 shadow-2xl border border-gray-100">
+        <button onClick={onClose} aria-label={t('Close', 'بستن')} className="absolute top-4 right-4 p-2 text-2xl text-gray-500">×</button>
+        <h2 id="auth-title" className="text-2xl font-serif text-center mb-3">
+          {mode === 'login' ? t('Sign In', 'ورود به حساب کاربری') : t('Create Account', 'ثبت‌نام')}
+        </h2>
+        <p className="text-sm text-gray-500 text-center mb-8">
+          {mode === 'login'
+            ? t('Enter your mobile number and password to sign in.', 'شماره موبایل و رمز عبور خود را وارد کنید.')
+            : t('Create a new account with your mobile number and password.', 'با شماره موبایل و رمز عبور حساب جدید بسازید.')}
+        </p>
+        {error && <p role="alert" className="mb-5 p-3 bg-red-50 text-red-700 text-sm">{error}</p>}
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+          <div className="flex flex-col gap-2">
+            <label htmlFor="auth-mobile" className="text-xs font-bold">{dict.auth.mobileLabel}</label>
+            <input
+              id="auth-mobile"
+              autoFocus
+              required
+              disabled={loading}
+              type="tel"
+              autoComplete="tel"
+              inputMode="numeric"
+              maxLength={16}
+              value={mobile}
+              onChange={event => setMobile(digits(event.target.value))}
+              placeholder={dict.auth.mobilePlaceholder}
+              dir="ltr"
+              className="border-b border-gray-300 py-3 text-base focus:border-ariwatch-red outline-none"
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="auth-password" className="text-xs font-bold">{t('Password', 'رمز عبور')}</label>
+            <input
+              id="auth-password"
+              required
+              disabled={loading}
+              type="password"
+              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+              minLength={6}
+              maxLength={128}
+              value={password}
+              onChange={event => setPassword(event.target.value)}
+              placeholder={t('At least 6 characters', 'حداقل ۶ کاراکتر')}
+              dir="ltr"
+              className="border-b border-gray-300 py-3 text-base focus:border-ariwatch-red outline-none"
+            />
+          </div>
+          {mode === 'register' && (
+            <div className="flex flex-col gap-2">
+              <label htmlFor="auth-confirm-password" className="text-xs font-bold">{t('Confirm Password', 'تکرار رمز عبور')}</label>
+              <input
+                id="auth-confirm-password"
+                required
+                disabled={loading}
+                type="password"
+                autoComplete="new-password"
+                minLength={6}
+                maxLength={128}
+                value={confirmPassword}
+                onChange={event => setConfirmPassword(event.target.value)}
+                placeholder={t('Re-enter your password', 'رمز عبور را دوباره وارد کنید')}
+                dir="ltr"
+                className="border-b border-gray-300 py-3 text-base focus:border-ariwatch-red outline-none"
+              />
+            </div>
+          )}
+          <button
+            disabled={loading || mobile.length < 10 || password.length < 6 || (mode === 'register' && confirmPassword.length < 6)}
+            className="bg-ariwatch-black text-white py-4 text-xs font-bold disabled:opacity-50"
+          >
+            {loading
+              ? t('Please wait…', 'لطفاً صبر کنید…')
+              : mode === 'login'
+                ? t('Sign In', 'ورود')
+                : t('Register', 'ثبت‌نام')}
+          </button>
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => switchMode(mode === 'login' ? 'register' : 'login')}
+            className="text-sm text-gray-600 hover:text-ariwatch-black"
+          >
+            {mode === 'login'
+              ? t("Don't have an account? Register", 'حساب کاربری ندارید؟ ثبت‌نام کنید')
+              : t('Already have an account? Sign In', 'قبلاً ثبت‌نام کرده‌اید؟ وارد شوید')}
+          </button>
+        </form>
+      </div>
     </div>
-  </div>;
+  );
 }

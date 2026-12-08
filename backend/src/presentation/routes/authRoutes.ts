@@ -5,6 +5,14 @@ import { object } from '../../application/validation';
 
 export function createAuthRoutes(auth: AuthService) {
   const router = Router();
+  router.post('/register', rateLimit(10, 10 * 60_000), asyncRoute(async (req, res) => {
+    const body = object(req.body);
+    res.json(await auth.register(body.mobile, body.password));
+  }));
+  router.post('/login', rateLimit(20, 10 * 60_000), asyncRoute(async (req, res) => {
+    const body = object(req.body);
+    res.json(await auth.loginWithPassword(body.mobile, body.password));
+  }));
   router.post('/request-otp', rateLimit(10, 10 * 60_000), asyncRoute(async (req, res) => {
     const body = object(req.body);
     res.json(await auth.requestOtp(body.mobile));
