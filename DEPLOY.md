@@ -13,6 +13,7 @@ ARIWATCH consists of three production components:
    - Strong `POSTGRES_PASSWORD` (12+ random chars).
    - Public HTTPS `FRONTEND_ORIGIN` and `API_PUBLIC_URL`.
    - `ADMIN_MOBILES` set to real owner Iranian mobile number(s).
+   - `ADMIN_PASSWORD` set to a strong unique administrator password (12+ characters).
    - Live `ZARINPAL_MERCHANT_ID` with `ZARINPAL_SANDBOX=false`.
    - HTTPS `OTP_PROVIDER_URL` + `OTP_PROVIDER_TOKEN` (production never exposes mock OTPs).
    - `SEED_CATALOG=false` to prevent demo catalog seeding.
@@ -59,7 +60,7 @@ If your VPS already runs Nginx + Certbot:
 
 1. Push this repository to GitHub/GitLab.
 2. In the Render dashboard, choose **New -> Blueprint** and select the repo (`render.yaml` is detected automatically).
-3. Fill in the prompted secret environment variables (`ADMIN_MOBILES`, `FRONTEND_ORIGIN`, `API_PUBLIC_URL`, `ZARINPAL_MERCHANT_ID`, `OTP_PROVIDER_URL`, `OTP_PROVIDER_TOKEN`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SITE_URL`).
+3. Fill in the prompted secret environment variables (`ADMIN_MOBILES`, `ADMIN_PASSWORD`, `FRONTEND_ORIGIN`, `API_PUBLIC_URL`, `ZARINPAL_MERCHANT_ID`, `OTP_PROVIDER_URL`, `OTP_PROVIDER_TOKEN`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SITE_URL`).
 4. Render automatically provisions PostgreSQL, a persistent disk for `/app/uploads/catalog`, HTTPS certificates, and health checks (`/ready` and `/api/health`).
 
 ---
@@ -74,6 +75,7 @@ If your VPS already runs Nginx + Certbot:
    fly secrets set \
      DATABASE_URL="postgres://..." \
      ADMIN_MOBILES="0912..." \
+     ADMIN_PASSWORD="..." \
      FRONTEND_ORIGIN="https://ariwatch.ir" \
      API_PUBLIC_URL="https://api.ariwatch.ir" \
      ZARINPAL_MERCHANT_ID="..." \

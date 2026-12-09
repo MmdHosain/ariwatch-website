@@ -52,24 +52,8 @@ export function AdminAccess({ children, lang, dict }: { children: React.ReactNod
     window.addEventListener("ariwatch:auth", recheck);
     window.addEventListener("focus", recheck);
     window.addEventListener("storage", storageChanged);
-    const handlePasswordLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoginError(null);
-    setSubmitting(true);
-    try {
-      if (access === "denied") await authService.logout();
-      await authService.adminLogin(mobile.trim(), password);
-      setPassword("");
-      await checkAccess();
-    } catch (error) {
-      const msg = (error as { message?: string }).message;
-      setLoginError(msg || (isFa ? "شماره موبایل یا رمز عبور اشتباه است." : "Invalid mobile number or password."));
-    } finally {
-      setSubmitting(false);
-    }
-  };
 
-  return () => {
+    return () => {
       verification.current++;
       window.removeEventListener("ariwatch:auth", recheck);
       window.removeEventListener("focus", recheck);

@@ -59,6 +59,10 @@ for (const mobile of admins) {
 if (admins.includes('09123456789') || admins.includes('09120000000')) {
   warnings.push('ADMIN_MOBILES contains a placeholder number; replace with real owner mobile(s)');
 }
+const adminPassword = env.ADMIN_PASSWORD || '';
+if (!adminPassword || adminPassword.includes('CHANGE_ME') || adminPassword.length < 12) {
+  errors.push('ADMIN_PASSWORD must be a strong non-default administrator password (>= 12 characters)');
+}
 
 // 4. Payment gateway
 const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

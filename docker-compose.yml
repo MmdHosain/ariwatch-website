@@ -23,6 +23,7 @@ services:
       DATABASE_URL: postgres://${POSTGRES_USER:-luxe_user}:${POSTGRES_PASSWORD:-luxe_password}@db:5432/${POSTGRES_DB:-luxe_watches}
       DATABASE_SSL: ${DATABASE_SSL:-false}
       ADMIN_MOBILES: ${ADMIN_MOBILES:-09123456789}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-dev-admin-password}
       FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:3000}
       API_PUBLIC_URL: ${API_PUBLIC_URL:-http://localhost:4000}
       TRUST_PROXY: ${TRUST_PROXY:-0}

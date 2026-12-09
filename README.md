@@ -29,7 +29,7 @@ docker compose up --build
 
 Open [Persian storefront](http://localhost:3000/fa), [English storefront](http://localhost:3000/en), or [administration](http://localhost:3000/en/admin). PostgreSQL is exposed on local port 5433.
 
-This development configuration uses SMS codes displayed in the login dialog and Zarinpal sandbox. The development administrator is `09123456789`; set `ADMIN_MOBILES` to change it. No live payment is made in sandbox.
+This development configuration uses SMS codes displayed in the login dialog and Zarinpal sandbox. The development administrator is `09123456789` with password `dev-admin-password`; set `ADMIN_MOBILES` and `ADMIN_PASSWORD` to change them. No live payment is made in sandbox.
 
 The backend applies schema migrations and seeds the demo catalog automatically. Existing orders and edited products are preserved. Only original sample prices matching the old seed are migrated to sample toman amounts. Set `SEED_CATALOG=false` to prevent demo seeding. The sample amounts and stock photos are demonstration content, not market valuations.
 
@@ -55,6 +55,7 @@ Configure these values in the deployment environment:
 | --- | --- |
 | `DATABASE_URL` / `POSTGRES_*` | Persistent PostgreSQL and separate production credentials |
 | `ADMIN_MOBILES` | Comma-separated owner mobile numbers; staff and other administrators are managed in the admin panel |
+| `ADMIN_PASSWORD` | Administrator password (12+ characters). Owner accounts are provisioned from this value at startup; changing it rotates the password and signs those administrators out |
 | `FRONTEND_ORIGIN` | Public storefront HTTPS origin; first origin receives payment callbacks |
 | `API_PUBLIC_URL` | Public HTTPS API origin used for Zarinpal callbacks |
 | `NEXT_PUBLIC_API_URL` | Browser API origin, supplied at frontend build time |

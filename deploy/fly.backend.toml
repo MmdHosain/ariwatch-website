@@ -2,7 +2,7 @@
 # Deploy from repository root:
 #   fly launch --config deploy/fly.backend.toml --no-deploy
 #   fly volumes create catalog_media --size 5 --region fra
-#   fly secrets set DATABASE_URL=... ADMIN_MOBILES=... FRONTEND_ORIGIN=... API_PUBLIC_URL=... ZARINPAL_MERCHANT_ID=... OTP_PROVIDER_URL=... OTP_PROVIDER_TOKEN=...
+#   fly secrets set DATABASE_URL=... ADMIN_MOBILES=... ADMIN_PASSWORD=... FRONTEND_ORIGIN=... API_PUBLIC_URL=... ZARINPAL_MERCHANT_ID=... OTP_PROVIDER_URL=... OTP_PROVIDER_TOKEN=...
 #   fly deploy --config deploy/fly.backend.toml
 
 app = "ariwatch-api"

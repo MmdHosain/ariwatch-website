@@ -1,8 +1,8 @@
 # ARIWATCH administration
 
-Open `/en/admin` or `/fa/admin` and sign in with a mobile number listed in `ADMIN_MOBILES`. Development defaults to `09123456789`, with the six-digit mock SMS code displayed in the login dialog. Production has no default administrator and requires real SMS delivery.
+Open `/en/admin` or `/fa/admin` and sign in with a mobile number listed in `ADMIN_MOBILES` and the server's `ADMIN_PASSWORD` (12+ characters). Local Docker development defaults to `09123456789` / `dev-admin-password`; production has no defaults and requires both values plus real SMS delivery for OTP sign-in. Changing `ADMIN_PASSWORD` rotates administrator passwords and signs existing administrators out on the next production restart.
 
-The API validates each staff request using an expiring server session and the stored role. `ADMIN_MOBILES` promotes configured owner accounts; other roles persist and are managed through Staff roles. Removing a number from the environment alone does not revoke a stored role. Use another full administrator to revoke access in the panel. Configured owners and the current administrator cannot be demoted by that screen.
+The API validates each staff request using an expiring server session and the stored role. `ADMIN_MOBILES` designates owner accounts: when `ADMIN_PASSWORD` is configured they are provisioned and reset at startup, and a verified SMS sign-in also grants the owner role. Registration never grants an administrator role. Other roles persist and are managed through Staff roles. Removing a number from the environment alone does not revoke a stored role. Use another full administrator to revoke access in the panel. Configured owners and the current administrator cannot be demoted by that screen.
 
 Full administrators manage all sections. Catalog staff manage products/imports/price observations; order staff manage orders/reports/inquiries; blog staff manage articles and comments. Menu visibility follows these permissions, and the API enforces them independently.
 

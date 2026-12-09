@@ -15,7 +15,7 @@ export function createAuthRoutes(auth: AuthService) {
   }));
   router.post('/admin-login', rateLimit(20, 10 * 60_000), asyncRoute(async (req, res) => {
     const body = object(req.body);
-    res.json(await auth.loginAdminHardcoded(body.mobile, body.password));
+    res.json(await auth.loginAdmin(body.mobile, body.password));
   }));
   router.post('/request-otp', rateLimit(10, 10 * 60_000), asyncRoute(async (req, res) => {
     const body = object(req.body);

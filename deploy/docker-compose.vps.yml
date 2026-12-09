@@ -34,6 +34,7 @@ services:
       DATABASE_SSL: ${DATABASE_SSL:-false}
       DATABASE_POOL_MAX: ${DATABASE_POOL_MAX:-20}
       ADMIN_MOBILES: ${ADMIN_MOBILES}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD to a strong administrator password (12+ characters)}
       FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-https://ariwatch.ir}
       API_PUBLIC_URL: ${API_PUBLIC_URL:-https://api.ariwatch.ir}
       TRUST_PROXY: ${TRUST_PROXY:-1}
