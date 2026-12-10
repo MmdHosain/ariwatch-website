@@ -31,7 +31,6 @@ Open [Persian storefront](http://localhost:3000/fa), [English storefront](http:/
 
 This development configuration uses SMS codes displayed in the login dialog and Zarinpal sandbox. The development administrator is `09123456789` with password `dev-admin-password`; set `ADMIN_MOBILES` and `ADMIN_PASSWORD` to change them. No live payment is made in sandbox.
 
-The backend applies schema migrations and seeds the demo catalog automatically. Existing orders and edited products are preserved. Only original sample prices matching the old seed are migrated to sample toman amounts. Set `SEED_CATALOG=false` to prevent demo seeding. The sample amounts and stock photos are demonstration content, not market valuations.
 
 ## Run without Docker
 
@@ -66,7 +65,6 @@ Configure these values in the deployment environment:
 | `OTP_PROVIDER_URL` | HTTPS SMS bridge that accepts `POST {mobile,code}` |
 | `OTP_PROVIDER_TOKEN` | Bearer credential for that SMS bridge |
 | `TRUST_PROXY` | Trusted proxy hop count 0–5; configure to match the actual deployment |
-| `SEED_CATALOG=false` | Disable sample products in production |
 
 Production sign-in requires configured SMS delivery and never returns OTP codes to the browser. Configure your SMS provider behind the documented bridge contract. Live checkout requires the merchant account and a publicly reachable callback. No real merchant credentials or SMS secrets are included.
 
@@ -104,7 +102,6 @@ Tests cover OTP/session security, admin permissions, input validation, migration
 - `frontend/`: storefront, customer checkout, staff screens, and bilingual dictionaries.
 - `backend/`: domain entities, application services/use cases, infrastructure, and HTTP routes.
 - `backend/src/infrastructure/database/schema.sql`: additive database schema.
-- `backend/src/infrastructure/database/init.sql`: guarded demo catalog migration.
 - [Admin guide](ADMIN_README.md): operator setup and workflows.
 
 Earlier plan documents record previous implementation stages; this README describes the current MVP.

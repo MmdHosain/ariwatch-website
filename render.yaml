@@ -26,7 +26,6 @@ services:
         value: 4000
       - key: TRUST_PROXY
         value: "1"
-      - key: SEED_CATALOG
         value: "false"
       - key: DATABASE_SSL
         value: "true"

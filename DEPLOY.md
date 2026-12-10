@@ -16,7 +16,6 @@ ARIWATCH consists of three production components:
    - `ADMIN_PASSWORD` set to a strong unique administrator password (12+ characters).
    - Live `ZARINPAL_MERCHANT_ID` with `ZARINPAL_SANDBOX=false`.
    - HTTPS `OTP_PROVIDER_URL` + `OTP_PROVIDER_TOKEN` (production never exposes mock OTPs).
-   - `SEED_CATALOG=false` to prevent demo catalog seeding.
 2. Verify local storefront assets exist:
    ```sh
    node scripts/download-resourses.cjs
