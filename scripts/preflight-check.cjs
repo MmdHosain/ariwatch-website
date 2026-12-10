@@ -78,12 +78,9 @@ if (!env.OTP_PROVIDER_TOKEN || env.OTP_PROVIDER_TOKEN.includes('CHANGE_ME')) {
   errors.push('OTP_PROVIDER_TOKEN must be set to your SMS bridge secret');
 }
 
-// 6. Proxy & seeding
+// 6. Proxy
 if (env.TRUST_PROXY !== undefined && !/^[0-5]$/.test(String(env.TRUST_PROXY))) {
   errors.push('TRUST_PROXY must be an integer between 0 and 5');
-}
-if (env.SEED_CATALOG === 'true') {
-  warnings.push('SEED_CATALOG is true; set SEED_CATALOG=false in production unless you want demo watches');
 }
 
 // 7. Storefront local assets check
