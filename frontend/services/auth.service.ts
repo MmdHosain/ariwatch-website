@@ -2,6 +2,9 @@ import { apiRequest, ApiError } from './api';
 export interface AuthUser { id: string; mobile: string; role: 'user' | 'admin' | 'staff_orders' | 'staff_catalog' | 'staff_blog'; }
 const notify = () => window.dispatchEvent(new Event('ariwatch:auth'));
 export const authService = {
+  checkMobile(mobile: string) {
+    return apiRequest<{ exists: boolean; isAdmin: boolean; smsEnabled: boolean }>('/api/auth/check-mobile', { method: 'POST', body: { mobile } });
+  },
   async login(mobile: string, password: string) {
     const data = await apiRequest<{ user: AuthUser; token: string }>('/api/auth/login', { method: 'POST', body: { mobile, password } });
     localStorage.setItem('ariwatch_token', data.token);

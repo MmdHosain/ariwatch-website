@@ -21,6 +21,17 @@ function validatePassword(value: unknown): string {
 export class AuthService {
   constructor(private provider: OtpProvider, private db: Database) {}
 
+  async checkMobile(mobileValue: unknown): Promise<{ exists: boolean; isAdmin: boolean; smsEnabled: boolean }> {
+    const mobile = mobileNumber(mobileValue);
+    const smsEnabled = Boolean(process.env.OTP_PROVIDER_URL?.trim());
+    const admins = configuredAdminMobiles();
+    if (admins.includes(mobile)) {
+      return { exists: true, isAdmin: true, smsEnabled };
+    }
+    const result = await this.db.query('SELECT password_hash FROM users WHERE mobile=$1', [mobile]);
+    return { exists: Boolean(result.rows.length && result.rows[0].password_hash), isAdmin: false, smsEnabled };
+  }
+
   private async issueSession(client: QueryExecutor, row: { id: string; mobile: string; role: UserRole }) {
     const user = new User(row.id, row.mobile, row.role);
     const token = randomBytes(32).toString('base64url');
