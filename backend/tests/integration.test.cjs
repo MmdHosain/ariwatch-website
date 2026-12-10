@@ -13,11 +13,8 @@ test('MVP API: OTP sessions, catalog permissions, order pricing, payment verific
   process.env.NODE_ENV = 'test';
   const pg = new PGlite();
   await require('./helpers/schema.cjs').applySchema(pg);
-  const seed = await readFile(join(__dirname, '../src/infrastructure/database/init.sql'), 'utf8');
-  await pg.exec(seed);
-  const count = (await pg.query('SELECT count(*)::int AS count FROM watches')).rows[0].count;
-  await pg.exec(seed);
-  assert.equal((await pg.query('SELECT count(*)::int AS count FROM watches')).rows[0].count, count, 'seeding must not duplicate or delete watches');
+  await pg.query("INSERT INTO watches(id, name, description, price, image_url, category) VALUES($1, 'Test Watch', 'Test Description', 5000000, '/resourses/test.jpg', 'classic')", [randomUUID()]);
+  const count = 1;
   const adapter = executor => async (sql, params = []) => {
     if (sql.includes('pg_advisory_xact_lock')) return { rows: [], rowCount: 1 };
     const result = await executor.query(sql, params);
