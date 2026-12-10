@@ -39,7 +39,6 @@ services:
       OTP_PROVIDER_URL: ${OTP_PROVIDER_URL:?Set the HTTPS SMS bridge URL}
       OTP_PROVIDER_TOKEN: ${OTP_PROVIDER_TOKEN:?Set the SMS bridge credential}
       TRUST_PROXY: ${TRUST_PROXY:-1}
-      SEED_CATALOG: ${SEED_CATALOG:-false}
 
   frontend:
     restart: unless-stopped

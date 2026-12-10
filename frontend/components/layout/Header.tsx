@@ -117,13 +117,28 @@ export function Header({ lang, dict, isFa, config, heroStyle = 'ariwatch' }: Hea
             </Link>
             {cfg.showAccount && (
               isAuthenticated ? (
-                <Link href={`/${lang}/orders`} className={`relative p-1 transition-colors ${textColor}`} aria-label={dict.header.account}>
-                  <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                    <circle cx="12" cy="7" r="4" />
-                  </svg>
-                  <span className="absolute top-0.5 end-0.5 w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-                </Link>
+                <div className="flex items-center gap-1.5">
+                  <Link href={`/${lang}/orders`} className={`relative p-1 transition-colors ${textColor}`} aria-label={dict.header.account}>
+                    <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                      <circle cx="12" cy="7" r="4" />
+                    </svg>
+                    <span className="absolute top-0.5 end-0.5 w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => { void authService.logout(); setIsAuthenticated(false); }}
+                    className={`p-1 transition-colors hover:text-ariwatch-red ${textColor}`}
+                    aria-label={isFa ? 'خروج از حساب' : 'Sign Out'}
+                    title={isFa ? 'خروج از حساب' : 'Sign Out'}
+                  >
+                    <svg className="w-[17px] h-[17px]" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                      <polyline points="16 17 21 12 16 7" />
+                      <line x1="21" y1="12" x2="9" y2="12" />
+                    </svg>
+                  </button>
+                </div>
               ) : (
                 <button type="button" onClick={() => setIsAuthModalOpen(true)} className={`p-1 transition-colors ${textColor}`} aria-label={dict.header.account}>
                   <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">

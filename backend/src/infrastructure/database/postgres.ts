@@ -45,11 +45,9 @@ export async function transaction<T>(work: (client: QueryExecutor) => Promise<T>
 export const database: Database = { query, transaction };
 
 export async function initDb(): Promise<void> {
-  const seeds = await readFile(resolve(__dirname, 'init.sql'), 'utf8');
   await transaction(async client => {
     await client.query("SELECT pg_advisory_xact_lock(hashtext('watch-shop-schema'))");
     await applySchema(client);
-    if (process.env.SEED_CATALOG === 'true') await client.query(seeds);
     const admins = (process.env.ADMIN_MOBILES ?? (process.env.NODE_ENV === 'production' ? '' : '09123456789'))
       .split(',').map(m => m.trim()).filter(Boolean).map(mobileNumber);
     const adminPassword = (process.env.ADMIN_PASSWORD ?? '').trim();

@@ -17,7 +17,6 @@ primary_region = "fra"
   HOST = "0.0.0.0"
   PORT = "4000"
   TRUST_PROXY = "1"
-  SEED_CATALOG = "false"
   ZARINPAL_SANDBOX = "false"
   MEDIA_DIRECTORY = "/app/uploads/catalog"
 

@@ -42,7 +42,6 @@ services:
       ZARINPAL_MERCHANT_ID: ${ZARINPAL_MERCHANT_ID}
       OTP_PROVIDER_URL: ${OTP_PROVIDER_URL:-}
       OTP_PROVIDER_TOKEN: ${OTP_PROVIDER_TOKEN:-}
-      SEED_CATALOG: ${SEED_CATALOG:-false}
       MEDIA_DIRECTORY: /app/uploads/catalog
       STOREFRONT_MEDIA_DIRECTORY: /app/uploads/storefront
     volumes:
