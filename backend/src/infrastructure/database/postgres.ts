@@ -1,11 +1,10 @@
 import { Pool } from 'pg';
-import { readFile } from 'fs/promises';
-import { resolve } from 'path';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '@prisma/client';
 import { mobileNumber } from '../../application/validation';
 import { createPasswordHash, hashPassword } from '../../application/auth/password';
-import { applySchema } from './migrate';
-import type { Database, QueryExecutor } from '../../domain/ports/Database';
-export type { Database } from '../../domain/ports/Database';
+import type { Database } from '../../domain/ports/Database';
+export type { Database, DbClient, PrismaDb, PrismaTx } from '../../domain/ports/Database';
 
 function databaseSslConfig() {
   const mode = (process.env.DATABASE_SSL || '').toLowerCase();
@@ -26,28 +25,19 @@ pool.on('error', error => {
   console.error('Unexpected PostgreSQL pool error:', error.message);
 });
 
-export const query = (text: string, params?: any[]) => pool.query(text, params);
+const adapter = new PrismaPg(pool);
+export const prisma = new PrismaClient({ adapter });
+export const database: Database = prisma;
 
-export async function transaction<T>(work: (client: QueryExecutor) => Promise<T>): Promise<T> {
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
-    await client.query("SET LOCAL lock_timeout = '5s'");
-    const result = await work(client);
-    await client.query('COMMIT');
-    return result;
-  } catch (error) {
-    await client.query('ROLLBACK');
-    throw error;
-  } finally { client.release(); }
+export async function disconnectDb(): Promise<void> {
+  await prisma.$disconnect();
+  await pool.end();
 }
 
-export const database: Database = { query, transaction };
-
 export async function initDb(): Promise<void> {
-  await transaction(async client => {
-    await client.query("SELECT pg_advisory_xact_lock(hashtext('watch-shop-schema'))");
-    await applySchema(client);
+  await prisma.$transaction(async tx => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('watch-shop-schema'))`;
+    await tx.storeSettings.upsert({ where: { id: true }, create: { id: true }, update: {} });
     const admins = (process.env.ADMIN_MOBILES ?? (process.env.NODE_ENV === 'production' ? '' : '09123456789'))
       .split(',').map(m => m.trim()).filter(Boolean).map(mobileNumber);
     const adminPassword = (process.env.ADMIN_PASSWORD ?? '').trim();
@@ -56,21 +46,23 @@ export async function initDb(): Promise<void> {
       // ADMIN_PASSWORD is the source of truth for owner accounts. Rotate the stored hash and
       // invalidate that administrator's sessions only when the configured password changes.
       for (const mobile of admins) {
-        const existing = await client.query('SELECT id, password_hash, password_salt FROM users WHERE mobile=$1', [mobile]);
-        const row = existing.rows[0];
-        const unchanged = row?.password_hash && row.password_salt && hashPassword(adminPassword, row.password_salt) === row.password_hash;
+        const row = await tx.user.findUnique({
+          where: { mobile },
+          select: { id: true, passwordHash: true, passwordSalt: true },
+        });
+        const unchanged = row?.passwordHash && row.passwordSalt && hashPassword(adminPassword, row.passwordSalt) === row.passwordHash;
         if (unchanged) {
-          await client.query("UPDATE users SET role='admin' WHERE mobile=$1", [mobile]);
+          await tx.user.update({ where: { mobile }, data: { role: 'admin' } });
           continue;
         }
         const { hash, salt } = createPasswordHash(adminPassword);
-        await client.query(
-          `INSERT INTO users(mobile, role, password_hash, password_salt) VALUES($1, 'admin', $2, $3)
-           ON CONFLICT (mobile) DO UPDATE SET role='admin', password_hash=$2, password_salt=$3`,
-          [mobile, hash, salt]
-        );
+        await tx.user.upsert({
+          where: { mobile },
+          create: { mobile, role: 'admin', passwordHash: hash, passwordSalt: salt },
+          update: { role: 'admin', passwordHash: hash, passwordSalt: salt },
+        });
         if (row && production) {
-          await client.query('DELETE FROM sessions WHERE user_id=$1', [row.id]);
+          await tx.session.deleteMany({ where: { userId: row.id } });
         }
       }
     } else if (production) {
@@ -79,10 +71,10 @@ export async function initDb(): Promise<void> {
     // Revoke the previously hardcoded administrator (09123456789) unless this deployment
     // re-provisioned it above from ADMIN_PASSWORD. Its password was published in source once.
     if (production && !(adminPassword.length >= 12 && admins.includes('09123456789'))) {
-      const legacy = await client.query("SELECT id FROM users WHERE mobile='09123456789' AND role='admin'");
-      for (const row of legacy.rows) {
-        await client.query('DELETE FROM sessions WHERE user_id=$1', [row.id]);
-        await client.query("UPDATE users SET role='user', password_hash=NULL, password_salt=NULL WHERE id=$1", [row.id]);
+      const legacy = await tx.user.findMany({ where: { mobile: '09123456789', role: 'admin' }, select: { id: true } });
+      for (const row of legacy) {
+        await tx.session.deleteMany({ where: { userId: row.id } });
+        await tx.user.update({ where: { id: row.id }, data: { role: 'user', passwordHash: null, passwordSalt: null } });
       }
     }
   });

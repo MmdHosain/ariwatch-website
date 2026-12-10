@@ -1,4 +1,4 @@
-import type { Database } from '../../domain/ports/Database';
+import { withTransaction, type DbClient } from '../../domain/ports/Database';
 import { WatchRepository } from '../../domain/repositories/WatchRepository';
 import { OrderService } from '../services/OrderService';
 import { HttpError } from '../errors';
@@ -7,7 +7,8 @@ import { enqueueNotification } from '../notifications/outbox';
 
 export class TelegramBot {
   private processing = new Map<number, Promise<void>>();
-  constructor(private db: Database, private orders: OrderService, private catalog: WatchRepository, private env: NodeJS.ProcessEnv = process.env) {}
+  constructor(private db: DbClient, private orders: OrderService, private catalog: WatchRepository, private env: NodeJS.ProcessEnv = process.env) {}
+
   async handle(raw: unknown): Promise<void> {
     const update = object(raw);
     if (!Number.isSafeInteger(update.update_id) || Number(update.update_id) < 0) throw new HttpError(400, 'Invalid Telegram update');
@@ -17,22 +18,25 @@ export class TelegramBot {
     this.processing.set(id, work);
     try { await work; } finally { this.processing.delete(id); }
   }
+
   private async process(id: number, update: Record<string, unknown>) {
     const message = update.message as any;
     const chat = String(message?.chat?.id || '');
     const allowed = (this.env.TELEGRAM_ADMIN_CHAT_IDS || '').split(',').map(s => s.trim());
     if (!message || message.chat?.type !== 'private' || !allowed.includes(chat) || String(message.from?.id) !== chat) throw new HttpError(403, 'Telegram administrator chat is not authorized');
-    await this.db.query('INSERT INTO telegram_updates(update_id) VALUES($1) ON CONFLICT DO NOTHING', [id]);
-    const result = await this.db.query('SELECT processed FROM telegram_updates WHERE update_id=$1', [id]);
-    if (result.rows[0].processed) return;
+    const updateId = BigInt(id);
+    await this.db.telegramUpdate.createMany({ data: [{ updateId }], skipDuplicates: true });
+    const row = await this.db.telegramUpdate.findUnique({ where: { updateId }, select: { processed: true } });
+    if (row?.processed) return;
     let reply: string;
     try { reply = await this.command(String(message.text || '')); }
     catch (error) { if (!(error instanceof HttpError) || error.status >= 500) throw error; reply = error.message; }
-    await this.db.transaction(async client => {
-      await enqueueNotification(client, { kind: 'telegram_reply', recipient: chat, payload: { text: reply }, dedupeKey: `telegram-reply:${id}` });
-      await client.query('UPDATE telegram_updates SET processed=TRUE WHERE update_id=$1', [id]);
+    await withTransaction(this.db, async tx => {
+      await enqueueNotification(tx, { kind: 'telegram_reply', recipient: chat, payload: { text: reply }, dedupeKey: `telegram-reply:${id}` });
+      await tx.telegramUpdate.update({ where: { updateId }, data: { processed: true } });
     });
   }
+
   private async command(value: string): Promise<string> {
     const [command, ...args] = value.trim().split(/\s+/);
     if (command === '/orders') {

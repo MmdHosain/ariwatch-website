@@ -1,4 +1,4 @@
-import type { Database } from '../../domain/ports/Database';
+import type { DbClient } from '../../domain/ports/Database';
 import { HttpError } from '../errors';
 import { timedPrice } from '../../domain/catalog/pricing';
 
@@ -7,21 +7,33 @@ export interface FeedProduct {
   current_price: number; old_price?: number; availability: boolean; category_name: string;
   image_links: string[]; spec: Record<string, string>; short_desc: string; date_added: string; date_updated: string;
 }
-export async function catalogFeed(db: Database, origin: string): Promise<FeedProduct[]> {
-  const result = await db.query(`SELECT w.*,COALESCE((SELECT jsonb_agg(v ORDER BY v.id) FROM watch_variants v WHERE v.watch_id=w.id),'[]'::jsonb) AS variants FROM watches w WHERE category<>'custom'`);
-  return result.rows.flatMap(row => {
+
+export async function catalogFeed(db: DbClient, origin: string): Promise<FeedProduct[]> {
+  const watches = await db.watch.findMany({
+    where: { category: { not: 'custom' } },
+    include: { variants: { orderBy: { id: 'asc' } } },
+  });
+  return watches.flatMap(row => {
     const variants = row.variants.length ? row.variants : [null];
-    return variants.map((variant: any) => {
+    return variants.map(variant => {
       const price = Number(variant?.price ?? row.price);
-      const current = timedPrice(Number(row.price), price, row.sale_price === null ? null : Number(row.sale_price), row.sale_starts_at, row.sale_ends_at);
-      const available = Number(variant?.stock_quantity ?? row.stock_quantity) > 0;
-      return { page_unique: variant?.id || row.id, product_group_id: row.id,
+      const current = timedPrice(Number(row.price), price, row.salePrice === null ? null : Number(row.salePrice), row.saleStartsAt, row.saleEndsAt);
+      const available = Number(variant?.stockQuantity ?? row.stockQuantity) > 0;
+      return {
+        page_unique: variant?.id || row.id,
+        product_group_id: row.id,
         page_url: `${origin.replace(/\/$/, '')}/fa/watches/${row.id}${variant ? `?variant=${variant.id}` : ''}`,
-        title: `${row.name}${variant ? ` — ${variant.label}` : ''}`, current_price: available ? current : 0,
-        ...(current < price ? { old_price: price } : {}), availability: available, category_name: row.category,
-        image_links: [row.image_url.startsWith('/') ? `${origin.replace(/\/$/, '')}${row.image_url}` : row.image_url],
-        spec: variant ? { model: String(variant.label), color: String(variant.color || '') } : {}, short_desc: row.description.slice(0, 500),
-        date_added: new Date(row.created_at).toISOString(), date_updated: new Date(row.updated_at).toISOString() };
+        title: `${row.name}${variant ? ` — ${variant.label}` : ''}`,
+        current_price: available ? current : 0,
+        ...(current < price ? { old_price: price } : {}),
+        availability: available,
+        category_name: row.category,
+        image_links: [row.imageUrl.startsWith('/') ? `${origin.replace(/\/$/, '')}${row.imageUrl}` : row.imageUrl],
+        spec: (variant ? { model: String(variant.label), color: String(variant.color || '') } : {}) as Record<string, string>,
+        short_desc: row.description.slice(0, 500),
+        date_added: new Date(row.createdAt).toISOString(),
+        date_updated: new Date(row.updatedAt).toISOString(),
+      };
     });
   });
 }

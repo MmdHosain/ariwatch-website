@@ -94,7 +94,7 @@ export function createApp(options: { db?: Database; auth?: AuthService; gateway?
   } }));
   app.get('/health', (_req, res) => { res.json({ status: 'OK' }); });
   app.get('/ready', async (_req, res) => {
-    try { await db.query('SELECT 1'); res.json({ status: 'READY' }); }
+    try { await db.$queryRaw`SELECT 1`; res.json({ status: 'READY' }); }
     catch { res.status(503).json({ status: 'UNAVAILABLE' }); }
   });
   app.use('/api/auth', createAuthRoutes(auth));

@@ -1,24 +1,18 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { randomBytes, createHash } = require('node:crypto');
-const { readFile, mkdtemp, writeFile, rm } = require('node:fs/promises');
+const { mkdtemp, writeFile, rm } = require('node:fs/promises');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const { PGlite } = require('@electric-sql/pglite');
-const { applySchema } = require('./helpers/schema.cjs');
+const { createTestDb, applyPrismaMigrations } = require('./helpers/pgliteAdapter.cjs');
 const { createApp } = require('../dist/presentation/app');
 const { DEFAULT_STOREFRONT_CONFIG } = require('../dist/domain/entities/StoreSettings');
 
 test('hero and storefront settings use real sessions, scoped permissions, fresh public reads and atomic partial saves', async t => {
-  const pg = new PGlite();
+  const { pg, db, close } = await createTestDb();
   let server;
-  t.after(async () => { if (server) await new Promise(resolve => server.close(resolve)); await pg.close(); });
-  await applySchema(pg);
-  const adapter = executor => async (sql, params = []) => {
-    const result = await executor.query(sql, params);
-    return { ...result, rowCount: result.affectedRows ?? result.rows.length };
-  };
-  const db = { query: adapter(pg), transaction: work => pg.transaction(tx => work({ query: adapter(tx) })) };
+  t.after(async () => { if (server) await new Promise(resolve => server.close(resolve)); await close(); });
   const tokens = {};
   for (const [index, role] of ['admin', 'user', 'staff_orders', 'staff_catalog', 'staff_blog'].entries()) {
     const user = (await pg.query('INSERT INTO users(mobile,role) VALUES($1,$2) RETURNING id', [`0912777000${index}`, role])).rows[0];
@@ -96,21 +90,13 @@ test('hero and storefront settings use real sessions, scoped permissions, fresh 
   }
 });
 
-test('hero migration supplies the photo default and preserves existing shipping and selected style on restart', async t => {
+test('hero migration supplies the ariwatch default and preserves existing shipping and selected style on restart', async t => {
   const pg = new PGlite();
   t.after(() => pg.close());
-  const directory = join(__dirname, '../src/infrastructure/database');
-  const schema = await readFile(join(directory, 'schema.sql'), 'utf8');
-  const commerce = await readFile(join(directory, 'features/02-commerce.sql'), 'utf8');
-  const migration = await readFile(join(directory, 'features/06-storefront-settings.sql'), 'utf8');
-  await pg.exec(schema);
-  await pg.exec(commerce);
-  await pg.query('UPDATE store_settings SET shipping_cost=123000');
-  await pg.exec(migration);
-  assert.deepEqual((await pg.query('SELECT shipping_cost,hero_style FROM store_settings')).rows[0], { shipping_cost: '123000', hero_style: 'watch-photos' });
+  await applyPrismaMigrations(pg);
+  assert.deepEqual((await pg.query('SELECT shipping_cost,hero_style FROM store_settings')).rows[0], { shipping_cost: '0', hero_style: 'ariwatch' });
   await pg.query("UPDATE store_settings SET shipping_cost=654000,hero_style='classic-clock'");
-  await pg.exec(commerce);
-  await pg.exec(migration);
+  await applyPrismaMigrations(pg);
   assert.deepEqual((await pg.query('SELECT shipping_cost,hero_style FROM store_settings')).rows[0], { shipping_cost: '654000', hero_style: 'classic-clock' });
   await assert.rejects(pg.query("UPDATE store_settings SET hero_style='invalid'"), error => error.code === '23514');
 });

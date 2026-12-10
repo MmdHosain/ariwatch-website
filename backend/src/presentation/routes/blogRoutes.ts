@@ -10,28 +10,40 @@ export function createBlogRoutes(auth: Pick<AuthService, 'authenticate'>, db: Da
   const router = Router();
   router.get('/', asyncRoute(async (req, res) => {
     const lang = language(req.query.lang);
-    const rows = await db.query("SELECT * FROM blog_articles WHERE lang=$1 AND status='published' ORDER BY published_at DESC,id LIMIT 500", [lang]);
-    res.json(rows.rows.map(articleSummary));
+    const rows = await db.blogArticle.findMany({
+      where: { lang, status: 'published' },
+      orderBy: [{ publishedAt: 'desc' }, { id: 'asc' }],
+      take: 500,
+    });
+    res.json(rows.map(articleSummary));
   }));
   router.post('/:id/comments', authMiddleware(auth), rateLimit(5, 60000), asyncRoute(async (req, res) => {
-    const id = uuid(req.params.id, 'Article ID'), input = object(req.body);
-    const article = await db.query("SELECT id FROM blog_articles WHERE id=$1 AND status='published'", [id]);
-    if (!article.rows.length) throw new HttpError(404, 'Article not found');
-    const result = await db.query('INSERT INTO blog_comments(article_id,user_id,name,body) VALUES($1,$2,$3,$4) RETURNING *',
-      [id, req.user!.id, text(input.name, 'Name', 100, 2), text(input.body, 'Comment', 2000, 2)]);
-    res.status(201).json(mapComment(result.rows[0]));
+    const id = uuid(req.params.id, 'Article ID');
+    const input = object(req.body);
+    const article = await db.blogArticle.findFirst({ where: { id, status: 'published' }, select: { id: true } });
+    if (!article) throw new HttpError(404, 'Article not found');
+    const created = await db.blogComment.create({
+      data: { articleId: id, userId: req.user!.id, name: text(input.name, 'Name', 100, 2), body: text(input.body, 'Comment', 2000, 2) },
+    });
+    res.status(201).json(mapComment(created));
   }));
   router.get('/:slug/comments', asyncRoute(async (req, res) => {
-    const rows = await db.query(`SELECT c.* FROM blog_comments c JOIN blog_articles a ON a.id=c.article_id
-      WHERE a.slug=$1 AND a.lang=$2 AND a.status='published' AND c.status='approved' ORDER BY c.created_at DESC LIMIT 100`,
-      [text(req.params.slug, 'Slug', 180), language(req.query.lang)]);
-    res.json(rows.rows.map(mapComment));
+    const rows = await db.blogComment.findMany({
+      where: {
+        status: 'approved',
+        article: { slug: text(req.params.slug, 'Slug', 180), lang: language(req.query.lang), status: 'published' },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+    });
+    res.json(rows.map(mapComment));
   }));
   router.get('/:slug', asyncRoute(async (req, res) => {
-    const result = await db.query("SELECT * FROM blog_articles WHERE slug=$1 AND lang=$2 AND status='published'",
-      [text(req.params.slug, 'Slug', 180), language(req.query.lang)]);
-    if (!result.rows.length) throw new HttpError(404, 'Article not found');
-    res.json(mapArticle(result.rows[0]));
+    const article = await db.blogArticle.findFirst({
+      where: { slug: text(req.params.slug, 'Slug', 180), lang: language(req.query.lang), status: 'published' },
+    });
+    if (!article) throw new HttpError(404, 'Article not found');
+    res.json(mapArticle(article));
   }));
   return router;
 }

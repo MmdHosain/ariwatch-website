@@ -1,26 +1,16 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { readFile } = require('node:fs/promises');
-const { join } = require('node:path');
 const { randomUUID } = require('node:crypto');
-const { PGlite } = require('@electric-sql/pglite');
+const { createTestDb } = require('./helpers/pgliteAdapter.cjs');
 const { createApp } = require('../dist/presentation/app');
 const { AuthService } = require('../dist/application/services/AuthService');
-const { PostgresWatchRepository } = require('../dist/infrastructure/repositories/PostgresWatchRepository');
 
 test('MVP API: OTP sessions, catalog permissions, order pricing, payment verification, history and forms', async t => {
   process.env.ADMIN_MOBILES = '09123456789';
   process.env.NODE_ENV = 'test';
-  const pg = new PGlite();
-  await require('./helpers/schema.cjs').applySchema(pg);
+  const { pg, db, close } = await createTestDb();
   await pg.query("INSERT INTO watches(id, name, description, price, image_url, category) VALUES($1, 'Test Watch', 'Test Description', 5000000, '/resourses/test.jpg', 'classic')", [randomUUID()]);
   const count = 1;
-  const adapter = executor => async (sql, params = []) => {
-    if (sql.includes('pg_advisory_xact_lock')) return { rows: [], rowCount: 1 };
-    const result = await executor.query(sql, params);
-    return { ...result, rowCount: result.affectedRows ?? result.rows.length };
-  };
-  const db = { query: adapter(pg), transaction: work => pg.transaction(tx => work({ query: adapter(tx) })) };
   const auth = new AuthService({ sendOtp: async () => true }, db);
   let requested = 0;
   let verified = false;
@@ -29,15 +19,15 @@ test('MVP API: OTP sessions, catalog permissions, order pricing, payment verific
     verifyPayment: async () => { if (!verified) { const error = new Error('Unpaid'); error.providerCode = -51; throw error; } return { refId: '123456' }; },
   };
   const repository = {
-    findAll: async () => (await db.query('SELECT * FROM watches')).rows.map(row => ({ id: row.id, name: row.name, description: row.description, price: Number(row.price), imageUrl: row.image_url, category: row.category })),
+    findAll: async () => (await db.watch.findMany()).map(row => ({ id: row.id, name: row.name, description: row.description, price: Number(row.price), imageUrl: row.imageUrl, category: row.category })),
     findById: async id => (await repository.findAll()).find(watch => watch.id === id) || null,
-    create: async watch => { const rows = await db.query('INSERT INTO watches(name,description,price,image_url,category) VALUES($1,$2,$3,$4,$5) RETURNING *', [watch.name, watch.description, watch.price, watch.imageUrl, watch.category]); return repository.findById(rows.rows[0].id); },
-    update: async (id, data) => { const current = await repository.findById(id); if (!current) return null; const next = { ...current, ...data }; await db.query('UPDATE watches SET name=$2,description=$3,price=$4,image_url=$5,category=$6 WHERE id=$1', [id,next.name,next.description,next.price,next.imageUrl,next.category]); return repository.findById(id); },
-    delete: async id => { const result = await db.query('DELETE FROM watches WHERE id=$1 RETURNING id', [id]); return !!result.rows.length; },
+    create: async watch => { const row = await db.watch.create({ data: { name: watch.name, description: watch.description, price: watch.price, imageUrl: watch.imageUrl, category: watch.category } }); return repository.findById(row.id); },
+    update: async (id, data) => { const current = await repository.findById(id); if (!current) return null; const next = { ...current, ...data }; await db.watch.update({ where: { id }, data: { name: next.name, description: next.description, price: next.price, imageUrl: next.imageUrl, category: next.category } }); return repository.findById(id); },
+    delete: async id => { const res = await db.watch.deleteMany({ where: { id } }); return res.count > 0; },
   };
   const server = createApp({ db, auth, gateway, watchRepository: repository }).listen(0, '127.0.0.1');
   await new Promise(resolve => server.once('listening', resolve));
-  t.after(async () => { await new Promise(resolve => server.close(resolve)); await pg.close(); });
+  t.after(async () => { await new Promise(resolve => server.close(resolve)); await close(); });
   const base = 'http://127.0.0.1:' + server.address().port;
   const api = async (path, { token, method = 'GET', body, key, headers = {}, redirect } = {}) => {
     const response = await fetch(base + path, { method, redirect, headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(key ? { 'Idempotency-Key': key } : {}), ...headers }, body: body ? JSON.stringify(body) : undefined });
@@ -57,7 +47,7 @@ test('MVP API: OTP sessions, catalog permissions, order pricing, payment verific
   const other = await login('09122222222');
   assert.equal(customer.user.mobile, '09121111111');
   assert.equal(admin.user.role, 'admin');
-  assert.equal((await api('/api/auth/request-otp', { method: 'POST', body: { mobile: '09121111111' } })).status, 200); // consumed OTP may be requested again
+  assert.equal((await api('/api/auth/request-otp', { method: 'POST', body: { mobile: '09121111111' } })).status, 200);
   assert.equal((await api('/api/auth/request-otp', { method: 'POST', body: { mobile: '09121111111' } })).status, 429);
   assert.equal((await api('/api/auth/verify-otp', { method: 'POST', body: { mobile: '09123456789', code: admin.code } })).status, 400, 'OTP cannot be replayed');
   assert.equal((await api('/api/auth/me', { token: Buffer.from(JSON.stringify({ role: 'admin' })).toString('base64') })).status, 401);
@@ -110,4 +100,3 @@ test('MVP API: OTP sessions, catalog permissions, order pricing, payment verific
   assert.equal(preflight.status, 204);
   assert.equal(preflight.headers.get('Access-Control-Allow-Origin'), 'http://localhost:3000');
 });
-

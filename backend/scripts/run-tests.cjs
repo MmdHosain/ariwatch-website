@@ -8,7 +8,8 @@ const files = readdirSync(testsDir)
   .sort()
   .map(f => join('tests', f));
 
-const result = spawnSync(process.execPath, ['--test', ...files], {
+const concurrency = process.env.TEST_CONCURRENCY || '2';
+const result = spawnSync(process.execPath, ['--test', `--test-concurrency=${concurrency}`, ...files], {
   cwd: join(__dirname, '..'),
   stdio: 'inherit',
 });

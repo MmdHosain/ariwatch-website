@@ -31,13 +31,24 @@ export function createFormRoutes(db: Database = database) {
   const router = Router();
   router.post('/concierge', rateLimit(5, 60_000), asyncRoute(async (req, res) => {
     const body = object(req.body);
-    const result = await db.query(`INSERT INTO concierge_requests(name,email,model,message,lang) VALUES($1,$2,$3,$4,$5) RETURNING id`,
-      [text(body.name, 'Name', 150, 2), email(body.email), body.model === undefined ? '' : text(body.model, 'Model', 255, 0), text(body.message, 'Message', 5000, 10), language(body.lang)]);
-    res.status(201).json({ success: true, id: result.rows[0].id });
+    const created = await db.conciergeRequest.create({
+      data: {
+        name: text(body.name, 'Name', 150, 2),
+        email: email(body.email),
+        model: body.model === undefined ? '' : text(body.model, 'Model', 255, 0),
+        message: text(body.message, 'Message', 5000, 10),
+        lang: language(body.lang),
+      },
+      select: { id: true },
+    });
+    res.status(201).json({ success: true, id: created.id });
   }));
   router.post('/newsletter', rateLimit(10, 60_000), asyncRoute(async (req, res) => {
     const body = object(req.body);
-    await db.query('INSERT INTO newsletter_subscriptions(email,lang) VALUES($1,$2) ON CONFLICT(email) DO NOTHING', [email(body.email), language(body.lang)]);
+    await db.newsletterSubscription.createMany({
+      data: [{ email: email(body.email), lang: language(body.lang) }],
+      skipDuplicates: true,
+    });
     res.json({ success: true });
   }));
   return router;
@@ -48,12 +59,20 @@ export function createAdminRoutes(auth: AuthService, orders: OrderService, db: D
   router.get('/orders', asyncRoute(async (_req, res) => { res.json(await orders.list()); }));
   router.patch('/orders/:id', asyncRoute(async (req, res) => { res.json(await orders.setStatus(req.params.id, object(req.body).status)); }));
   router.get('/concierge', asyncRoute(async (_req, res) => {
-    const result = await db.query('SELECT id,name,email,model,message,lang,created_at AS "createdAt" FROM concierge_requests ORDER BY created_at DESC LIMIT 500');
-    res.json(result.rows);
+    const rows = await db.conciergeRequest.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: 500,
+      select: { id: true, name: true, email: true, model: true, message: true, lang: true, createdAt: true },
+    });
+    res.json(rows);
   }));
   router.get('/newsletter', asyncRoute(async (_req, res) => {
-    const result = await db.query('SELECT id,email,lang,created_at AS "createdAt" FROM newsletter_subscriptions ORDER BY created_at DESC LIMIT 500');
-    res.json(result.rows);
+    const rows = await db.newsletterSubscription.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: 500,
+      select: { id: true, email: true, lang: true, createdAt: true },
+    });
+    res.json(rows);
   }));
   return router;
 }

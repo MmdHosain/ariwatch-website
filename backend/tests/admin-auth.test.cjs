@@ -1,7 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { PGlite } = require('@electric-sql/pglite');
-const { applySchema } = require('./helpers/schema.cjs');
+const { createTestDb } = require('./helpers/pgliteAdapter.cjs');
 const { createApp } = require('../dist/presentation/app');
 
 test('administrator password login is server-configured and registration cannot grant admin', async t => {
@@ -12,19 +11,13 @@ test('administrator password login is server-configured and registration cannot 
   process.env.ADMIN_PASSWORD = adminPassword;
   process.env.NODE_ENV = 'test';
 
-  const pg = new PGlite();
+  const { db, close } = await createTestDb();
   let server;
   t.after(async () => {
     delete process.env.ADMIN_PASSWORD;
     if (server) await new Promise(resolve => server.close(resolve));
-    await pg.close();
+    await close();
   });
-  await applySchema(pg);
-  const adapter = executor => async (sql, params = []) => {
-    const result = await executor.query(sql, params);
-    return { ...result, rowCount: result.affectedRows ?? result.rows.length };
-  };
-  const db = { query: adapter(pg), transaction: work => pg.transaction(tx => work({ query: adapter(tx) })) };
   server = createApp({ db }).listen(0, '127.0.0.1');
   await new Promise(resolve => server.once('listening', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;
