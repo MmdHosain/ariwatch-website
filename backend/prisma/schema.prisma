@@ -65,6 +65,7 @@ model User {
   blogArticles   BlogArticle[]
   blogComments   BlogComment[]
   catalogImports CatalogImport[]
+  agentApiKeys   AgentApiKey[]
 
   @@map("users")
 }
@@ -350,4 +351,22 @@ model TelegramUpdate {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   @@map("telegram_updates")
+}
+
+model AgentApiKey {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String    @db.VarChar(100)
+  keyPrefix   String    @map("key_prefix") @db.VarChar(20)
+  keyHash     String    @unique @map("key_hash") @db.Char(64)
+  role        String    @default("staff_catalog") @db.VarChar(30)
+  createdById String    @map("created_by_id") @db.Uuid
+  lastUsedAt  DateTime? @map("last_used_at") @db.Timestamptz(6)
+  expiresAt   DateTime? @map("expires_at") @db.Timestamptz(6)
+  revokedAt   DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  createdBy User @relation(fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@index([createdById], map: "agent_api_keys_creator_idx")
+  @@map("agent_api_keys")
 }

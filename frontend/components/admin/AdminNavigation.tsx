@@ -19,6 +19,7 @@ export function AdminNavigation({ lang }: { lang: string }) {
     { path: '/discounts', permission: 'settings', label: fa ? 'کدهای تخفیف' : 'Coupons' },
     { path: '/settings', permission: 'settings', label: fa ? 'تنظیمات' : 'Settings' },
     { path: '/roles', permission: 'roles', label: fa ? 'نقش‌های کارکنان' : 'Staff roles' },
+    { path: '/agent-keys', permission: 'roles', label: fa ? 'کلیدهای ایجنت AI' : 'AI Agent Keys' },
     { path: '/integrations', permission: 'settings', label: fa ? 'اتصال‌ها' : 'Integrations' },
     { path: '/integrations/basalam', permission: 'settings', label: fa ? 'باسلام' : 'Basalam' },
   ];

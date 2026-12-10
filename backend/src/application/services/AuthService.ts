@@ -7,6 +7,7 @@ import { digits, mobileNumber } from '../validation';
 import { configuredAdminMobiles } from '../auth/adminMobiles';
 import { verifyAdminPassword } from '../auth/adminPassword';
 import { createPasswordHash, hashPassword } from '../auth/password';
+import { AGENT_KEY_REGEX } from './AgentKeyService';
 
 export const tokenHash = (token: string) => createHash('sha256').update(token).digest('hex');
 const otpHash = (code: string, salt: string) => scryptSync(code, salt, 32).toString('hex');
@@ -150,6 +151,17 @@ export class AuthService {
   }
 
   async authenticate(token: string): Promise<User> {
+    if (token.startsWith('aw_agent_')) {
+      if (!AGENT_KEY_REGEX.test(token)) throw new HttpError(401, 'Invalid agent API key');
+      const key = await this.db.agentApiKey.findUnique({ where: { keyHash: tokenHash(token) } });
+      if (!key || key.revokedAt || (key.expiresAt && key.expiresAt.getTime() <= Date.now()) || key.role !== 'staff_catalog') {
+        throw new HttpError(401, 'Agent API key is invalid, expired, or revoked');
+      }
+      if (!key.lastUsedAt || Date.now() - key.lastUsedAt.getTime() > 60_000) {
+        await this.db.agentApiKey.update({ where: { id: key.id }, data: { lastUsedAt: new Date() } }).catch(() => undefined);
+      }
+      return new User(key.createdById, `agent:${key.name}`, 'staff_catalog');
+    }
     if (!/^[A-Za-z0-9_-]{43}$/.test(token)) throw new HttpError(401, 'Sign in to continue');
     const session = await this.db.session.findFirst({
       where: { tokenHash: tokenHash(token), expiresAt: { gt: new Date() } },

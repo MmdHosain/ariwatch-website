@@ -55,10 +55,10 @@ export function createFormRoutes(db: Database = database) {
 }
 export function createAdminRoutes(auth: AuthService, orders: OrderService, db: Database = database) {
   const router = Router();
-  router.use(authMiddleware(auth), requirePermission('orders'));
-  router.get('/orders', asyncRoute(async (_req, res) => { res.json(await orders.list()); }));
-  router.patch('/orders/:id', asyncRoute(async (req, res) => { res.json(await orders.setStatus(req.params.id, object(req.body).status)); }));
-  router.get('/concierge', asyncRoute(async (_req, res) => {
+  const guard = [authMiddleware(auth), requirePermission('orders')];
+  router.get('/orders', ...guard, asyncRoute(async (_req, res) => { res.json(await orders.list()); }));
+  router.patch('/orders/:id', ...guard, asyncRoute(async (req, res) => { res.json(await orders.setStatus(req.params.id, object(req.body).status)); }));
+  router.get('/concierge', ...guard, asyncRoute(async (_req, res) => {
     const rows = await db.conciergeRequest.findMany({
       orderBy: { createdAt: 'desc' },
       take: 500,
@@ -66,7 +66,7 @@ export function createAdminRoutes(auth: AuthService, orders: OrderService, db: D
     });
     res.json(rows);
   }));
-  router.get('/newsletter', asyncRoute(async (_req, res) => {
+  router.get('/newsletter', ...guard, asyncRoute(async (_req, res) => {
     const rows = await db.newsletterSubscription.findMany({
       orderBy: { createdAt: 'desc' },
       take: 500,

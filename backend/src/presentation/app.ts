@@ -25,6 +25,7 @@ import { createBlogRoutes } from './routes/blogRoutes';
 import { createAdminBlogRoutes } from './routes/adminBlogRoutes';
 import { createBulkCatalogRoutes } from './routes/bulkCatalogRoutes';
 import { createOrderExportRoutes } from './routes/orderExportRoutes';
+import { createAgentKeyRoutes } from './routes/agentKeyRoutes';
 import { resolveStorefrontMediaDirectory } from '../infrastructure/media/storefrontMedia';
 
 export function createApp(options: { db?: Database; auth?: AuthService; gateway?: PaymentGateway; watchRepository?: WatchRepository; integrationProviders?: IntegrationProviders; storefrontMediaDirectory?: string } = {}) {
@@ -105,6 +106,7 @@ export function createApp(options: { db?: Database; auth?: AuthService; gateway?
   app.use('/api/admin/blog', createAdminBlogRoutes(auth, db));
   app.use('/api/admin/catalog/import', createBulkCatalogRoutes(auth, db, catalogFactory, mediaDirectory, `${(process.env.API_PUBLIC_URL || 'http://localhost:4000').replace(/\/$/, '')}/media/catalog`));
   app.use('/api/admin', createOrderExportRoutes(auth, db));
+  app.use('/api/admin/agent-keys', createAgentKeyRoutes(auth, db));
   app.use('/api/orders', createOrderRoutes(auth, orders));
   app.use('/api/payments', createPaymentRoutes(orders));
   app.use('/api/admin', createAdminRoutes(auth, orders, db));
