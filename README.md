@@ -17,7 +17,7 @@ Bilingual English/Persian watch store with a Next.js 15 / React 19 storefront, E
 - Published/draft blog articles with embedded products and moderated customer comments.
 - Configurable Torob feed, Basalam synchronization, Telegram administration, Instagram posts, and competitive price reports.
 
-The PDF feature checklist is tracked in [FEATURES.md](FEATURES.md). Integration setup and bridge contracts are in [INTEGRATIONS.md](INTEGRATIONS.md).
+The PDF feature checklist is tracked in [FEATURES.md](docs/FEATURES.md). Integration setup and bridge contracts are in [INTEGRATIONS.md](docs/INTEGRATIONS.md).
 
 ## Run locally with Docker
 
@@ -42,10 +42,10 @@ For a local QA preview without PostgreSQL, build the backend then run `node test
 
 ## Production configuration
 
-The Docker images build production applications. `docker-compose.yml` deliberately overrides the API to development mode for local OTP/sandbox testing. To deploy the production overlay:
+The Docker images build production applications. `docker-compose.yml` is for local development (`NODE_ENV=development` and sandbox OTP/payment testing), while production runs prebuilt GHCR images via `deploy/docker-compose.vps.yml` and GitHub Actions (see [docs/DEPLOY.md](docs/DEPLOY.md)):
 
 ```sh
-docker compose -f docker-compose.yml -f docker-compose.production.yml up --build -d
+docker compose -p ariwatch -f deploy/docker-compose.vps.yml pull && docker compose -p ariwatch -f deploy/docker-compose.vps.yml up -d
 ```
 
 Configure these values in the deployment environment:
@@ -102,6 +102,8 @@ Tests cover OTP/session security, admin permissions, input validation, migration
 - `frontend/`: storefront, customer checkout, staff screens, and bilingual dictionaries.
 - `backend/`: domain entities, application services/use cases, infrastructure, and HTTP routes.
 - `backend/src/infrastructure/database/schema.sql`: additive database schema.
-- [Admin guide](ADMIN_README.md): operator setup and workflows.
+- [Admin guide](docs/ADMIN_README.md): operator setup and workflows.
+- [Architecture](docs/ARCHITECTURE.md): domain, application, and infrastructure boundaries.
+- [Deployment guide](docs/DEPLOY.md): VPS GitHub Actions + Docker Compose deployment and backup instructions.
 
 Earlier plan documents record previous implementation stages; this README describes the current MVP.

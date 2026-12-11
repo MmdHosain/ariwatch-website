@@ -28,7 +28,6 @@ function load(filename) {
 
 const health = load(path.resolve(__dirname, '../services/catalog/productHealth.ts'));
 const formModel = load(path.resolve(__dirname, '../components/admin/watchFormModel.ts'));
-
 const NOW = Date.parse('2026-12-11T12:00:00Z');
 
 const healthyWatch = {
@@ -93,11 +92,7 @@ test('missing image, price, description, out-of-stock, and invalid sale map to e
 });
 
 test('custom order watches with zero stock do not trigger stock alerts', () => {
-  const customWatch = {
-    ...healthyWatch,
-    category: 'custom',
-    stockQuantity: 0,
-  };
+  const customWatch = { ...healthyWatch, category: 'custom', stockQuantity: 0 };
   const report = health.evaluateWatchHealth(customWatch, NOW);
   const codes = report.issues.map((i) => i.code);
   assert.equal(codes.includes('out_of_stock'), false);
@@ -105,7 +100,7 @@ test('custom order watches with zero stock do not trigger stock alerts', () => {
   assert.equal(report.score, 100);
 });
 
-test('summarizeCatalogHealth counts active sales, expired sales, drafts, and issue buckets', () => {
+test('summarizeCatalogHealth and watchMatchesIssueFilter cover active/expired sales, drafts, and issues', () => {
   const activeSaleWatch = {
     ...healthyWatch,
     id: 'watch-1',
@@ -131,10 +126,7 @@ test('summarizeCatalogHealth counts active sales, expired sales, drafts, and iss
     metaDescription: '',
   };
 
-  const summary = health.summarizeCatalogHealth(
-    [activeSaleWatch, expiredSaleWatch, draftMissingImage],
-    NOW,
-  );
+  const summary = health.summarizeCatalogHealth([activeSaleWatch, expiredSaleWatch, draftMissingImage], NOW);
   assert.equal(summary.total, 3);
   assert.equal(summary.published, 2);
   assert.equal(summary.drafts, 1);
@@ -146,6 +138,11 @@ test('summarizeCatalogHealth counts active sales, expired sales, drafts, and iss
   assert.equal(summary.missingSeo, 1);
   assert.equal(summary.healthy, 1);
   assert.equal(summary.needsAttention, 2);
+
+  assert.equal(health.watchMatchesIssueFilter(activeSaleWatch, 'healthy', NOW), true);
+  assert.equal(health.watchMatchesIssueFilter(expiredSaleWatch, 'sale_issue', NOW), true);
+  assert.equal(health.watchMatchesIssueFilter(draftMissingImage, 'missing_image', NOW), true);
+  assert.equal(health.watchMatchesIssueFilter(draftMissingImage, 'draft', NOW), true);
 });
 
 test('draftToPreviewWatch and evaluateDraftHealth handle empty inputs and incomplete variants safely', () => {
@@ -156,9 +153,7 @@ test('draftToPreviewWatch and evaluateDraftHealth handle empty inputs and incomp
     price: '',
     stockQuantity: '',
     saleStartsAt: '2026-12-12T10:00',
-    variants: [
-      { id: 'v1', label: '', sku: '', color: 'Silver', price: '', stockQuantity: 2 },
-    ],
+    variants: [{ id: 'v1', label: '', sku: '', color: 'Silver', price: '', stockQuantity: 2 }],
   };
 
   const preview = health.draftToPreviewWatch(draft);
@@ -174,7 +169,6 @@ test('draftToPreviewWatch and evaluateDraftHealth handle empty inputs and incomp
 
 test('watchPayload throws WatchFormValidationError with target section and builds clean payload', () => {
   const baseDraft = formModel.watchDraft(healthyWatch);
-
   assert.throws(
     () => formModel.watchPayload({ ...baseDraft, name: '' }, 'fa'),
     (err) => err instanceof formModel.WatchFormValidationError && err.section === 'basics',
@@ -188,17 +182,13 @@ test('watchPayload throws WatchFormValidationError with target section and build
     (err) => err instanceof formModel.WatchFormValidationError && err.section === 'pricing',
   );
   assert.throws(
-    () =>
-      formModel.watchPayload(
-        {
-          ...baseDraft,
-          variants: [
-            { id: 'v1', label: 'A', sku: 'dup', color: '', price: 1000, stockQuantity: 1 },
-            { id: 'v2', label: 'B', sku: 'DUP', color: '', price: 2000, stockQuantity: 1 },
-          ],
-        },
-        'en',
-      ),
+    () => formModel.watchPayload({
+      ...baseDraft,
+      variants: [
+        { id: 'v1', label: 'A', sku: 'dup', color: '', price: 1000, stockQuantity: 1 },
+        { id: 'v2', label: 'B', sku: 'DUP', color: '', price: 2000, stockQuantity: 1 },
+      ],
+    }, 'en'),
     (err) => err instanceof formModel.WatchFormValidationError && err.section === 'inventory',
   );
 

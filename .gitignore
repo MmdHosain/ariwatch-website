@@ -13,3 +13,4 @@ tmp/
 backups/
 backend/uploads/
 storefront-media/
+.agents/

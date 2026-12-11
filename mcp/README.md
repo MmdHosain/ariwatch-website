@@ -40,7 +40,7 @@ If you prefer running the zero-dependency stdio bridge locally (requires Node.js
   "mcpServers": {
     "ariwatch-catalog": {
       "command": "node",
-      "args": ["/path/to/ariwatch_website/mcp/index.mjs"],
+      "args": ["/path/to/ariwatch-website/mcp/index.mjs"],
       "env": {
         "ARIWATCH_API_URL": "https://api.ariwatch.ir",
         "ARIWATCH_AGENT_KEY": "aw_agent_your_48_hex_token_here"

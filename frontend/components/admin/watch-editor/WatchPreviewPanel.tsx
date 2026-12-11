@@ -7,15 +7,15 @@ import {
   WatchHealthReport,
 } from '../../../services/catalog/productHealth';
 import { WatchDraft } from '../watchFormModel';
-import {
-  CardPreview,
-  ComparePreview,
-  PdpPreview,
-  SalePreview,
-  SeoPreview,
-} from './PreviewViews';
+import { CardPreview } from './previews/CardPreview';
+import { PdpPreview } from './previews/PdpPreview';
+import { SalePreview } from './previews/SalePreview';
+import { ComparePreview } from './previews/ComparePreview';
+import { BlogEmbedPreview } from './previews/BlogEmbedPreview';
+import { SeoPreview } from './previews/SeoPreview';
+import { WatchReadinessCard } from './WatchReadinessCard';
 
-export type PreviewMode = 'card' | 'pdp' | 'sale' | 'compare' | 'seo';
+export type PreviewMode = 'card' | 'pdp' | 'sale' | 'compare' | 'blog' | 'seo';
 
 export function WatchPreviewPanel({
   draft,
@@ -41,10 +41,7 @@ export function WatchPreviewPanel({
   const startMs = previewWatch.saleStartsAt ? Date.parse(previewWatch.saleStartsAt) : Number.NaN;
   const endMs = previewWatch.saleEndsAt ? Date.parse(previewWatch.saleEndsAt) : Number.NaN;
   const hasFutureWindow =
-    Number.isFinite(startMs) &&
-    Number.isFinite(endMs) &&
-    startMs < endMs &&
-    startMs > Date.now();
+    Number.isFinite(startMs) && Number.isFinite(endMs) && startMs < endMs && startMs > Date.now();
   const previewNow = simulateActiveSale && hasFutureWindow ? startMs + 1000 : Date.now();
 
   const modes: { id: PreviewMode; label: string }[] = [
@@ -52,10 +49,9 @@ export function WatchPreviewPanel({
     { id: 'pdp', label: isFa ? 'صفحه محصول' : 'Product Page' },
     { id: 'sale', label: isFa ? 'پیشنهاد ویژه' : 'Limited Offer' },
     { id: 'compare', label: isFa ? 'مقایسه' : 'Compare' },
+    { id: 'blog', label: isFa ? 'کارت مجله' : 'Blog Card' },
     { id: 'seo', label: isFa ? 'گوگل و سئو' : 'Google & SEO' },
   ];
-
-  const actionableIssues = health.issues.filter((issue) => issue.severity !== 'info');
 
   return (
     <div className="space-y-4">
@@ -92,7 +88,11 @@ export function WatchPreviewPanel({
           </div>
         )}
 
-        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label={isFa ? 'حالت‌های پیش‌نمایش' : 'Preview modes'}>
+        <div
+          className="flex flex-wrap gap-1.5"
+          role="tablist"
+          aria-label={isFa ? 'حالت‌های پیش‌نمایش' : 'Preview modes'}
+        >
           {modes.map((tab) => {
             const active = mode === tab.id;
             return (
@@ -116,22 +116,10 @@ export function WatchPreviewPanel({
 
         <div className="bg-gray-50 border border-gray-200/80 rounded-lg p-3">
           {mode === 'card' && (
-            <CardPreview
-              watch={previewWatch}
-              lang={lang}
-              dict={dict}
-              isFa={isFa}
-              previewNow={previewNow}
-            />
+            <CardPreview watch={previewWatch} lang={lang} dict={dict} isFa={isFa} previewNow={previewNow} />
           )}
           {mode === 'pdp' && (
-            <PdpPreview
-              watch={previewWatch}
-              lang={lang}
-              dict={dict}
-              isFa={isFa}
-              previewNow={previewNow}
-            />
+            <PdpPreview watch={previewWatch} lang={lang} dict={dict} isFa={isFa} previewNow={previewNow} />
           )}
           {mode === 'sale' && (
             <SalePreview
@@ -144,13 +132,10 @@ export function WatchPreviewPanel({
             />
           )}
           {mode === 'compare' && (
-            <ComparePreview
-              watch={previewWatch}
-              lang={lang}
-              dict={dict}
-              isFa={isFa}
-              previewNow={previewNow}
-            />
+            <ComparePreview watch={previewWatch} lang={lang} dict={dict} isFa={isFa} previewNow={previewNow} />
+          )}
+          {mode === 'blog' && (
+            <BlogEmbedPreview watch={previewWatch} lang={lang} isFa={isFa} previewNow={previewNow} />
           )}
           {mode === 'seo' && (
             <SeoPreview watch={previewWatch} lang={lang} isFa={isFa} />
@@ -158,71 +143,12 @@ export function WatchPreviewPanel({
         </div>
       </div>
 
-      {/* Live Health Checklist */}
-      <div className="bg-white border border-gray-200 rounded-lg p-4 space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="text-xs font-bold text-ariwatch-black">
-            {isFa ? 'وضعیت تکمیل و اصلاح محصول' : 'Product readiness check'}
-          </h3>
-          <span
-            className={`text-xs font-bold ${
-              health.score === 100
-                ? 'text-emerald-700'
-                : health.errorCount > 0
-                  ? 'text-red-700'
-                  : 'text-amber-700'
-            }`}
-          >
-            {health.score.toLocaleString(locale)}%
-          </span>
-        </div>
-
-        <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
-          <div
-            className={`h-full transition-all ${
-              health.errorCount > 0
-                ? 'bg-ariwatch-red'
-                : health.warningCount > 0
-                  ? 'bg-amber-500'
-                  : 'bg-emerald-600'
-            }`}
-            style={{ width: `${health.score}%` }}
-          />
-        </div>
-
-        {actionableIssues.length === 0 ? (
-          <p className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-3 py-2">
-            {isFa
-              ? 'تمام اطلاعات ضروری و تکمیلی آماده انتشار است ✓'
-              : 'All essential and recommended details look ready ✓'}
-          </p>
-        ) : (
-          <div className="space-y-1.5">
-            <p className="text-[11px] text-gray-500">
-              {isFa
-                ? 'برای اصلاح هر مورد، روی آن کلیک کنید تا مستقیم به بخش مربوطه بروید:'
-                : 'Click any item to jump straight to that section:'}
-            </p>
-            <div className="flex flex-wrap gap-1.5">
-              {actionableIssues.map((issue) => (
-                <button
-                  key={issue.code}
-                  type="button"
-                  onClick={() => onSelectSection(issue.section)}
-                  title={isFa ? issue.detailFa : issue.detailEn}
-                  className={`px-2.5 py-1 rounded text-[11px] font-medium border transition ${
-                    issue.severity === 'error'
-                      ? 'bg-red-50 text-red-700 border-red-200 hover:bg-red-100'
-                      : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
-                  }`}
-                >
-                  {isFa ? issue.labelFa : issue.labelEn}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
+      <WatchReadinessCard
+        health={health}
+        isFa={isFa}
+        locale={locale}
+        onSelectSection={onSelectSection}
+      />
     </div>
   );
 }

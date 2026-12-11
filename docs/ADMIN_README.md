@@ -50,4 +50,4 @@ Inquiries contains saved concierge requests with name, email, requested model, m
 
 ## Configuration
 
-See [README.md](README.md) and [.env.example](.env.example) for production payment, SMS, public callback, and proxy configuration.
+See [README.md](../README.md) and [.env.example](../.env.example) for production payment, SMS, public callback, and proxy configuration.

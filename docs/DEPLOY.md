@@ -27,74 +27,22 @@ ARIWATCH consists of three production components:
 
 ---
 
-## Option 1: VPS with Docker Compose + Automatic HTTPS (Recommended)
+## Option 1: VPS with GitHub Actions + Docker Compose (Recommended)
 
-Works on any Linux VPS (Hetzner, DigitalOcean, ArvanCloud, AbrArvan, Ubuntu/Debian) with Docker Engine + Docker Compose v2.
+Works on any Linux VPS (Hetzner, DigitalOcean, ArvanCloud, AbrArvan, Ubuntu/Debian) with Docker Engine + Docker Compose v2 and an external Docker `proxy` network routing `ariwatch.ir` -> `ariwatch-frontend:3000` and `api.ariwatch.ir` -> `ariwatch-backend:4000`.
 
-1. Point DNS A/AAAA records to your server IP:
-   - `ariwatch.ir` -> `<SERVER_IP>`
-   - `api.ariwatch.ir` -> `<SERVER_IP>`
-2. Open firewall ports `80` and `443` (and `22` for SSH).
-3. Clone the repo on the server and configure `.env`:
+1. On the VPS, prepare `/srv/ariwatch/.env` from `.env.production.example` and verify the `proxy` Docker network exists.
+2. Pushing to `main` triggers `.github/workflows/ci.yml`, which builds & pushes the GHCR images (`ghcr.io/mmdhosain/ariwatch-backend` and `ghcr.io/mmdhosain/ariwatch-frontend`), syncs `deploy/docker-compose.vps.yml` to `/srv/ariwatch/`, restarts services with health checks, and rolls back automatically on failure.
+3. To manually pull and restart on the VPS:
    ```sh
-   cp .env.production.example .env
-   nano .env
-   ```
-4. Run the one-command production deploy script (validates env, backs up DB if running, builds images, starts Caddy with automatic Let's Encrypt SSL, and waits for healthchecks):
-   ```sh
-   bash scripts/deploy.sh
-   ```
-
-### Using an Existing Nginx Server Instead of Caddy
-If your VPS already runs Nginx + Certbot:
-1. Deploy without Caddy:
-   ```sh
-   USE_CADDY=false bash scripts/deploy.sh
-   ```
-2. Copy `deploy/nginx.conf` into `/etc/nginx/sites-available/ariwatch.conf`, update your domain names, enable it, and run `sudo certbot --nginx -d ariwatch.ir -d api.ariwatch.ir`.
-
----
-
-## Option 2: Render (Managed Cloud Blueprint)
-
-1. Push this repository to GitHub/GitLab.
-2. In the Render dashboard, choose **New -> Blueprint** and select the repo (`render.yaml` is detected automatically).
-3. Fill in the prompted secret environment variables (`ADMIN_MOBILES`, `ADMIN_PASSWORD`, `FRONTEND_ORIGIN`, `API_PUBLIC_URL`, `ZARINPAL_MERCHANT_ID`, `OTP_PROVIDER_URL`, `OTP_PROVIDER_TOKEN`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SITE_URL`).
-4. Render automatically provisions PostgreSQL, a persistent disk for `/app/uploads/catalog`, HTTPS certificates, and health checks (`/ready` and `/api/health`).
-
----
-
-## Option 3: Fly.io
-
-1. Create a managed Postgres database (`fly postgres create`) and note the `DATABASE_URL`.
-2. Launch and configure the backend:
-   ```sh
-   fly launch --config deploy/fly.backend.toml --no-deploy
-   fly volumes create catalog_media --size 5 --region fra
-   fly secrets set \
-     DATABASE_URL="postgres://..." \
-     ADMIN_MOBILES="0912..." \
-     ADMIN_PASSWORD="..." \
-     FRONTEND_ORIGIN="https://ariwatch.ir" \
-     API_PUBLIC_URL="https://api.ariwatch.ir" \
-     ZARINPAL_MERCHANT_ID="..." \
-     OTP_PROVIDER_URL="https://..." \
-     OTP_PROVIDER_TOKEN="..."
-   fly deploy --config deploy/fly.backend.toml
-   ```
-3. Launch and deploy the frontend:
-   ```sh
-   fly launch --config deploy/fly.frontend.toml --no-deploy
-   fly deploy --config deploy/fly.frontend.toml \
-     --build-arg NEXT_PUBLIC_API_URL=https://api.ariwatch.ir \
-     --build-arg NEXT_PUBLIC_SITE_URL=https://ariwatch.ir
+   cd /srv/ariwatch && docker compose -p ariwatch -f docker-compose.vps.yml pull && docker compose -p ariwatch -f docker-compose.vps.yml up -d --remove-orphans
    ```
 
 ---
 
-## Option 4: Vercel (Frontend) + Any Docker Host / Railway (Backend + DB)
+## Option 2: Vercel (Frontend) + Any Docker Host / Railway (Backend + DB)
 
-1. Deploy `backend/` + PostgreSQL on Railway, Render, Fly.io, or a VPS.
+1. Deploy `backend/` + PostgreSQL on Railway or a VPS.
    - If connecting to managed PostgreSQL with TLS, set `DATABASE_SSL=true`.
 2. Import this repo into Vercel and set **Root Directory** to `frontend` (`frontend/vercel.json` is preconfigured).
 3. Set Vercel environment variables:
@@ -131,7 +79,7 @@ Example daily 03:00 UTC cron entry (`crontab -e`):
 
 Restore a PostgreSQL backup:
 ```sh
-gunzip -c backups/db-YYYYMMDDTHHMMSSZ.sql.gz | docker compose -f docker-compose.yml -f docker-compose.production.yml exec -T db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+gunzip -c backups/db-YYYYMMDDTHHMMSSZ.sql.gz | docker compose -p ariwatch -f docker-compose.vps.yml exec -T db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"
 ```
 
 ---
