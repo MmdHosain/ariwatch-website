@@ -18,7 +18,7 @@ export default async function ArticlePage({ params }:Props) {
   const products = new Map(await Promise.all(article.blocks.filter(block => block.type === 'product').map(async block =>
     [block.watchId,await watchService.getById(block.watchId).catch(() => null)] as const)));
   const dict = await getDictionary(lang);
-  return <article className="pt-28 md:pt-36 pb-24 px-6 max-w-3xl mx-auto">
+  return <article className="pt-20 md:pt-36 pb-16 md:pb-24 px-4 sm:px-6 max-w-3xl mx-auto">
     <Link href={`/${lang}/blog`} className="text-sm text-ariwatch-red underline">{fa ? 'بازگشت به مجله' : 'Back to the journal'}</Link>
     <h1 className="font-serif text-3xl md:text-5xl leading-tight mt-8 mb-6">{article.title}</h1>
     <p className="text-lg text-gray-500 leading-8 mb-5">{article.excerpt}</p>

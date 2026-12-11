@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { HeroTourbillonBg } from "./HeroTourbillonBg";
 import { SmartBackgroundVideo } from "../../ui/SmartBackgroundVideo";
 import { buildStorefrontVideoSources, resolveStorefrontMediaUrl } from "../../../services/storefront-media";
@@ -36,6 +36,13 @@ export function HeroVideoBackground({
   const [video1Failed, setVideo1Failed] = useState(false);
   const [video2Failed, setVideo2Failed] = useState(false);
   const [video1Ready, setVideo1Ready] = useState(false);
+  const [viewportMode, setViewportMode] = useState<"pending" | "mobile" | "desktop">("pending");
+
+  useEffect(() => {
+    const narrow = window.matchMedia("(max-width: 767px)").matches;
+    const saveData = Boolean((navigator as { connection?: { saveData?: boolean } }).connection?.saveData);
+    setViewportMode(narrow || saveData ? "mobile" : "desktop");
+  }, []);
 
   const posterUrl = useMemo(
     () => resolveStorefrontMediaUrl("/resourses/hero-poster.avif", mediaFiles),
@@ -49,17 +56,12 @@ export function HeroVideoBackground({
       customVideoUrl !== HERO_VIDEOS[0].local
         ? customVideoUrl
         : undefined;
-    return buildStorefrontVideoSources(
-      [
-        custom,
-        HERO_VIDEOS[0].local4k,
-        HERO_VIDEOS[0].local,
-        HERO_VIDEOS[0].legacyLocal,
-        HERO_VIDEOS[0].remote,
-      ],
-      mediaFiles
-    );
-  }, [customVideoUrl, mediaFiles]);
+    const candidates =
+      viewportMode === "mobile"
+        ? [custom, HERO_VIDEOS[0].legacyLocal, HERO_VIDEOS[0].local, HERO_VIDEOS[0].remote]
+        : [custom, HERO_VIDEOS[0].local4k, HERO_VIDEOS[0].local, HERO_VIDEOS[0].legacyLocal, HERO_VIDEOS[0].remote];
+    return buildStorefrontVideoSources(candidates, mediaFiles);
+  }, [customVideoUrl, mediaFiles, viewportMode]);
 
   const slide2Sources = useMemo(
     () => buildStorefrontVideoSources([HERO_VIDEOS[1].local, HERO_VIDEOS[1].remote], mediaFiles),
@@ -78,7 +80,7 @@ export function HeroVideoBackground({
       />
       {activeSlideIndex === 1 && <HeroTourbillonBg paused={paused} />}
 
-      {showVideo && !video1Failed && (
+      {viewportMode !== "pending" && showVideo && !video1Failed && (
         <SmartBackgroundVideo
           sources={slide1Sources}
           poster={posterUrl}
@@ -97,7 +99,7 @@ export function HeroVideoBackground({
         />
       )}
 
-      {showVideo && !video2Failed && (
+      {viewportMode !== "pending" && showVideo && !video2Failed && (
         <SmartBackgroundVideo
           sources={slide2Sources}
           active={activeSlideIndex === 1}

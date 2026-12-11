@@ -39,19 +39,19 @@ export function EditorialSlider({ lang, dict, isFa, config, mediaFiles }: Editor
   const handleNext = () => setCurrentSlide(prev => ((prev % totalSlides) + 1) % totalSlides);
 
   return (
-    <section className="relative py-20 md:py-24 bg-dotted overflow-hidden border-t border-gray-200">
+    <section className="relative py-14 md:py-24 bg-dotted overflow-hidden border-t border-gray-200">
       {cfg.showHeader && (
-        <div className="text-center mb-14 md:mb-16 px-6 relative z-10">
+        <div className="text-center mb-10 md:mb-16 px-4 sm:px-6 relative z-10">
           <span className="inline-block text-[10px] md:text-xs font-medium tracking-[0.25em] text-[#c8102e] uppercase mb-3">
             {dict.editorial.subtitle}
           </span>
-          <h2 className="text-3xl md:text-5xl font-light tracking-[0.14em] text-[#1a1a1a] uppercase">
+          <h2 className="text-2xl sm:text-3xl md:text-5xl font-light tracking-[0.14em] text-[#1a1a1a] uppercase">
             {title}
           </h2>
         </div>
       )}
 
-      <div className={`max-w-[1400px] mx-auto px-6 md:px-12 grid grid-cols-1 ${cfg.showCollage ? 'lg:grid-cols-12' : ''} gap-12 items-center relative z-10`}>
+      <div className={`max-w-[1400px] mx-auto px-4 sm:px-6 md:px-12 grid grid-cols-1 ${cfg.showCollage ? 'lg:grid-cols-12' : ''} gap-8 md:gap-12 items-center relative z-10`}>
         {cfg.showCollage && (
           <div className="lg:col-span-7">
             <EditorialCollage

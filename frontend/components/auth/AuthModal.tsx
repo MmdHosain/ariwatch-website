@@ -109,8 +109,8 @@ export function AuthModal({ isOpen, onClose, dict, isFa, onSuccess }: AuthModalP
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" dir={isFa ? 'rtl' : 'ltr'}>
       <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
-      <div ref={panel} role="dialog" aria-modal="true" aria-labelledby="auth-title" className="relative w-full max-w-md bg-white p-8 md:p-12 shadow-2xl border border-gray-100">
-        <button onClick={onClose} aria-label={t('Close', 'بستن')} className="absolute top-4 right-4 p-2 text-2xl text-gray-500">×</button>
+      <div ref={panel} role="dialog" aria-modal="true" aria-labelledby="auth-title" className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto bg-white p-6 sm:p-8 md:p-12 shadow-2xl border border-gray-100">
+        <button type="button" onClick={onClose} aria-label={t('Close', 'بستن')} className="absolute top-3 end-3 min-w-[40px] min-h-[40px] flex items-center justify-center text-2xl text-gray-500 hover:text-ariwatch-black">×</button>
         <h2 id="auth-title" className="text-2xl font-serif text-center mb-3">{titles[step]}</h2>
         <p className="text-sm text-gray-500 text-center mb-8">{subtitles[step]}</p>
         {error && <p role="alert" className="mb-5 p-3 bg-red-50 text-red-700 text-sm">{error}</p>}

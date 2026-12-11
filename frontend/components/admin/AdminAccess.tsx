@@ -79,7 +79,7 @@ export function AdminAccess({ children, lang, dict }: { children: React.ReactNod
   };
 
   return (
-    <div className="pt-28 md:pt-36 pb-12 bg-gray-50">
+    <div className="pt-16 md:pt-28 pb-12 bg-gray-50">
       {access === "admin" ? (
         <>
           <div className="flex justify-end px-6 md:px-10 pb-4">

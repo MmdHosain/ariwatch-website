@@ -81,10 +81,12 @@ export function AdminOrders({ lang }: { lang: string }) {
 
   return (
     <div>
-      <div className="flex justify-between items-center gap-4 mb-6">
-        <h1 className="font-serif text-3xl">{isFa ? "سفارش‌ها" : "Orders"}</h1>
-        <button type="button" onClick={() => void downloadOrders().catch(cause => setError(cause.message))} className="border bg-white px-4 py-2 text-xs">{isFa ? 'خروجی اکسل' : 'Export Excel'}</button>
-        <button type="button" disabled={loading || saving !== null} onClick={() => void load()} className="border border-gray-300 bg-white px-4 py-2 text-xs font-bold disabled:opacity-50">{isFa ? "تازه‌سازی" : "Refresh"}</button>
+      <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
+        <h1 className="font-serif text-2xl md:text-3xl">{isFa ? "سفارش‌ها" : "Orders"}</h1>
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={() => void downloadOrders().catch(cause => setError(cause.message))} className="border bg-white px-4 py-2 text-xs">{isFa ? 'خروجی اکسل' : 'Export Excel'}</button>
+          <button type="button" disabled={loading || saving !== null} onClick={() => void load()} className="border border-gray-300 bg-white px-4 py-2 text-xs font-bold disabled:opacity-50">{isFa ? "تازه‌سازی" : "Refresh"}</button>
+        </div>
       </div>
       <p className="text-sm text-gray-500 mb-6">{isFa ? "پرداخت از طریق زرین‌پال تأیید می‌شود. سفارش‌های پرداخت شده را تأیید و پس از ارسال، وضعیت را به‌روز کنید." : "Payments are verified through Zarinpal. Confirm paid orders, then update them when shipped."}</p>
       {error && <div role="alert" className="p-4 mb-4 bg-red-50 text-red-700 text-sm">{error}</div>}

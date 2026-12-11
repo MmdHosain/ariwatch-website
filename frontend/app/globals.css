@@ -111,7 +111,7 @@ html[lang="fa"] h5:not(.font-bold):not(.font-medium),
 html[lang="fa"] h6:not(.font-bold):not(.font-medium) {
   font-weight: 600;
 }
-button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
+button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 :focus-visible { outline: 2px solid #c8102e; outline-offset: 2px; }
 @media (max-width: 767px) {
   input:not([type="checkbox"]):not([type="radio"]), textarea, select {
@@ -120,6 +120,12 @@ button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+@layer base {
+  img, video, svg {
+    max-width: 100%;
+  }
 }
 
 @layer utilities {

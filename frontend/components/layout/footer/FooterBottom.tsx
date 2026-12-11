@@ -33,19 +33,21 @@ export function FooterBottom({
             {dict.footer.contactUs}
           </Link>
           {socials.length > 0 && (
-            <div className="flex items-center gap-4" dir="ltr">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4">
               <span className="text-gray-400">{dict.footer.followUs}</span>
-              {socials.map(social => (
-                <a
-                  key={social.key}
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-bold text-ariwatch-black hover:text-ariwatch-red transition-colors"
-                >
-                  {social.key}
-                </a>
-              ))}
+              <div className="flex items-center gap-4" dir="ltr">
+                {socials.map(social => (
+                  <a
+                    key={social.key}
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-bold text-ariwatch-black hover:text-ariwatch-red transition-colors py-1"
+                  >
+                    {social.key}
+                  </a>
+                ))}
+              </div>
             </div>
           )}
         </div>
@@ -57,7 +59,7 @@ export function FooterBottom({
             <Link href={`/${lang}/privacy`} className="hover:text-ariwatch-black transition">{dict.footer.privacy}</Link>
           </div>
         ) : <div />}
-        {cfg.showCopyright && <p>{copyright}</p>}
+        {cfg.showCopyright && <p className="text-center sm:text-start">{copyright}</p>}
       </div>
     </div>
   );

@@ -15,10 +15,10 @@ export function CategorySpotlight({
   const showBag = config?.showOriginalBagButton ?? true;
 
   return (
-    <section className="w-full bg-white py-20 px-6 md:px-12">
-      <div className="max-w-[1140px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-20 items-center">
+    <section className="w-full bg-white py-14 md:py-20 px-4 sm:px-6 md:px-12">
+      <div className="max-w-[1140px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 lg:gap-20 items-center">
         {/* Left Square Packshot Card with Shopping Bag Button matching Screenshot 5 */}
-        <div className="relative aspect-square bg-[#f6f6f6] flex items-center justify-center p-10 overflow-hidden">
+        <div className="relative aspect-square bg-[#f6f6f6] flex items-center justify-center p-6 sm:p-10 overflow-hidden">
           <img
             src={imageUrl}
             alt={dict.categorySpotlight.title}
@@ -40,7 +40,7 @@ export function CategorySpotlight({
 
         {/* Right Text Block matching Screenshot 5 */}
         <div className="flex flex-col items-start">
-          <h2 className="text-3xl md:text-5xl font-light text-[#c8102e] uppercase tracking-[0.14em] leading-tight mb-6">
+          <h2 className="text-2xl sm:text-3xl md:text-5xl font-light text-[#c8102e] uppercase tracking-[0.14em] leading-tight mb-5 md:mb-6">
             {dict.categorySpotlight.title}
           </h2>
           <p className="text-gray-600 text-xs md:text-sm leading-relaxed mb-8 max-w-md">

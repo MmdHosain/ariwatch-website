@@ -49,7 +49,7 @@ export function LookbookRightCol({
               type="button"
               onClick={toggleVideo}
               aria-label={paused ? "Play video" : "Pause video"}
-              className="absolute bottom-3 right-4 z-10 text-white text-sm font-serif drop-shadow-md hover:opacity-75"
+              className="absolute bottom-2 right-2 z-10 p-2 text-white text-sm font-serif drop-shadow-md hover:opacity-75"
             >
               {paused ? "▶" : "II"}
             </button>
@@ -64,7 +64,7 @@ export function LookbookRightCol({
         <button
           type="button"
           onClick={onPrev}
-          className="w-8 h-8 bg-[#f4f4f4] hover:bg-gray-200 flex items-center justify-center text-xs"
+          className="w-10 h-10 sm:w-8 sm:h-8 bg-[#f4f4f4] hover:bg-gray-200 flex items-center justify-center text-xs"
           aria-label="Previous watch"
         >
           ‹
@@ -72,7 +72,7 @@ export function LookbookRightCol({
         <button
           type="button"
           onClick={onNext}
-          className="w-8 h-8 bg-[#f4f4f4] hover:bg-gray-200 flex items-center justify-center text-xs"
+          className="w-10 h-10 sm:w-8 sm:h-8 bg-[#f4f4f4] hover:bg-gray-200 flex items-center justify-center text-xs"
           aria-label="Next watch"
         >
           ›

@@ -35,7 +35,7 @@ export function HeroSection({ lang, dict, isFa, heroStyle = "watch-photos", conf
     <section
       id="featured-watches"
       className={classic
-        ? "relative flex h-[100dvh] min-h-[700px] w-full flex-col overflow-hidden bg-ariwatch-luxury pb-16 pt-16 md:flex-row md:pb-0 md:pt-20"
+        ? "relative flex min-h-[100svh] md:h-[100dvh] md:min-h-[700px] w-full flex-col overflow-hidden bg-ariwatch-luxury pb-16 pt-16 md:flex-row md:pb-0 md:pt-20"
         : "relative flex min-h-[100svh] w-full flex-col justify-center overflow-hidden bg-ariwatch-luxury px-6 pb-24 pt-28 md:px-12 md:pb-7 md:pt-32 lg:px-20"}
       aria-label={isFa ? "ساعت‌های منتخب" : "Featured watches"}
       aria-roledescription={isFa ? "اسلایدشو" : "carousel"}

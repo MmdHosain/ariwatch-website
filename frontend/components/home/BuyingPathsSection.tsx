@@ -61,14 +61,14 @@ export function BuyingPathsSection({
   const gridCols = cards.length === 1 ? "md:grid-cols-1" : cards.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3";
 
   return (
-    <section className="bg-[#f8f6f2] py-20 px-6 md:px-12 border-b border-gray-200/70">
+    <section className="bg-[#f8f6f2] py-14 md:py-20 px-4 sm:px-6 md:px-12 border-b border-gray-200/70">
       <div className="max-w-[1440px] mx-auto">
         {cfg.showHeader && (
-          <div className="text-center max-w-2xl mx-auto mb-14">
+          <div className="text-center max-w-2xl mx-auto mb-10 md:mb-14">
             <span className="text-[10px] md:text-xs font-bold tracking-[0.22em] text-[#c8102e] uppercase block mb-3">
               {subtitle}
             </span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-light text-[#1a1a1a] uppercase tracking-[0.12em] leading-tight mb-4">
+            <h2 className="text-2xl sm:text-4xl md:text-5xl font-light text-[#1a1a1a] uppercase tracking-[0.12em] leading-tight mb-4">
               {title}
             </h2>
             <p className="text-xs md:text-sm text-gray-600 leading-relaxed">
@@ -82,7 +82,7 @@ export function BuyingPathsSection({
             {cards.map(card => (
               <article
                 key={card.key}
-                className="relative aspect-[4/3.6] min-h-[380px] overflow-hidden bg-neutral-900 flex flex-col justify-between p-6 md:p-8 group"
+                className="relative aspect-[4/3.6] min-h-[340px] sm:min-h-[380px] overflow-hidden bg-neutral-900 flex flex-col justify-between p-5 sm:p-6 md:p-8 group"
               >
                 <img
                   src={card.image}

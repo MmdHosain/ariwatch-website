@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "../globals.css";
 import { getDictionary } from "../dictionaries";
 import { Header } from "../../components/layout/Header";
@@ -12,6 +12,12 @@ import { getStorefrontSettings } from "../../services/store-settings";
 export const metadata: Metadata = {
   title: "ARIWATCH | Luxury Watches",
   description: "Original, High Copy and Custom Order Watches",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default async function RootLayout({
@@ -34,7 +40,7 @@ export default async function RootLayout({
             <Suspense fallback={null}>
               <TopProgressBar />
             </Suspense>
-            <Suspense fallback={<div className="h-16 md:h-20" />}>
+            <Suspense fallback={<div className="h-14 md:h-16" />}>
               <Header
                 lang={lang}
                 dict={dict}
