@@ -40,7 +40,7 @@ export default async function RootLayout({
             <Suspense fallback={null}>
               <TopProgressBar />
             </Suspense>
-            <Suspense fallback={<div className="h-14 md:h-16" />}>
+            <Suspense fallback={<div className="h-16" />}>
               <Header
                 lang={lang}
                 dict={dict}
