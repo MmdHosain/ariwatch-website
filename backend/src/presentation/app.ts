@@ -26,6 +26,7 @@ import { createAdminBlogRoutes } from './routes/adminBlogRoutes';
 import { createBulkCatalogRoutes } from './routes/bulkCatalogRoutes';
 import { createOrderExportRoutes } from './routes/orderExportRoutes';
 import { createAgentKeyRoutes } from './routes/agentKeyRoutes';
+import { createMcpRoutes } from './routes/mcpRoutes';
 import { resolveStorefrontMediaDirectory } from '../infrastructure/media/storefrontMedia';
 
 export function createApp(options: { db?: Database; auth?: AuthService; gateway?: PaymentGateway; watchRepository?: WatchRepository; integrationProviders?: IntegrationProviders; storefrontMediaDirectory?: string } = {}) {
@@ -77,7 +78,8 @@ export function createApp(options: { db?: Database; auth?: AuthService; gateway?
     if (origin && origins.includes(origin)) {
       res.header('Access-Control-Allow-Origin', req.header('Origin')!);
       res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
-      res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, Idempotency-Key');
+      res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, Idempotency-Key, Mcp-Session-Id, Mcp-Protocol-Version');
+      res.header('Access-Control-Expose-Headers', 'Mcp-Session-Id');
     }
     if (req.method === 'OPTIONS') { res.status(204).end(); return; }
     next();
@@ -98,6 +100,9 @@ export function createApp(options: { db?: Database; auth?: AuthService; gateway?
     try { await db.$queryRaw`SELECT 1`; res.json({ status: 'READY' }); }
     catch { res.status(503).json({ status: 'UNAVAILABLE' }); }
   });
+  const mcpRoutes = createMcpRoutes(auth, catalog, integrations);
+  app.use('/mcp', mcpRoutes);
+  app.use('/api/mcp', mcpRoutes);
   app.use('/api/auth', createAuthRoutes(auth));
   app.use('/api/watches', createWatchRoutes(auth, catalog));
   app.use('/api/wishlist', createWishlistRoutes(auth, db));

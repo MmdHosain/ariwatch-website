@@ -24,7 +24,7 @@ export function createWishlistRoutes(auth: AuthService, db: Database = database)
     const watchIds = await withTransaction(db, async tx => {
       await tx.$queryRaw`SELECT id FROM users WHERE id=${req.user!.id}::uuid FOR UPDATE`;
       const watches = requested.length
-        ? await tx.$queryRaw<{ id: string }[]>`SELECT id FROM watches WHERE id=ANY(${requested}::uuid[]) ORDER BY id FOR KEY SHARE`
+        ? await tx.$queryRaw<{ id: string }[]>`SELECT id FROM watches WHERE id=ANY(${requested}::uuid[]) AND status='published' ORDER BY id FOR KEY SHARE`
         : [];
       const available = new Set(watches.map(row => row.id));
       const ids = requested.filter(id => available.has(id));

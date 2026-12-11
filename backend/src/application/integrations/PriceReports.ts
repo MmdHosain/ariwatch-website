@@ -12,17 +12,20 @@ export class PriceReports {
       take: 1000,
       include: { watch: { select: { name: true, price: true } } },
     });
-    return rows.map(row => ({
-      id: row.id,
-      watchId: row.watchId,
-      name: row.watch.name,
-      storePrice: Number(row.watch.price),
-      priceToman: Number(row.priceToman),
-      difference: Number(row.watch.price) - Number(row.priceToman),
-      source: row.source,
-      url: row.url,
-      observedAt: new Date(row.observedAt).toISOString(),
-    }));
+    return rows.map(row => {
+      const storePrice = row.watch.price === null ? 0 : Number(row.watch.price);
+      return {
+        id: row.id,
+        watchId: row.watchId,
+        name: row.watch.name,
+        storePrice,
+        priceToman: Number(row.priceToman),
+        difference: storePrice - Number(row.priceToman),
+        source: row.source,
+        url: row.url,
+        observedAt: new Date(row.observedAt).toISOString(),
+      };
+    });
   }
 
   async save(observations: PriceObservation[]): Promise<void> {

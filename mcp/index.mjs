@@ -1,5 +1,7 @@
 import { createInterface } from 'node:readline';
-import { TOOLS, executeTool } from './tools.mjs';
+import { MCP_INSTRUCTIONS, TOOLS, executeTool } from './tools.mjs';
+
+const SUPPORTED_PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
 function send(payload) {
   process.stdout.write(`${JSON.stringify(payload)}\n`);
@@ -19,13 +21,16 @@ async function handleMessage(msg) {
 
   try {
     if (method === 'initialize') {
+      const requested = params?.protocolVersion;
+      const protocolVersion = SUPPORTED_PROTOCOL_VERSIONS.includes(requested) ? requested : '2025-03-26';
       return send({
         jsonrpc: '2.0',
         id,
         result: {
-          protocolVersion: params?.protocolVersion || '2024-11-05',
+          protocolVersion,
           capabilities: { tools: {} },
-          serverInfo: { name: 'ariwatch-catalog-mcp', version: '1.0.0' },
+          serverInfo: { name: 'ariwatch-catalog-mcp', version: '1.1.0' },
+          instructions: MCP_INSTRUCTIONS,
         },
       });
     }

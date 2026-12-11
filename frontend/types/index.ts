@@ -1,3 +1,5 @@
+export type WatchStatus = 'draft' | 'published';
+
 export interface WatchVariant {
   id: string; sku: string; label: string; color?: string;
   price: number; stockQuantity: number;
@@ -6,9 +8,10 @@ export interface Watch {
   id: string;
   name: string;
   description: string;
-  price: number;
+  price: number | null;
   imageUrl: string;
   category: string;
+  status?: WatchStatus;
   stockQuantity: number;
   variants: WatchVariant[];
   salePrice: number | null;

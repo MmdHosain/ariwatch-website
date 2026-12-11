@@ -16,7 +16,7 @@ export async function quoteOrder(client: DbClient, input: QuoteInput, catalog: C
   const items = [];
   for (const selected of input.items) {
     const watch = await repository.findById(selected.watchId);
-    if (!watch) throw new HttpError(409, 'A watch in your cart is no longer available');
+    if (!watch || watch.status !== 'published' || watch.price === null) throw new HttpError(409, 'A watch in your cart is no longer available');
     if (watch.category === 'custom') throw new HttpError(400, 'Custom watches require a concierge inquiry');
     const resolved = resolveWatchSelection(watch, selected.variantId);
     if (resolved.stockQuantity < selected.quantity) throw new HttpError(409, 'There is not enough stock for an item in your cart');

@@ -51,7 +51,7 @@ export class TelegramBot {
       const id = uuid(args[0]), variantId = args.length === 3 ? uuid(args[1]) : null;
       const amount = Number(args[args.length - 1]);
       if (!Number.isSafeInteger(amount) || amount < (command === '/price' ? 1 : 0) || amount > (command === '/price' ? 100_000_000 : 1_000_000)) throw new HttpError(400, 'Invalid whole amount');
-      const watch = await this.catalog.findById(id);
+      const watch = await this.catalog.findById(id, { includeDrafts: true });
       if (!watch) throw new HttpError(404, 'Watch not found');
       const field = command === '/stock' ? 'stockQuantity' : 'price';
       if (variantId) {

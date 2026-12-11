@@ -10,14 +10,15 @@ export interface FeedProduct {
 
 export async function catalogFeed(db: DbClient, origin: string): Promise<FeedProduct[]> {
   const watches = await db.watch.findMany({
-    where: { category: { not: 'custom' } },
+    where: { status: 'published', category: { not: 'custom' }, price: { not: null } },
     include: { variants: { orderBy: { id: 'asc' } } },
   });
   return watches.flatMap(row => {
     const variants = row.variants.length ? row.variants : [null];
     return variants.map(variant => {
-      const price = Number(variant?.price ?? row.price);
-      const current = timedPrice(Number(row.price), price, row.salePrice === null ? null : Number(row.salePrice), row.saleStartsAt, row.saleEndsAt);
+      const basePrice = Number(row.price ?? variant?.price ?? 0);
+      const price = Number(variant?.price ?? basePrice);
+      const current = timedPrice(basePrice, price, row.salePrice === null ? null : Number(row.salePrice), row.saleStartsAt, row.saleEndsAt);
       const available = Number(variant?.stockQuantity ?? row.stockQuantity) > 0;
       return {
         page_unique: variant?.id || row.id,

@@ -29,8 +29,8 @@ export class MarketplaceMappings {
     if (!Number.isSafeInteger(body.externalId) || Number(body.externalId) <= 0) throw new HttpError(400, 'A valid Basalam product ID is required');
     const externalId = BigInt(Number(body.externalId));
     return withTransaction(this.db, async tx => {
-      const watch = await tx.$queryRaw<{ category: string }[]>`SELECT category FROM watches WHERE id=${watchId}::uuid FOR SHARE`;
-      if (!watch.length || watch[0].category === 'custom') throw new HttpError(404, 'A sellable watch is required');
+      const watch = await tx.$queryRaw<{ category: string; status: string; price: unknown }[]>`SELECT category, status, price FROM watches WHERE id=${watchId}::uuid FOR SHARE`;
+      if (!watch.length || watch[0].category === 'custom' || watch[0].status !== 'published' || watch[0].price === null) throw new HttpError(404, 'A sellable watch is required');
       const variants = await tx.watchVariant.findMany({ where: { watchId }, select: { id: true } });
       if (variantId ? !variants.some(row => row.id === variantId) : variants.length > 0) throw new HttpError(400, 'Choose the matching product variant');
       const existing = await tx.marketplaceMapping.findFirst({ where: { watchId, variantId }, select: { id: true } });
@@ -50,17 +50,18 @@ export class MarketplaceMappings {
 
   async publications(): Promise<CatalogPublication[]> {
     const rows = await this.db.marketplaceMapping.findMany({
-      where: { watch: { category: { not: 'custom' } } },
+      where: { watch: { status: 'published', category: { not: 'custom' }, price: { not: null } } },
       include: { watch: true, variant: true },
     });
     return rows.map(row => {
-      const price = Number(row.variant?.price ?? row.watch.price);
+      const basePrice = Number(row.watch.price ?? row.variant?.price ?? 0);
+      const price = Number(row.variant?.price ?? basePrice);
       return {
         watchId: row.watchId,
         variantId: row.variantId,
         externalId: Number(row.externalId),
         priceToman: timedPrice(
-          Number(row.watch.price),
+          basePrice,
           price,
           row.watch.salePrice === null ? null : Number(row.watch.salePrice),
           row.watch.saleStartsAt,

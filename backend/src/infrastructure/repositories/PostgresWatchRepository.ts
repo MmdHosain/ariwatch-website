@@ -1,4 +1,4 @@
-import { WatchRepository } from '../../domain/repositories/WatchRepository';
+import { WatchRepository, WatchQueryOptions } from '../../domain/repositories/WatchRepository';
 import { Watch, WatchVariant } from '../../domain/entities/Watch';
 import { DbClient, withTransaction } from '../../domain/ports/Database';
 import { database } from '../database/postgres';
@@ -18,20 +18,22 @@ export class PostgresWatchRepository implements WatchRepository {
     catch (error: any) { if (isUniqueError(error)) throw new HttpError(409, 'This SKU is already in use'); throw error; }
   }
 
-  async findAll(): Promise<Watch[]> {
+  async findAll(options?: WatchQueryOptions): Promise<Watch[]> {
     const rows = await this.db.watch.findMany({
+      where: options?.includeDrafts ? undefined : { status: 'published' },
       orderBy: { name: 'asc' },
       include: { variants: { orderBy: [{ label: 'asc' }, { id: 'asc' }] } },
     });
     return rows.map(row => this.map(row));
   }
 
-  async findById(id: string): Promise<Watch | null> {
+  async findById(id: string, options?: WatchQueryOptions): Promise<Watch | null> {
     const row = await this.db.watch.findUnique({
       where: { id },
       include: { variants: { orderBy: [{ label: 'asc' }, { id: 'asc' }] } },
     });
-    return row ? this.map(row) : null;
+    if (!row || (!options?.includeDrafts && row.status !== 'published')) return null;
+    return this.map(row);
   }
 
   async create(input: Omit<Watch, 'id'>): Promise<Watch> {
@@ -39,7 +41,7 @@ export class PostgresWatchRepository implements WatchRepository {
     return this.write(async tx => {
       const created = await tx.watch.create({ data: this.watchFields(data), select: { id: true } });
       await this.saveVariants(tx, created.id, data.variants);
-      return (await new PostgresWatchRepository(tx).findById(created.id))!;
+      return (await new PostgresWatchRepository(tx).findById(created.id, { includeDrafts: true }))!;
     });
   }
 
@@ -49,11 +51,11 @@ export class PostgresWatchRepository implements WatchRepository {
       if (!locked.length) return null;
       await tx.$queryRaw`SELECT id FROM watch_variants WHERE watch_id=${id}::uuid ORDER BY id FOR UPDATE`;
       const repository = new PostgresWatchRepository(tx);
-      const before = (await repository.findById(id))!;
+      const before = (await repository.findById(id, { includeDrafts: true }))!;
       const data = watchData({ ...before, ...input });
       await tx.watch.update({ where: { id }, data: this.watchFields(data) });
       await this.saveVariants(tx, id, data.variants);
-      const after = (await repository.findById(id))!;
+      const after = (await repository.findById(id, { includeDrafts: true }))!;
       await enqueueRestockAlerts(tx, before, after);
       return after;
     });
@@ -78,6 +80,7 @@ export class PostgresWatchRepository implements WatchRepository {
       price: data.price,
       imageUrl: data.imageUrl,
       category: data.category,
+      status: data.status,
       stockQuantity: data.stockQuantity,
       salePrice: data.salePrice,
       saleStartsAt: data.saleStartsAt ? new Date(data.saleStartsAt) : null,
@@ -126,8 +129,8 @@ export class PostgresWatchRepository implements WatchRepository {
       row.id,
       row.name,
       row.description,
-      Number(row.price),
-      row.imageUrl,
+      row.price === null || row.price === undefined ? null : Number(row.price),
+      row.imageUrl || '',
       row.category || 'original',
       Number(row.stockQuantity ?? 20),
       (row.variants || []).map((item: any) => ({
@@ -144,7 +147,8 @@ export class PostgresWatchRepository implements WatchRepository {
       row.sku || null,
       row.features || '',
       row.metaTitle || '',
-      row.metaDescription || ''
+      row.metaDescription || '',
+      row.status === 'draft' ? 'draft' : 'published'
     );
   }
 }

@@ -26,20 +26,37 @@ export function watchData(value: unknown, partial = false): Record<string, any> 
   for (const [key, max] of [['name', 255], ['description', 5000]] as const) {
     if (!partial || input[key] !== undefined) result[key] = string(input[key], key, max);
   }
-  if (!partial || input.price !== undefined) result.price = amount(input.price, 'Price');
+  if (!partial || input.status !== undefined) {
+    const status = input.status ?? 'published';
+    if (status !== 'draft' && status !== 'published') fail('Invalid watch status');
+    result.status = status;
+  }
+  const isDraft = result.status === 'draft';
+  if (!partial || input.price !== undefined) {
+    result.price = (isDraft || partial) && (input.price === undefined || input.price === null || input.price === '')
+      ? null : amount(input.price, 'Price');
+  }
   if (!partial || input.imageUrl !== undefined) {
-    const url = string(input.imageUrl, 'Image URL', 2048);
-    let allowed = url.startsWith('/') && !url.startsWith('//') && !/[\\\s]/.test(url);
-    try { allowed ||= ['https:', 'http:'].includes(new URL(url).protocol); } catch { /* Local paths need no URL parsing. */ }
-    if (!allowed) fail('Image URL must be a local path or use http or https');
-    result.imageUrl = url;
+    if ((isDraft || partial) && (input.imageUrl === undefined || input.imageUrl === null || (typeof input.imageUrl === 'string' && !input.imageUrl.trim()))) {
+      result.imageUrl = '';
+    } else {
+      const url = string(input.imageUrl, 'Image URL', 2048);
+      let allowed = url.startsWith('/') && !url.startsWith('//') && !/[\\\s]/.test(url);
+      try { allowed ||= ['https:', 'http:'].includes(new URL(url).protocol); } catch { /* Local paths need no URL parsing. */ }
+      if (!allowed) fail('Image URL must be a local path or use http or https');
+      result.imageUrl = url;
+    }
   }
   if (!partial || input.category !== undefined) {
     const category = input.category ?? 'original';
     if (!['original', 'highcopy', 'custom'].includes(category as string)) fail('Invalid watch category');
     result.category = category;
   }
-  if (!partial || input.stockQuantity !== undefined) result.stockQuantity = stock(input.stockQuantity ?? 20);
+  if (!partial || input.stockQuantity !== undefined) {
+    const rawStock = input.stockQuantity === undefined || input.stockQuantity === null || input.stockQuantity === ''
+      ? (isDraft ? 0 : 20) : input.stockQuantity;
+    result.stockQuantity = stock(rawStock);
+  }
   if (!partial || input.variants !== undefined) {
     if (input.variants !== undefined && (!Array.isArray(input.variants) || input.variants.length > 30)) fail('Use at most 30 product variants');
     const ids = new Set<string>(), skus = new Set<string>();
@@ -61,7 +78,7 @@ export function watchData(value: unknown, partial = false): Record<string, any> 
       key === 'salePrice' ? amount(input[key], 'Sale price') : date(input[key], key);
   }
   if (!partial && result.salePrice !== null) {
-    if (result.salePrice >= result.price) fail('Sale price must be below the regular price');
+    if (result.price === null || result.salePrice >= result.price) fail('Sale price must be below the regular price');
     if (!result.saleStartsAt || !result.saleEndsAt || result.saleStartsAt >= result.saleEndsAt) fail('Sale start must precede sale end');
   }
   if (partial && !Object.keys(result).length) fail('At least one watch field is required');

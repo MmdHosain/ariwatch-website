@@ -17,8 +17,8 @@ export function ProductGrid({ lang, dict, isFa, watches, currentCategory, query 
     currentCategory === "all" || (watch.category || "original") === currentCategory,
   );
 
-  if (currentSort === "price-asc") displayWatches.sort((a, b) => displayPrice(a, now).price - displayPrice(b, now).price);
-  else if (currentSort === "price-desc") displayWatches.sort((a, b) => displayPrice(b, now).price - displayPrice(a, now).price);
+  if (currentSort === "price-asc") displayWatches.sort((a, b) => (displayPrice(a, now).price ?? 0) - (displayPrice(b, now).price ?? 0));
+  else if (currentSort === "price-desc") displayWatches.sort((a, b) => (displayPrice(b, now).price ?? 0) - (displayPrice(a, now).price ?? 0));
   else if (currentSort === "name-asc") displayWatches.sort((a, b) => a.name.localeCompare(b.name, isFa ? "fa" : "en"));
 
   if (displayWatches.length === 0) {

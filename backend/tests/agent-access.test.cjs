@@ -21,10 +21,7 @@ function mcpClient(apiUrl, agentKey) {
       buffer = buffer.slice(idx + 1);
       if (!line) continue;
       const msg = JSON.parse(line);
-      if (msg.id !== undefined && pending.has(msg.id)) {
-        pending.get(msg.id)(msg);
-        pending.delete(msg.id);
-      }
+      if (msg.id !== undefined && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); }
     }
   });
   let nextId = 1;
@@ -37,7 +34,7 @@ function mcpClient(apiUrl, agentKey) {
   return { request, close: () => { child.kill(); } };
 }
 
-test('agent API keys are admin-managed, scoped to staff_catalog, revocable/expirable, and power MCP catalog tools', async t => {
+test('agent API keys are admin-managed, scoped to staff_catalog, revocable/expirable, and power stdio MCP', async t => {
   const { pg, db, close } = await createTestDb();
   const admin = (await pg.query("INSERT INTO users(mobile,role) VALUES('09120001001','admin') RETURNING id")).rows[0];
   const staff = (await pg.query("INSERT INTO users(mobile,role) VALUES('09120001002','staff_catalog') RETURNING id")).rows[0];
@@ -85,6 +82,7 @@ test('agent API keys are admin-managed, scoped to staff_catalog, revocable/expir
   t.after(() => mcp.close());
   const initRes = await mcp.request('initialize', { protocolVersion: '2024-11-05' });
   assert.equal(initRes.result.serverInfo.name, 'ariwatch-catalog-mcp');
+  assert.ok(typeof initRes.result.instructions === 'string' && initRes.result.instructions.length > 20);
   const toolsRes = await mcp.request('tools/list', {});
   assert.ok(toolsRes.result.tools.some(item => item.name === 'create_watch'));
 

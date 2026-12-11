@@ -72,7 +72,7 @@ export class IntegrationService {
           }
         });
       } else if (provider === 'prices') {
-        const watches = await this.db.watch.findMany({ orderBy: { name: 'asc' }, take: 2000, select: { id: true, name: true } });
+        const watches = await this.db.watch.findMany({ where: { status: 'published' }, orderBy: { name: 'asc' }, take: 2000, select: { id: true, name: true } });
         await this.prices.save(await this.providers.prices.readPrices(watches));
       } else {
         await this.providers.basalam.publish(await this.mappings.publications());

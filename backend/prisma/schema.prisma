@@ -10,9 +10,10 @@ model Watch {
   id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name            String    @db.VarChar(255)
   description     String
-  price           Decimal   @db.Decimal(16, 2)
-  imageUrl        String    @map("image_url")
+  price           Decimal?  @db.Decimal(16, 2)
+  imageUrl        String    @default("") @map("image_url")
   category        String    @default("original") @db.VarChar(50)
+  status          String    @default("published") @db.VarChar(12)
   stockQuantity   Int       @default(20) @map("stock_quantity")
   salePrice       Decimal?  @map("sale_price") @db.Decimal(16, 2)
   saleStartsAt    DateTime? @map("sale_starts_at") @db.Timestamptz(6)
@@ -30,6 +31,7 @@ model Watch {
   competitivePrices   CompetitivePrice[]
   marketplaceMappings MarketplaceMapping[]
 
+  @@index([status], map: "watches_status_idx")
   @@map("watches")
 }
 

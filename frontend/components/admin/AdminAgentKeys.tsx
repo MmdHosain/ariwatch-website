@@ -50,11 +50,12 @@ export function AdminAgentKeys({ lang }: { lang: string }) {
     } finally { setRevoking(''); }
   };
 
+  const mcpEndpoint = `${getPublicApiBaseUrl().replace(/\/+$/, '')}/mcp`;
   const mcpSnippet = createdToken ? JSON.stringify({
     mcpServers: {
       'ariwatch-catalog': {
-        command: 'node', args: ['mcp/index.mjs'],
-        env: { ARIWATCH_API_URL: getPublicApiBaseUrl(), ARIWATCH_AGENT_KEY: createdToken },
+        url: mcpEndpoint,
+        headers: { Authorization: `Bearer ${createdToken}` },
       },
     },
   }, null, 2) : '';
@@ -99,7 +100,11 @@ export function AdminAgentKeys({ lang }: { lang: string }) {
           </div>
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-emerald-900 font-medium">{fa ? 'تنظیم آماده MCP (Antigravity / Claude / Cursor):' : 'Ready-to-use MCP config:'}</span>
+              <span className="text-xs text-emerald-900 font-medium">
+                {fa
+                  ? 'تنظیم آماده MCP از راه دور (بدون نیاز به فایل یا کد سایت — مناسب Antigravity / Claude / Cursor):'
+                  : 'Ready-to-use Remote MCP config (HTTPS — no local files or codebase needed):'}
+              </span>
               <button type="button" onClick={() => void copyText(mcpSnippet, 'mcp')} className="text-xs underline text-emerald-900">
                 {copied === 'mcp' ? (fa ? 'کپی شد' : 'Copied') : (fa ? 'کپی JSON' : 'Copy JSON')}
               </button>

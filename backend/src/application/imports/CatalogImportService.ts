@@ -76,7 +76,7 @@ export class CatalogImportService {
           const current = await tx.watch.findFirst({ where: { sku: row.sku }, select: { id: true } });
           const data = { ...row, imageUrl: urls[row.imageFilename] || row.imageUrl };
           if (current) { await repository.update(current.id, data); updated++; }
-          else { await repository.create({ ...data, variants: [] } as Omit<Watch, 'id'>); created++; }
+          else { await repository.create({ ...data, status: 'published', variants: [] } as Omit<Watch, 'id'>); created++; }
         }
         const result = { imported: rows.length, created, updated };
         await tx.catalogImport.update({

@@ -1,9 +1,20 @@
 import { callApi } from './api.mjs';
 
+export const MCP_INSTRUCTIONS = [
+  'You are connected to the Ariwatch Catalog MCP server with scoped staff_catalog permissions.',
+  'Allowed actions: inspect, create, update, and delete watch products and variants, manage stock and sale pricing, and list or record competitive prices.',
+  'Denied: orders, customers, store settings, discount codes, blog posts, users, and agent API keys are not accessible here.',
+  'Currency rule: all monetary fields (price, salePrice, variants[].price, priceToman) MUST be whole Iranian toman (not rial).',
+  'Before creating a new watch, call list_watches first to avoid duplicates and to match existing store language, naming, SKU style, and features formatting.',
+  'Sale pricing rule: setting salePrice requires salePrice < price AND both saleStartsAt and saleEndsAt as ISO 8601 timestamps with saleStartsAt < saleEndsAt. To clear a sale, set salePrice, saleStartsAt, and saleEndsAt to null.',
+  'Variant updates: passing variants to update_watch replaces the entire variant list for that watch. Always call get_watch first and preserve existing variants (including their id) unless intentionally removing them.',
+  'Images: imageUrl must be an existing reachable https:// or http:// image URL (or a valid site media path such as /media/catalog/...).',
+].join(' ');
+
 const variantSchema = {
   type: 'object',
   properties: {
-    id: { type: 'string', description: 'Optional UUID (leave empty when creating a new variant)' },
+    id: { type: 'string', description: 'Optional UUID (leave empty when creating a new variant; preserve existing id when updating)' },
     sku: { type: 'string', description: 'Unique variant SKU (uppercase alphanumeric/hyphens)' },
     label: { type: 'string', description: 'Variant display label, e.g. Black Dial 40mm' },
     color: { type: 'string', description: 'Optional color name' },
@@ -16,32 +27,46 @@ const variantSchema = {
 const watchFields = {
   name: { type: 'string', maxLength: 255, description: 'Watch name' },
   description: { type: 'string', maxLength: 5000, description: 'Watch description' },
-  price: { type: 'integer', minimum: 1, description: 'Regular price in whole Iranian toman' },
-  imageUrl: { type: 'string', description: 'Product image URL (https://... or /resourses/...)' },
+  price: { type: ['integer', 'null'], minimum: 1, description: 'Regular price in whole Iranian toman (optional/null for drafts)' },
+  imageUrl: { type: 'string', description: 'Product image URL (https://..., http://..., or valid site media path like /media/catalog/...; optional for drafts)' },
   category: { type: 'string', enum: ['original', 'highcopy', 'custom'] },
+  status: { type: 'string', enum: ['draft', 'published'], description: 'Publication status (draft hides product from storefront and allows omitting price/image)' },
   stockQuantity: { type: 'integer', minimum: 0, maximum: 1000000 },
   sku: { type: ['string', 'null'], description: 'Optional unique product SKU' },
   features: { type: 'string', maxLength: 5000, description: 'Specifications / features text' },
   metaTitle: { type: 'string', maxLength: 160 },
   metaDescription: { type: 'string', maxLength: 320 },
-  salePrice: { type: ['integer', 'null'], minimum: 1, description: 'Discounted price in toman (< price)' },
-  saleStartsAt: { type: ['string', 'null'], description: 'ISO 8601 start timestamp' },
-  saleEndsAt: { type: ['string', 'null'], description: 'ISO 8601 end timestamp' },
-  variants: { type: 'array', items: variantSchema, maxItems: 30 },
+  salePrice: {
+    type: ['integer', 'null'],
+    minimum: 1,
+    description: 'Discounted price in toman (< price). Requires both saleStartsAt and saleEndsAt; set all three to null to clear a sale.',
+  },
+  saleStartsAt: { type: ['string', 'null'], description: 'ISO 8601 start timestamp (required when salePrice is set; must precede saleEndsAt)' },
+  saleEndsAt: { type: ['string', 'null'], description: 'ISO 8601 end timestamp (required when salePrice is set; must follow saleStartsAt)' },
+  variants: {
+    type: 'array',
+    items: variantSchema,
+    maxItems: 30,
+    description: 'Product variants. Note: passing variants to update_watch replaces the entire variant list; fetch existing variants with get_watch first.',
+  },
 };
 
 export const TOOLS = [
   {
     name: 'verify_agent_access',
-    description: 'Verify the configured ARIWATCH_AGENT_KEY and inspect its identity and role.',
+    description: 'Verify the configured agent API key and inspect its identity and role.',
     inputSchema: { type: 'object', properties: {} },
   },
   {
     name: 'list_watches',
-    description: 'List or search watches in the Ariwatch catalog.',
+    description: 'List or search watches in the Ariwatch catalog (includes drafts by default).',
     inputSchema: {
       type: 'object',
-      properties: { q: { type: 'string', maxLength: 100, description: 'Optional search query' } },
+      properties: {
+        q: { type: 'string', maxLength: 100, description: 'Optional search query' },
+        includeDrafts: { type: 'boolean', description: 'Include draft watches (defaults to true)' },
+        status: { type: 'string', enum: ['draft', 'published', 'all'], description: 'Optional publication status filter' },
+      },
     },
   },
   {
@@ -59,12 +84,12 @@ export const TOOLS = [
     inputSchema: {
       type: 'object',
       properties: watchFields,
-      required: ['name', 'description', 'price', 'imageUrl'],
+      required: ['name', 'description'],
     },
   },
   {
     name: 'update_watch',
-    description: 'Update an existing watch (partial fields supported: price, stockQuantity, salePrice, variants, etc.).',
+    description: 'Update an existing watch (partial fields supported: price, stockQuantity, salePrice with dates, variants, etc.). Passing variants replaces all variants.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -109,11 +134,18 @@ export async function executeTool(name, args = {}) {
     case 'verify_agent_access':
       return callApi('/api/auth/me');
     case 'list_watches': {
-      const qs = args.q ? `?q=${encodeURIComponent(String(args.q))}` : '';
+      const params = new URLSearchParams();
+      if (args.q) params.set('q', String(args.q));
+      if (args.status === 'draft' || args.status === 'published') {
+        params.set('status', args.status);
+      } else if (args.includeDrafts !== false) {
+        params.set('includeDrafts', 'true');
+      }
+      const qs = params.toString() ? `?${params.toString()}` : '';
       return callApi(`/api/watches${qs}`);
     }
     case 'get_watch':
-      return callApi(`/api/watches/${encodeURIComponent(String(args.id || ''))}`);
+      return callApi(`/api/watches/${encodeURIComponent(String(args.id || ''))}?includeDrafts=true`);
     case 'create_watch':
       return callApi('/api/watches', { method: 'POST', body: args });
     case 'update_watch': {

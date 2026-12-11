@@ -12,6 +12,8 @@ const forwardedHeaders = [
   'idempotency-key',
   'accept',
   'accept-language',
+  'mcp-session-id',
+  'mcp-protocol-version',
   'x-forwarded-for',
   'x-forwarded-proto',
   'x-real-ip',

@@ -6,7 +6,7 @@ export function WatchInventoryFields({ draft, onChange, setVariants, lang }: { d
   return <>
     <div className="grid md:grid-cols-2 gap-5">
       <label className="text-xs font-bold">SKU<input name="sku" maxLength={100} value={draft.sku} onChange={onChange} className={input} /></label>
-      <label className="text-xs font-bold">{fa ? 'موجودی محصول بدون مدل' : 'Stock for product without variants'}<input required name="stockQuantity" type="number" min={0} max={1000000} step={1} value={draft.stockQuantity} onChange={onChange} className={input} /></label>
+      <label className="text-xs font-bold">{fa ? 'موجودی محصول بدون مدل' : 'Stock for product without variants'}<input required={draft.status === 'published'} name="stockQuantity" type="number" min={0} max={1000000} step={1} value={draft.stockQuantity} onChange={onChange} className={input} /></label>
     </div>
     <VariantEditor variants={draft.variants} onChange={setVariants} lang={lang} />
     <fieldset className="border border-gray-200 p-4 grid md:grid-cols-3 gap-4">

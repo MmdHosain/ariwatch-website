@@ -3,6 +3,7 @@ import { Watch } from '../../domain/entities/Watch';
 import { enqueueNotification } from '../notifications/outbox';
 
 export async function enqueueRestockAlerts(client: DbClient, before: Watch, after: Watch) {
+  if (after.status !== 'published') return;
   const restocked: (string | null)[] = [];
   if (!after.variants.length && before.stockQuantity === 0 && after.stockQuantity > 0) restocked.push(null);
   for (const variant of after.variants) {
