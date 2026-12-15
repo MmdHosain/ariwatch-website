@@ -13,7 +13,7 @@ export function CollectionsView({ lang, dict, watches, compare = false }: { lang
   const fa = lang === 'fa', ids = compare ? compareIds : wishlistIds;
   const selected = ids.flatMap(id => watches.filter(watch => watch.id === id));
   const now = useCatalogClock(selected);
-  return <div className="max-w-6xl mx-auto px-6 pt-32 pb-20">
+  return <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-20 md:pt-32 pb-16 md:pb-20">
     <h1 className="font-serif text-3xl mb-5">{compare ? (fa ? 'مقایسه ساعت‌ها' : 'Compare watches') : (fa ? 'علاقه‌مندی‌ها' : 'Saved watches')}</h1>
     <nav className="flex gap-5 mb-8 text-sm"><Link className="underline" href={`/${lang}/watches`}>{fa ? 'مجموعه ساعت‌ها' : 'Collection'}</Link><Link className="underline" href={`/${lang}/${compare ? 'wishlist' : 'compare'}`}>{compare ? (fa ? 'علاقه‌مندی‌ها' : 'Saved watches') : (fa ? 'مقایسه' : 'Compare')}</Link></nav>
     {error && <p role="alert" className="bg-red-50 text-red-700 p-4 mb-6">{error}</p>}

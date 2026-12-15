@@ -34,3 +34,13 @@ test('admin validation rejects negative stock, duplicate variants and invalid sa
   assert.throws(() => watchData({ ...base, salePrice: 900000, saleStartsAt: '2026-01-02', saleEndsAt: '2026-01-01' }));
   assert.throws(() => watchData({ ...base, salePrice: 1000000, saleStartsAt: '2026-01-01', saleEndsAt: '2026-01-02' }));
 });
+test('draft validation allows missing price and image while published requires them', () => {
+  const draft = watchData({ name: 'Omega Draft', description: 'Original draft entry', status: 'draft', category: 'original' });
+  assert.equal(draft.status, 'draft');
+  assert.equal(draft.price, null);
+  assert.equal(draft.imageUrl, '');
+  assert.equal(draft.stockQuantity, 0);
+  assert.throws(() => watchData({ name: 'Published Missing Price', description: 'Desc', status: 'published', imageUrl: '/watch.svg' }));
+  assert.throws(() => watchData({ name: 'Published Missing Image', description: 'Desc', status: 'published', price: 1000000 }));
+  assert.throws(() => watchData({ ...base, status: 'archived' }));
+});

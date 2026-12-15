@@ -1,3 +1,5 @@
+name: ariwatch
+
 services:
   db:
     image: postgres:16-alpine
@@ -23,12 +25,12 @@ services:
       DATABASE_URL: postgres://${POSTGRES_USER:-luxe_user}:${POSTGRES_PASSWORD:-luxe_password}@db:5432/${POSTGRES_DB:-luxe_watches}
       DATABASE_SSL: ${DATABASE_SSL:-false}
       ADMIN_MOBILES: ${ADMIN_MOBILES:-09123456789}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-dev-admin-password}
       FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:3000}
       API_PUBLIC_URL: ${API_PUBLIC_URL:-http://localhost:4000}
       TRUST_PROXY: ${TRUST_PROXY:-0}
       ZARINPAL_MERCHANT_ID: ${ZARINPAL_MERCHANT_ID:-00000000-0000-0000-0000-000000000000}
       ZARINPAL_SANDBOX: ${ZARINPAL_SANDBOX:-true}
-      SEED_CATALOG: ${SEED_CATALOG:-false}
       OTP_PROVIDER_URL: ${OTP_PROVIDER_URL:-}
       OTP_PROVIDER_TOKEN: ${OTP_PROVIDER_TOKEN:-}
       SMS_NOTIFICATIONS_ENABLED: ${SMS_NOTIFICATIONS_ENABLED:-false}
@@ -72,7 +74,7 @@ services:
         NEXT_PUBLIC_API_URL: ${API_PUBLIC_URL:-http://localhost:4000}
         NEXT_PUBLIC_SITE_URL: ${FRONTEND_ORIGIN:-http://localhost:3000}
     ports:
-      - "3000:3000"
+      - "127.0.0.1:${FRONTEND_HOST_PORT:-3001}:3000"
     environment:
       NEXT_PUBLIC_API_URL: ${API_PUBLIC_URL:-http://localhost:4000}
       NEXT_PUBLIC_SITE_URL: ${FRONTEND_ORIGIN:-http://localhost:3000}

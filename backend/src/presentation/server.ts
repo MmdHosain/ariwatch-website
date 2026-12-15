@@ -1,5 +1,5 @@
 import { createApp } from './app';
-import { initDb, pool } from '../infrastructure/database/postgres';
+import { disconnectDb, initDb } from '../infrastructure/database/postgres';
 import { startIntegrationWorkers } from '../infrastructure/integrations/startWorkers';
 
 async function start() {
@@ -23,7 +23,7 @@ async function start() {
     }, 10_000);
     forceExit.unref();
     server.close(() => {
-      pool.end().finally(() => process.exit(0));
+      disconnectDb().finally(() => process.exit(0));
     });
   };
   process.on('SIGINT', () => shutdown('SIGINT'));
@@ -32,6 +32,6 @@ async function start() {
 
 start().catch(async error => {
   console.error('Database startup failed:', error.message);
-  await pool.end();
+  await disconnectDb();
   process.exitCode = 1;
 });

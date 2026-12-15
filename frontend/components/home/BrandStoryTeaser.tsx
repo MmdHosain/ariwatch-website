@@ -59,13 +59,13 @@ export function BrandStoryTeaser({
   const canPlayVideo = cfg.showVideo && Boolean(cfg.videoUrl) && !videoFailed;
 
   return (
-    <section className="bg-white py-20 w-full border-t border-gray-100">
+    <section className="bg-white py-14 md:py-20 w-full border-t border-gray-100">
       {cfg.showHeader && (
-        <div className="text-center px-6 mb-14">
-          <h2 className="text-3xl md:text-5xl font-light text-[#c8102e] uppercase tracking-[0.14em] mb-4">
+        <div className="text-center px-4 sm:px-6 mb-10 md:mb-14">
+          <h2 className="text-2xl sm:text-3xl md:text-5xl font-light text-[#c8102e] uppercase tracking-[0.14em] mb-4">
             {title}
           </h2>
-          <div className="inline-block border-b border-gray-300 pb-2">
+          <div className="inline-flex flex-wrap items-center justify-center gap-y-1 border-b border-gray-300 pb-2">
             <Link href={`/${lang}/watches?category=original`} className="text-[10px] md:text-xs font-bold tracking-[0.18em] text-[#1a1a1a] uppercase hover:text-[#c8102e]">
               {dict.header?.mega?.originalBrands || 'ORIGINAL BRANDS'}
             </Link>
@@ -78,7 +78,7 @@ export function BrandStoryTeaser({
       )}
 
       {cards.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-[1280px] mx-auto px-6 mb-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-[1280px] mx-auto px-4 sm:px-6 mb-10 md:mb-12">
           {cards.map(({ num, href, image, kind }) => (
             <Link key={num} href={href} className="flex flex-col group">
               <div className="w-full aspect-square bg-[#fafafa] mb-5 overflow-hidden flex items-center justify-center relative border border-gray-100">

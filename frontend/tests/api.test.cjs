@@ -10,7 +10,7 @@ instance.filename = filename;
 instance._compile(ts.transpileModule(readFileSync(filename, 'utf8'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText, filename);
-const { apiRequest, ApiError } = instance.exports;
+const { apiRequest, ApiError, getApiBaseUrl } = instance.exports;
 function browser(t, token = 'old-session') {
   const previous = { window: global.window, localStorage: global.localStorage, fetch: global.fetch };
   const store = new Map(token ? [['ariwatch_token', token], ['ariwatch_user', 'old-user']] : []);
@@ -30,6 +30,10 @@ function browser(t, token = 'old-session') {
 }
 const unauthorized = () => new Response(JSON.stringify({ error: 'Session expired' }), { status: 401 });
 const expired = error => error instanceof ApiError && error.status === 401;
+test('browser API calls stay same-origin so write requests do not depend on the public API host', t => {
+  browser(t);
+  assert.equal(getApiBaseUrl(), '');
+});
 test('a delayed 401 for an old token preserves a newly signed-in session', async t => {
   const { store, events } = browser(t);
   let complete, sentHeaders;

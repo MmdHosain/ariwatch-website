@@ -58,13 +58,13 @@ export function CategorisedLookbook({
   const toggleVideo = () => setPaused((prev) => !prev);
 
   return (
-    <section className="bg-white py-20 w-full border-t border-gray-100">
+    <section className="bg-white py-14 md:py-20 w-full border-t border-gray-100">
       {cfg.showHeader && (
-        <div className="text-center px-6 mb-14">
-          <h2 className="text-3xl md:text-5xl font-light text-[#c8102e] mb-5 uppercase tracking-[0.14em] max-w-2xl mx-auto leading-tight">
+        <div className="text-center px-4 sm:px-6 mb-10 md:mb-14">
+          <h2 className="text-2xl sm:text-3xl md:text-5xl font-light text-[#c8102e] mb-4 md:mb-5 uppercase tracking-[0.14em] max-w-2xl mx-auto leading-tight">
             {title}
           </h2>
-          <p className="text-xs md:text-sm text-gray-600 max-w-xl mx-auto mb-8 leading-relaxed">
+          <p className="text-xs md:text-sm text-gray-600 max-w-xl mx-auto mb-6 md:mb-8 leading-relaxed">
             {dict.lookbook.subtitle}
           </p>
           {cfg.showCta && (
@@ -78,15 +78,15 @@ export function CategorisedLookbook({
         </div>
       )}
 
-      <div className="max-w-[1280px] mx-auto px-6 md:px-12">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 md:px-12">
         {cfg.showCategoryTabs && (
-          <div className="flex flex-wrap justify-center gap-2 mb-8">
+          <div className="flex overflow-x-auto sm:flex-wrap sm:justify-center gap-2 mb-6 sm:mb-8 pb-2 sm:pb-0 scrollbar-hide">
             {slides.map((slide, idx) => (
               <button
                 key={slide.title}
                 type="button"
                 onClick={() => setActiveIdx(idx)}
-                className={`px-4 py-2 text-[10px] font-bold tracking-widest uppercase transition-colors ${
+                className={`shrink-0 px-4 py-2 text-[10px] font-bold tracking-widest uppercase transition-colors ${
                   idx === activeIdx ? "bg-ariwatch-black text-white" : "bg-gray-100 text-gray-600 hover:text-black"
                 }`}
               >

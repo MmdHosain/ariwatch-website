@@ -1,7 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { PGlite } = require('@electric-sql/pglite');
-const { applySchema } = require('./helpers/schema.cjs');
+const { createTestDb } = require('./helpers/pgliteAdapter.cjs');
 const { IntegrationService } = require('../dist/application/integrations/IntegrationService');
 const { NotificationWorker } = require('../dist/application/integrations/NotificationWorker');
 const { TelegramBot } = require('../dist/application/integrations/TelegramBot');
@@ -10,9 +9,8 @@ const { catalogFeed } = require('../dist/application/integrations/CatalogFeed');
 const { enqueueNotification } = require('../dist/application/notifications/outbox');
 
 test('integration sync, mapped variant prices, durable retry and idempotent authorized Telegram commands', async t => {
-  const pg = new PGlite(); t.after(() => pg.close()); await applySchema(pg);
-  const adapt = executor => async (sql, params = []) => { const result = await executor.query(sql, params); return { ...result, rowCount: result.affectedRows ?? result.rows.length }; };
-  const db = { query: adapt(pg), transaction: work => pg.transaction(tx => work({ query: adapt(tx) })) };
+  const { pg, db, close } = await createTestDb();
+  t.after(close);
   const watch = (await pg.query(`INSERT INTO watches(name,description,price,image_url,category,stock_quantity,sale_price,sale_starts_at,sale_ends_at)
     VALUES('Watch','Description',2000,'https://shop.example/watch.jpg','original',0,1000,NOW()-INTERVAL '1 day',NOW()+INTERVAL '1 day') RETURNING id`)).rows[0];
   const variant = (await pg.query("INSERT INTO watch_variants(watch_id,sku,label,price,stock_quantity) VALUES($1,'BLUE','Blue',3000,2) RETURNING id", [watch.id])).rows[0];

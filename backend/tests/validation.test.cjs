@@ -57,13 +57,13 @@ test('admin cannot manufacture a paid order or reverse fulfillment', () => {
 });
 
 test('forged legacy bearer payload is rejected before database lookup', async () => {
-  const db = { query: async () => { throw new Error('Database must not receive forged token'); } };
+  const db = { session: { findFirst: async () => { throw new Error('Database must not receive forged token'); } } };
   const auth = new AuthService({ sendOtp: async () => true }, db);
   const forged = Buffer.from(JSON.stringify({ id: watchId, role: 'admin' })).toString('base64');
   await assert.rejects(auth.authenticate(forged), error => error.status === 401);
   const token = 'a'.repeat(43);
   let storedHash;
-  const validFormatAuth = new AuthService({ sendOtp: async () => true }, { query: async (_sql, params) => { storedHash = params[0]; return { rows: [] }; } });
+  const validFormatAuth = new AuthService({ sendOtp: async () => true }, { session: { findFirst: async args => { storedHash = args.where.tokenHash; return null; } } });
   await assert.rejects(validFormatAuth.authenticate(token), error => error.status === 401);
   assert.equal(storedHash, tokenHash(token));
   assert.notEqual(storedHash, token);
@@ -75,10 +75,13 @@ test('production OTP response is private and insecure provider configuration fai
     process.env.NODE_ENV = 'production';
     let delivered;
     let stored;
-    const db = { transaction: async work => work({ query: async (sql, params) => {
-      if (sql.startsWith('INSERT INTO otps')) stored = params;
-      return { rows: [] };
-    } }) };
+    const db = { $transaction: async work => work({
+      $executeRaw: async () => 0,
+      otp: {
+        findUnique: async () => null,
+        upsert: async args => { stored = JSON.stringify(args); return args.create; },
+      },
+    }) };
     const auth = new AuthService({ sendOtp: async (_mobile, code) => { delivered = code; return true; } }, db);
     assert.deepEqual(await auth.requestOtp('09123456789'), { success: true });
     assert.match(delivered, /^\d{6}$/);

@@ -5,5 +5,5 @@ export default async function OrderPage({ params }: { params: Promise<{ lang: st
   const { lang: requestedLang, id } = await params;
   const lang = requestedLang === "en" ? "en" : "fa";
   const dict = await getDictionary(lang);
-  return <div className="max-w-5xl mx-auto px-6 md:px-12 pt-32 md:pt-40 pb-24"><PaymentResultView lang={lang} dict={dict} orderId={id} confirmation={false} /></div>;
+  return <div className="max-w-5xl mx-auto px-4 sm:px-6 md:px-12 pt-20 md:pt-36 pb-16 md:pb-24"><PaymentResultView lang={lang} dict={dict} orderId={id} confirmation={false} /></div>;
 }

@@ -2,6 +2,36 @@ import { apiRequest, ApiError } from './api';
 export interface AuthUser { id: string; mobile: string; role: 'user' | 'admin' | 'staff_orders' | 'staff_catalog' | 'staff_blog'; }
 const notify = () => window.dispatchEvent(new Event('ariwatch:auth'));
 export const authService = {
+  checkMobile(mobile: string) {
+    return apiRequest<{ exists: boolean; isAdmin: boolean; smsEnabled: boolean }>('/api/auth/check-mobile', { method: 'POST', body: { mobile } });
+  },
+  async login(mobile: string, password: string) {
+    const data = await apiRequest<{ user: AuthUser; token: string }>('/api/auth/login', { method: 'POST', body: { mobile, password } });
+    localStorage.setItem('ariwatch_token', data.token);
+    localStorage.setItem('ariwatch_user', JSON.stringify(data.user));
+    notify();
+    return data;
+  },
+  async adminLogin(mobile: string, password: string) {
+    let data: { user: AuthUser; token: string };
+    try {
+      data = await apiRequest<{ user: AuthUser; token: string }>('/api/auth/admin-login', { method: 'POST', body: { mobile, password } });
+    } catch (error) {
+      if ((error as { status?: number }).status !== 401) throw error;
+      data = await apiRequest<{ user: AuthUser; token: string }>('/api/auth/login', { method: 'POST', body: { mobile, password } });
+    }
+    localStorage.setItem('ariwatch_token', data.token);
+    localStorage.setItem('ariwatch_user', JSON.stringify(data.user));
+    notify();
+    return data;
+  },
+  async register(mobile: string, password: string) {
+    const data = await apiRequest<{ user: AuthUser; token: string }>('/api/auth/register', { method: 'POST', body: { mobile, password } });
+    localStorage.setItem('ariwatch_token', data.token);
+    localStorage.setItem('ariwatch_user', JSON.stringify(data.user));
+    notify();
+    return data;
+  },
   requestOtp(mobile: string) {
     return apiRequest<{ success: boolean; devOtp?: string; mobile?: string }>('/api/auth/request-otp', { method: 'POST', body: { mobile } });
   },

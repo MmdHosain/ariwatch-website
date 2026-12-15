@@ -1,42 +1,52 @@
-import type { QueryExecutor } from '../../domain/ports/Database';
+import type { Prisma } from '@prisma/client';
+import { withTransaction, type DbClient } from '../../domain/ports/Database';
 import { mergeStorefrontConfig, type StoreSettings } from '../../domain/entities/StoreSettings';
 import { HttpError } from '../errors';
 import { storeSettingsInput } from './input';
 
+function mergeStorefrontPatch(current: unknown, patch: Record<string, Record<string, unknown>>) {
+  const base = (current && typeof current === 'object' && !Array.isArray(current) ? current : {}) as Record<string, any>;
+  const keys = new Set([...Object.keys(base), ...Object.keys(patch)]);
+  const merged: Record<string, unknown> = {};
+  for (const key of keys) {
+    const left = base[key] && typeof base[key] === 'object' ? base[key] : {};
+    const right = patch[key] && typeof patch[key] === 'object' ? patch[key] : {};
+    merged[key] = { ...left, ...right };
+  }
+  return merged as Prisma.InputJsonValue;
+}
+
 export class StoreSettingsService {
-  constructor(private db: QueryExecutor) {}
-  private map(row: any): StoreSettings {
+  constructor(private db: DbClient) {}
+
+  private map(row: { shippingCost: any; heroStyle: string; storefrontConfig: unknown } | null): StoreSettings {
     if (!row) throw new HttpError(503, 'Store settings are unavailable');
     return {
-      shippingCost: Number(row.shipping_cost),
-      heroStyle: row.hero_style,
-      storefront: mergeStorefrontConfig(row.storefront_config),
+      shippingCost: Number(row.shippingCost),
+      heroStyle: row.heroStyle as StoreSettings['heroStyle'],
+      storefront: mergeStorefrontConfig(row.storefrontConfig),
     };
   }
+
   async get(): Promise<StoreSettings> {
-    const result = await this.db.query('SELECT shipping_cost,hero_style,storefront_config FROM store_settings WHERE id=TRUE');
-    return this.map(result.rows[0]);
+    const row = await this.db.storeSettings.findUnique({ where: { id: true } });
+    return this.map(row);
   }
+
   async update(body: unknown): Promise<StoreSettings> {
     const input = storeSettingsInput(body);
-    const patch = input.storefront ? JSON.stringify(input.storefront) : null;
-    const result = await this.db.query(
-      `UPDATE store_settings SET
-        shipping_cost = COALESCE($1::numeric, shipping_cost),
-        hero_style = COALESCE($2::varchar, hero_style),
-        storefront_config = CASE
-          WHEN $3::jsonb IS NULL THEN storefront_config
-          ELSE (
-            SELECT COALESCE(jsonb_object_agg(
-              key,
-              COALESCE(storefront_config->key, '{}'::jsonb) || COALESCE($3::jsonb->key, '{}'::jsonb)
-            ), '{}'::jsonb)
-            FROM jsonb_object_keys(storefront_config || $3::jsonb) AS key
-          )
-        END
-      WHERE id=TRUE RETURNING shipping_cost,hero_style,storefront_config`,
-      [input.shippingCost ?? null, input.heroStyle ?? null, patch]
-    );
-    return this.map(result.rows[0]);
+    return withTransaction(this.db, async tx => {
+      const current = await tx.storeSettings.findUnique({ where: { id: true } });
+      if (!current) throw new HttpError(503, 'Store settings are unavailable');
+      const updated = await tx.storeSettings.update({
+        where: { id: true },
+        data: {
+          ...(input.shippingCost !== undefined ? { shippingCost: input.shippingCost } : {}),
+          ...(input.heroStyle !== undefined ? { heroStyle: input.heroStyle } : {}),
+          ...(input.storefront ? { storefrontConfig: mergeStorefrontPatch(current.storefrontConfig, input.storefront) } : {}),
+        },
+      });
+      return this.map(updated);
+    });
   }
 }

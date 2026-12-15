@@ -33,11 +33,11 @@ export default async function ProductDetailPage({
   }
 
   return (
-    <div className="w-full min-h-screen bg-white pt-24 md:pt-32 pb-24">
-      <div className="max-w-[1500px] mx-auto px-6 md:px-12">
+    <div className="w-full min-h-screen bg-white pt-20 md:pt-32 pb-16 md:pb-24">
+      <div className="max-w-[1500px] mx-auto px-4 sm:px-6 md:px-12">
 
         {/* Core Product Layout */}
-        <div className="flex flex-col lg:flex-row gap-12 lg:gap-20 mb-20">
+        <div className="flex flex-col lg:flex-row gap-8 md:gap-12 lg:gap-20 mb-14 md:mb-20">
           <ProductGallery watch={watch} isFa={isFa} />
           <ProductInfo key={`${watch.id}:${requestedVariantId || ''}`} lang={lang} dict={dict} isFa={isFa} watch={watch} requestedVariantId={requestedVariantId} />
         </div>

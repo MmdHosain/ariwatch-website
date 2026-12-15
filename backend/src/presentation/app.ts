@@ -25,6 +25,8 @@ import { createBlogRoutes } from './routes/blogRoutes';
 import { createAdminBlogRoutes } from './routes/adminBlogRoutes';
 import { createBulkCatalogRoutes } from './routes/bulkCatalogRoutes';
 import { createOrderExportRoutes } from './routes/orderExportRoutes';
+import { createAgentKeyRoutes } from './routes/agentKeyRoutes';
+import { createMcpRoutes } from './routes/mcpRoutes';
 import { resolveStorefrontMediaDirectory } from '../infrastructure/media/storefrontMedia';
 
 export function createApp(options: { db?: Database; auth?: AuthService; gateway?: PaymentGateway; watchRepository?: WatchRepository; integrationProviders?: IntegrationProviders; storefrontMediaDirectory?: string } = {}) {
@@ -61,14 +63,23 @@ export function createApp(options: { db?: Database; auth?: AuthService; gateway?
     if (process.env.NODE_ENV === 'production') res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     next();
   });
-  const origins = (process.env.FRONTEND_ORIGIN || 'http://localhost:3000').split(',').map(origin => origin.trim()).filter(Boolean);
+  const configuredOrigins = (process.env.FRONTEND_ORIGIN || 'http://localhost:3000')
+    .split(',')
+    .map(origin => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+  const origins = Array.from(new Set([
+    ...configuredOrigins,
+    'https://ariwatch.ir',
+    'https://www.ariwatch.ir',
+  ]));
   app.use((req, res, next) => {
-    const origin = req.header('Origin');
+    const origin = req.header('Origin')?.replace(/\/+$/, '');
     res.vary('Origin');
     if (origin && origins.includes(origin)) {
-      res.header('Access-Control-Allow-Origin', origin);
+      res.header('Access-Control-Allow-Origin', req.header('Origin')!);
       res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
-      res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, Idempotency-Key');
+      res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, Idempotency-Key, Mcp-Session-Id, Mcp-Protocol-Version');
+      res.header('Access-Control-Expose-Headers', 'Mcp-Session-Id');
     }
     if (req.method === 'OPTIONS') { res.status(204).end(); return; }
     next();
@@ -86,9 +97,12 @@ export function createApp(options: { db?: Database; auth?: AuthService; gateway?
   } }));
   app.get('/health', (_req, res) => { res.json({ status: 'OK' }); });
   app.get('/ready', async (_req, res) => {
-    try { await db.query('SELECT 1'); res.json({ status: 'READY' }); }
+    try { await db.$queryRaw`SELECT 1`; res.json({ status: 'READY' }); }
     catch { res.status(503).json({ status: 'UNAVAILABLE' }); }
   });
+  const mcpRoutes = createMcpRoutes(auth, catalog, integrations);
+  app.use('/mcp', mcpRoutes);
+  app.use('/api/mcp', mcpRoutes);
   app.use('/api/auth', createAuthRoutes(auth));
   app.use('/api/watches', createWatchRoutes(auth, catalog));
   app.use('/api/wishlist', createWishlistRoutes(auth, db));
@@ -97,6 +111,7 @@ export function createApp(options: { db?: Database; auth?: AuthService; gateway?
   app.use('/api/admin/blog', createAdminBlogRoutes(auth, db));
   app.use('/api/admin/catalog/import', createBulkCatalogRoutes(auth, db, catalogFactory, mediaDirectory, `${(process.env.API_PUBLIC_URL || 'http://localhost:4000').replace(/\/$/, '')}/media/catalog`));
   app.use('/api/admin', createOrderExportRoutes(auth, db));
+  app.use('/api/admin/agent-keys', createAgentKeyRoutes(auth, db));
   app.use('/api/orders', createOrderRoutes(auth, orders));
   app.use('/api/payments', createPaymentRoutes(orders));
   app.use('/api/admin', createAdminRoutes(auth, orders, db));

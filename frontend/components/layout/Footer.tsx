@@ -15,8 +15,8 @@ export function Footer({ lang, dict, isFa, config, whatsappUrl }: FooterProps) {
   if (!cfg.enabled) return null;
 
   return (
-    <footer className="bg-ariwatch-cream pt-16 pb-10 border-t border-gray-200 uppercase">
-      <div className="max-w-[1600px] mx-auto px-6 md:px-10">
+    <footer className="bg-ariwatch-cream pt-12 md:pt-16 pb-[max(2.5rem,env(safe-area-inset-bottom))] border-t border-gray-200 uppercase">
+      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-10">
         <div className="mb-14">
           <FooterLinks lang={lang} dict={dict} config={cfg} />
         </div>

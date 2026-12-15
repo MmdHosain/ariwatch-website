@@ -28,10 +28,10 @@ export default async function WatchesPage({
   catch { failed = true; }
 
   return (
-    <div className="w-full min-h-screen bg-white pt-24 md:pt-32 pb-24">
-      <div className="max-w-[1600px] mx-auto px-6 md:px-12">
+    <div className="w-full min-h-screen bg-white pt-20 md:pt-32 pb-16 md:pb-24">
+      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-12">
         <div className="text-center mb-12 flex flex-col items-center">
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif text-ariwatch-black uppercase tracking-wide mb-4">{dict.plp.title}</h1>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-serif text-ariwatch-black uppercase tracking-wide mb-4">{dict.plp.title}</h1>
           <p className="text-ariwatch-gray text-sm md:text-base max-w-2xl mx-auto leading-relaxed">{dict.plp.subtitle}</p>
         </div>
         {failed ? (

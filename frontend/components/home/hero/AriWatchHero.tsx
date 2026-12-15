@@ -71,7 +71,7 @@ export function AriWatchHero({
   return (
     <section
       id="featured-watches"
-      className="sticky top-0 z-0 h-[100svh] min-h-[680px] w-full overflow-hidden bg-[#09090a] flex flex-col justify-end select-none"
+      className="sticky top-0 z-0 h-[100svh] min-h-[540px] md:min-h-[680px] pt-16 md:pt-24 w-full overflow-hidden bg-[#09090a] flex flex-col justify-end select-none"
       dir={isFa ? "rtl" : "ltr"}
     >
       <HeroVideoBackground
@@ -83,7 +83,7 @@ export function AriWatchHero({
       />
 
       {config.showIndicators && rawSlides.length > 1 && (
-        <div className="absolute right-3 md:right-6 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-2" dir="ltr">
+        <div className="hidden sm:flex absolute right-3 md:right-6 top-1/2 -translate-y-1/2 z-20 flex-col gap-2" dir="ltr">
           {rawSlides.map((slide, idx) => (
             <button
               key={slide.id}
@@ -98,14 +98,14 @@ export function AriWatchHero({
         </div>
       )}
 
-      <div className="relative z-10 w-full max-w-2xl mx-auto px-6 pb-20 md:pb-24 text-center flex flex-col items-center">
-        <span className="text-[10px] sm:text-xs font-medium tracking-[0.22em] text-white/95 uppercase mb-3 drop-shadow-xs">
+      <div className="relative z-10 w-full max-w-2xl mx-auto px-5 sm:px-6 pb-10 sm:pb-16 md:pb-24 text-center flex flex-col items-center">
+        <span className="text-[10px] sm:text-xs font-medium tracking-[0.22em] text-white/95 uppercase mb-2.5 sm:mb-3 drop-shadow-xs">
           {active.badge}
         </span>
-        <h1 className="text-4xl sm:text-6xl md:text-7xl font-light tracking-[0.14em] text-[#f4f1ea] uppercase leading-[1.08] mb-5 drop-shadow-sm">
+        <h1 className="text-3xl sm:text-5xl md:text-7xl font-light tracking-[0.14em] text-[#f4f1ea] uppercase leading-[1.08] mb-3 sm:mb-5 drop-shadow-sm">
           {active.title}
         </h1>
-        <p className="text-[11px] sm:text-xs md:text-sm font-semibold tracking-[0.2em] text-white uppercase max-w-md leading-relaxed mb-8 drop-shadow-xs">
+        <p className="text-[11px] sm:text-xs md:text-sm font-semibold tracking-[0.2em] text-white uppercase max-w-md leading-relaxed mb-5 sm:mb-8 drop-shadow-xs">
           {active.subtitle}
         </p>
 
@@ -114,7 +114,7 @@ export function AriWatchHero({
             {config.showPrimaryCta && (
               <Link
                 href={active.cta1Href}
-                className="w-full bg-[#c8102e] hover:bg-[#a80d26] text-white py-4 px-6 text-[11px] font-bold tracking-[0.2em] uppercase transition-colors text-center shadow-lg"
+                className="w-full bg-[#c8102e] hover:bg-[#a80d26] text-white py-3.5 sm:py-4 px-6 text-[11px] font-bold tracking-[0.2em] uppercase transition-colors text-center shadow-lg"
               >
                 {active.cta1Label}
               </Link>
@@ -122,7 +122,7 @@ export function AriWatchHero({
             {config.showSecondaryCta && (
               <Link
                 href={active.cta2Href}
-                className="w-full border border-white/85 bg-black/35 hover:bg-white hover:text-black text-white py-4 px-6 text-[11px] font-bold tracking-[0.2em] uppercase transition-colors text-center backdrop-blur-[2px]"
+                className="w-full border border-white/85 bg-black/35 hover:bg-white hover:text-black text-white py-3.5 sm:py-4 px-6 text-[11px] font-bold tracking-[0.2em] uppercase transition-colors text-center backdrop-blur-[2px]"
               >
                 {active.cta2Label}
               </Link>
@@ -132,7 +132,7 @@ export function AriWatchHero({
       </div>
 
       {config.showIndicators && (
-        <div className="relative z-20 w-full px-6 pb-6 flex items-center justify-center" dir="ltr">
+        <div className="relative z-20 w-full px-6 pb-5 sm:pb-6 flex items-center justify-center" dir="ltr">
           {rawSlides.length > 1 && (
             <div className="flex items-center gap-2.5">
               {rawSlides.map((slide, idx) => (
@@ -152,7 +152,7 @@ export function AriWatchHero({
             type="button"
             onClick={togglePlay}
             aria-label={paused ? "Play slideshow" : "Pause slideshow"}
-            className="absolute right-5 md:right-8 bottom-5 text-white font-serif text-base tracking-tighter hover:opacity-75 transition-opacity"
+            className="absolute right-3 sm:right-5 md:right-8 bottom-2.5 sm:bottom-5 p-2 text-white font-serif text-base tracking-tighter hover:opacity-75 transition-opacity"
           >
             {paused ? "▶" : "Ⅱ"}
           </button>

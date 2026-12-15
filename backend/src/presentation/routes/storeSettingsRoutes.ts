@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import type { AuthService } from '../../application/services/AuthService';
-import type { QueryExecutor } from '../../domain/ports/Database';
+import type { DbClient } from '../../domain/ports/Database';
 import { StoreSettingsService } from '../../application/settings/StoreSettingsService';
 import { resolveSlotVideoUrl, syncAriwatchVideos } from '../../application/settings/syncAriwatchVideos';
 import { listStorefrontMediaFiles, resolveStorefrontMediaDirectory } from '../../infrastructure/media/storefrontMedia';
@@ -9,7 +9,7 @@ import { requirePermission } from '../permissions';
 
 export function createStoreSettingsRoutes(
   auth: Pick<AuthService, 'authenticate'>,
-  db: QueryExecutor,
+  db: DbClient,
   storefrontMediaDirectory = resolveStorefrontMediaDirectory()
 ) {
   const router = Router();

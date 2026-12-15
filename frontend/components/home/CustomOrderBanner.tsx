@@ -3,7 +3,7 @@ import Link from 'next/link';
 export function CustomOrderBanner({ lang, dict }: { lang: string, dict: any, isFa: boolean }) {
   return (
     <section className="bg-ariwatch-black w-full">
-      <div className="py-12 px-6 md:px-16 flex flex-col md:flex-row items-center justify-between gap-6 max-w-[1500px] mx-auto">
+      <div className="py-12 px-4 sm:px-6 md:px-16 flex flex-col md:flex-row items-center justify-between gap-6 max-w-[1500px] mx-auto">
         <div className="flex-1">
           <span className="text-[10px] md:text-xs font-bold tracking-widest text-ariwatch-red uppercase mb-3 block">
             {dict.customOrderBanner.badge}

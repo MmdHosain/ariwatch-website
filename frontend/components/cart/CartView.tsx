@@ -12,8 +12,8 @@ export function CartView({ lang, dict }: { lang: string; dict: any }) {
   const total = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
   if (!isHydrated) return <p role="status" className="text-center text-ariwatch-gray">{copy.loading}</p>;
 
-  return <div className="w-full max-w-5xl mx-auto px-6 md:px-12 animate-fade-in-up">
-    <h1 className="text-3xl md:text-5xl font-serif text-ariwatch-black mb-12 text-center">{dict.cart.title}</h1>
+  return <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 md:px-12 animate-fade-in-up">
+    <h1 className="text-2xl sm:text-3xl md:text-5xl font-serif text-ariwatch-black mb-8 md:mb-12 text-center">{dict.cart.title}</h1>
     {cartItems.length === 0 ? <div className="text-center">
       <p className="text-ariwatch-gray text-lg mb-10">{dict.cart.empty}</p>
       <Link href={`/${lang}/watches`} className="inline-block border border-ariwatch-black px-10 py-4 text-sm hover:bg-black hover:text-white transition-colors">{dict.cart.continue}</Link>

@@ -59,6 +59,10 @@ for (const mobile of admins) {
 if (admins.includes('09123456789') || admins.includes('09120000000')) {
   warnings.push('ADMIN_MOBILES contains a placeholder number; replace with real owner mobile(s)');
 }
+const adminPassword = env.ADMIN_PASSWORD || '';
+if (!adminPassword || adminPassword.includes('CHANGE_ME') || adminPassword.length < 12) {
+  errors.push('ADMIN_PASSWORD must be a strong non-default administrator password (>= 12 characters)');
+}
 
 // 4. Payment gateway
 const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -74,12 +78,9 @@ if (!env.OTP_PROVIDER_TOKEN || env.OTP_PROVIDER_TOKEN.includes('CHANGE_ME')) {
   errors.push('OTP_PROVIDER_TOKEN must be set to your SMS bridge secret');
 }
 
-// 6. Proxy & seeding
+// 6. Proxy
 if (env.TRUST_PROXY !== undefined && !/^[0-5]$/.test(String(env.TRUST_PROXY))) {
   errors.push('TRUST_PROXY must be an integer between 0 and 5');
-}
-if (env.SEED_CATALOG === 'true') {
-  warnings.push('SEED_CATALOG is true; set SEED_CATALOG=false in production unless you want demo watches');
 }
 
 // 7. Storefront local assets check

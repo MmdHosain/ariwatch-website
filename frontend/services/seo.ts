@@ -21,7 +21,7 @@ export function articleMetadata(article:BlogArticle,lang:string):Metadata {
 }
 export const safeJsonLd = (value:unknown) => JSON.stringify(value).replace(/</g,'\\u003c');
 export function watchJsonLd(watch:Watch,lang:string) {
-  const url=`${siteUrl()}/${lang}/watches/${watch.id}`,prices=(watch.variants?.length ? watch.variants.map(variant=>selectedPrice(watch,variant.id).price) : [displayPrice(watch).price]);
+  const url=`${siteUrl()}/${lang}/watches/${watch.id}`,prices=(watch.variants?.length ? watch.variants.map(variant=>selectedPrice(watch,variant.id).price ?? 0) : [displayPrice(watch).price ?? 0]);
   return { '@context':'https://schema.org','@type':'Product',name:watch.name,description:watch.description,image:new URL(localMediaUrl(watch.imageUrl),siteUrl()).href,url,
     ...(watch.sku ? { sku:watch.sku } : {}),offers:{ '@type':'AggregateOffer',url,priceCurrency:'IRR',lowPrice:Math.min(...prices)*10,highPrice:Math.max(...prices)*10,
       offerCount:prices.length,availability:`https://schema.org/${productStock(watch)>0 ? 'InStock' : 'OutOfStock'}` } };

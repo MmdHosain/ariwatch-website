@@ -24,8 +24,8 @@ export function StoreNotice({ lang, kind }: { lang: 'en' | 'fa'; kind: 'terms' |
     ['Browser storage', 'Your cart and sign-in session are saved in your browser. Signing out clears your browser session and revokes its access on the server.'],
     ['Requests about your information', 'Use the contact form to ask the store team to correct or remove account, order, inquiry, or newsletter information.']
   ]);
-  return <article className="max-w-3xl mx-auto px-6 pt-36 pb-24">
-    <h1 className="text-3xl md:text-5xl font-serif mb-12">{kind === 'terms' ? (fa ? 'شرایط استفاده' : 'Terms of use') : (fa ? 'حریم خصوصی' : 'Privacy notice')}</h1>
+  return <article className="max-w-3xl mx-auto px-4 sm:px-6 pt-20 md:pt-36 pb-16 md:pb-24">
+    <h1 className="text-2xl sm:text-3xl md:text-5xl font-serif mb-8 md:mb-12">{kind === 'terms' ? (fa ? 'شرایط استفاده' : 'Terms of use') : (fa ? 'حریم خصوصی' : 'Privacy notice')}</h1>
     <div className="space-y-8">{content.map(([title, description]) => <section key={title}><h2 className="text-lg font-bold mb-3">{title}</h2><p className="text-gray-600 leading-8">{description}</p></section>)}</div>
     <Link href={`/${lang}/concierge`} className="mt-10 inline-block border border-black px-8 py-3">{fa ? 'تماس با فروشگاه' : 'Contact the store'}</Link>
   </article>;

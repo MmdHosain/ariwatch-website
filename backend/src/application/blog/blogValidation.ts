@@ -19,8 +19,23 @@ export function articleInput(value: unknown): ArticleInput {
   return { lang: language(input.lang), title: text(input.title, 'Title', 160), slug,
     excerpt: text(input.excerpt, 'Excerpt', 320), status: input.status as ArticleInput['status'], blocks };
 }
-export const articleSummary = (row: any) => ({ id: row.id, lang: row.lang, title: row.title, slug: row.slug,
-  excerpt: row.excerpt, status: row.status, publishedAt: row.published_at, createdAt: row.created_at, updatedAt: row.updated_at });
+export const articleSummary = (row: any) => ({
+  id: row.id, lang: row.lang, title: row.title, slug: row.slug,
+  excerpt: row.excerpt, status: row.status,
+  publishedAt: row.publishedAt ?? row.published_at ?? null,
+  createdAt: row.createdAt ?? row.created_at,
+  updatedAt: row.updatedAt ?? row.updated_at,
+});
 export const mapArticle = (row: any) => ({ ...articleSummary(row), blocks: row.blocks });
-export const mapComment = (row: any) => ({ id: row.id, articleId: row.article_id, name: row.name, body: row.body, status: row.status, createdAt: row.created_at,
-  ...(row.article_title ? { articleTitle: row.article_title } : {}) });
+export const mapComment = (row: any) => {
+  const title = row.articleTitle ?? row.article_title ?? row.article?.title;
+  return {
+    id: row.id,
+    articleId: row.articleId ?? row.article_id,
+    name: row.name,
+    body: row.body,
+    status: row.status,
+    createdAt: row.createdAt ?? row.created_at,
+    ...(title ? { articleTitle: title } : {}),
+  };
+};

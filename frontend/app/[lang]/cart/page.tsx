@@ -7,7 +7,7 @@ export default async function CartPage({ params }: { params: Promise<{ lang: str
   const dict = await getDictionary(lang);
   
   return (
-    <div className="w-full min-h-[70vh] bg-white pt-32 pb-24 flex flex-col items-center justify-center">
+    <div className="w-full min-h-[70vh] bg-white pt-20 md:pt-32 pb-16 md:pb-24 flex flex-col items-center justify-center">
       <CartView lang={lang} dict={dict} />
     </div>
   );

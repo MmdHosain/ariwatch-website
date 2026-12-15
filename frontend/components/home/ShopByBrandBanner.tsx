@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export function ShopByBrandBanner({ lang, dict }: { lang: string; dict: any }) {
   return (
-    <section className="bg-[#fcfbf9] py-14 px-6 border-t border-gray-200 text-center">
+    <section className="bg-[#fcfbf9] py-12 md:py-14 px-4 sm:px-6 border-t border-gray-200 text-center">
       <div className="max-w-4xl mx-auto">
         <h2 className="font-serif text-2xl md:text-4xl text-ariwatch-black uppercase tracking-widest mb-3">
           {dict.home.shopByBrand}

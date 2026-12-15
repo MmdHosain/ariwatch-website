@@ -1,23 +1,14 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { readFile } = require('node:fs/promises');
-const { join } = require('node:path');
 const { randomUUID } = require('node:crypto');
-const { PGlite } = require('@electric-sql/pglite');
+const { createTestDb } = require('./helpers/pgliteAdapter.cjs');
 const { OrderService } = require('../dist/application/services/OrderService');
 const { PostgresWatchRepository } = require('../dist/infrastructure/repositories/PostgresWatchRepository');
 const { createApp } = require('../dist/presentation/app');
 
 test('failed and expired payments resume safely, retain old callbacks, and flag duplicate verified receipts', async t => {
-  const pg = new PGlite();
-  t.after(() => pg.close());
-  await require('./helpers/schema.cjs').applySchema(pg);
-  const adapter = executor => async (sql, params = []) => {
-    if (sql.includes('pg_advisory_xact_lock')) return { rows: [], rowCount: 1 };
-    const result = await executor.query(sql, params);
-    return { ...result, rowCount: result.affectedRows ?? result.rows.length };
-  };
-  const db = { query: adapter(pg), transaction: work => pg.transaction(tx => work({ query: adapter(tx) })) };
+  const { pg, db, close } = await createTestDb();
+  t.after(close);
   const user = (await pg.query("INSERT INTO users(mobile) VALUES('09125555555') RETURNING id")).rows[0];
   const watch = (await pg.query("INSERT INTO watches(name,description,price,image_url,category) VALUES('Test','Example watch',3000000,'/watch.svg','original') RETURNING id")).rows[0];
   const body = { items: [{ watchId: watch.id, quantity: 1 }], customer: { name: 'Test Customer', address: '123 Example Street', city: 'Tehran', postalCode: '1234567890' }, expectedTotal: 3000000 };

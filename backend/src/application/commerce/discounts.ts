@@ -1,4 +1,4 @@
-import type { QueryExecutor } from '../../domain/ports/Database';
+import type { DbClient } from '../../domain/ports/Database';
 import { HttpError } from '../errors';
 import { object, text } from '../validation';
 
@@ -30,23 +30,39 @@ export function discountInput(value: unknown) {
   const usageLimit = body.usageLimit ?? null;
   if (usageLimit !== null && (typeof usageLimit !== 'number' || !Number.isInteger(usageLimit) || usageLimit < 1 || usageLimit > 1000000)) throw new HttpError(400, 'Usage limit must be a positive integer');
   if (body.enabled !== undefined && typeof body.enabled !== 'boolean') throw new HttpError(400, 'Enabled must be boolean');
-  return { code, type: body.type, value: body.value, minimumAmount, maximumAmount, maximumDiscount, startsAt, endsAt, usageLimit, enabled: body.enabled ?? true };
+  return { code, type: body.type as 'percentage' | 'fixed', value: body.value, minimumAmount, maximumAmount, maximumDiscount, startsAt, endsAt, usageLimit, enabled: body.enabled ?? true };
 }
 export function mapDiscount(row: any) {
-  return { id: row.id, code: row.code, type: row.type, value: Number(row.value), minimumAmount: Number(row.minimum_amount),
-    maximumAmount: row.maximum_amount === null ? null : Number(row.maximum_amount), maximumDiscount: row.maximum_discount === null ? null : Number(row.maximum_discount),
-    startsAt: new Date(row.starts_at).toISOString(), endsAt: new Date(row.ends_at).toISOString(), usageLimit: row.usage_limit, usedCount: row.used_count, enabled: row.enabled };
+  const minAmt = row.minimumAmount ?? row.minimum_amount;
+  const maxAmt = row.maximumAmount ?? row.maximum_amount;
+  const maxDisc = row.maximumDiscount ?? row.maximum_discount;
+  const starts = row.startsAt ?? row.starts_at;
+  const ends = row.endsAt ?? row.ends_at;
+  const limit = row.usageLimit ?? row.usage_limit;
+  const used = row.usedCount ?? row.used_count;
+  return {
+    id: row.id, code: row.code, type: row.type, value: Number(row.value), minimumAmount: Number(minAmt),
+    maximumAmount: maxAmt === null || maxAmt === undefined ? null : Number(maxAmt),
+    maximumDiscount: maxDisc === null || maxDisc === undefined ? null : Number(maxDisc),
+    startsAt: new Date(starts).toISOString(), endsAt: new Date(ends).toISOString(),
+    usageLimit: limit, usedCount: used, enabled: row.enabled,
+  };
 }
-export async function resolveDiscount(client: QueryExecutor, code: string | null, subtotal: number, lock = false): Promise<number> {
+export async function resolveDiscount(client: DbClient, code: string | null, subtotal: number, lock = false): Promise<number> {
   if (!code) return 0;
-  const result = await client.query(`SELECT * FROM discount_codes WHERE code=$1${lock ? ' FOR UPDATE' : ''}`, [code]);
-  const coupon = result.rows[0];
+  const coupon = lock
+    ? (await client.$queryRaw<any[]>`SELECT * FROM discount_codes WHERE code=${code} FOR UPDATE`)[0]
+    : await client.discountCode.findUnique({ where: { code } });
+  const mapped = coupon ? mapDiscount(coupon) : null;
   const now = Date.now();
-  if (!coupon || !coupon.enabled || new Date(coupon.starts_at).getTime() > now || new Date(coupon.ends_at).getTime() <= now) throw new HttpError(400, 'Coupon is invalid or expired');
-  if (coupon.usage_limit !== null && coupon.used_count >= coupon.usage_limit) throw new HttpError(409, 'Coupon usage limit has been reached');
-  if (subtotal < Number(coupon.minimum_amount) || (coupon.maximum_amount !== null && subtotal > Number(coupon.maximum_amount))) throw new HttpError(400, 'This order does not meet the coupon amount requirements');
-  let discount = coupon.type === 'percentage' ? Math.floor(subtotal * Number(coupon.value) / 100) : Number(coupon.value);
-  if (coupon.maximum_discount !== null) discount = Math.min(discount, Number(coupon.maximum_discount));
+  if (!mapped || !mapped.enabled || new Date(mapped.startsAt).getTime() > now || new Date(mapped.endsAt).getTime() <= now) {
+    throw new HttpError(400, 'Coupon is invalid or expired');
+  }
+  if (mapped.usageLimit !== null && mapped.usedCount >= mapped.usageLimit) throw new HttpError(409, 'Coupon usage limit has been reached');
+  if (subtotal < mapped.minimumAmount || (mapped.maximumAmount !== null && subtotal > mapped.maximumAmount)) {
+    throw new HttpError(400, 'This order does not meet the coupon amount requirements');
+  }
+  let discount = mapped.type === 'percentage' ? Math.floor(subtotal * mapped.value / 100) : mapped.value;
+  if (mapped.maximumDiscount !== null) discount = Math.min(discount, mapped.maximumDiscount);
   return Math.min(subtotal, discount);
 }
-

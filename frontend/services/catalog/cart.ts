@@ -1,14 +1,15 @@
 import { Watch } from '../../types';
 import { selectedPrice } from './pricing';
-export interface CartItem extends Watch { lineId: string; variantId?: string; variantLabel?: string; quantity: number; }
+export interface CartItem extends Watch { lineId: string; variantId?: string; variantLabel?: string; quantity: number; price: number; }
 export const cartLineId = (watchId: string, variantId?: string) => `${watchId}:${variantId || 'base'}`;
 export const clampQuantity = (quantity: number, stock = 10) => Math.max(1, Math.min(10, Math.max(1, stock), Math.trunc(quantity) || 1));
 export function makeCartItem(watch: Watch, variantId?: string, quantity = 1): CartItem | null {
   const variant = watch.variants?.find(item => item.id === variantId);
-  if ((watch.variants?.length && !variant) || (variantId && !variant) || watch.category === 'custom') return null;
+  const selected = selectedPrice(watch, variantId);
+  if ((watch.variants?.length && !variant) || (variantId && !variant) || watch.category === 'custom' || watch.status === 'draft' || selected.price === null) return null;
   const stockQuantity = variant?.stockQuantity ?? watch.stockQuantity ?? 20;
   if (stockQuantity < 1) return null;
-  return { ...watch, price: selectedPrice(watch, variantId).price, stockQuantity, lineId: cartLineId(watch.id, variantId),
+  return { ...watch, price: selected.price, stockQuantity, lineId: cartLineId(watch.id, variantId),
     ...(variant ? { variantId: variant.id, variantLabel: variant.label } : {}), quantity: clampQuantity(quantity, stockQuantity) };
 }
 export function refreshCart(items: CartItem[], watches: Watch[]): CartItem[] {
