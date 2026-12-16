@@ -16,7 +16,7 @@ export function EditorialControls({
 
   return (
     <>
-      <div className="max-w-[1440px] mx-auto px-6 md:px-12 pt-8 flex items-center gap-2" dir="ltr">
+      <div className="max-w-[1440px] mx-auto px-6 md:px-12 pt-8 flex items-center justify-end gap-2" dir="ltr">
         <button
           type="button"
           onClick={handlePrev}

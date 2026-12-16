@@ -13,6 +13,7 @@ const HERO_VIDEOS = [
     remote: "https://ariwatch.ir/wp-content/uploads/2026/07/64693d694cca7670b963a0c70ea7cdc5.mp4",
   },
   {
+    localWebm: "/resourses/ariwatch-hero-2.webm",
     local: "/resourses/ariwatch-hero-2.mp4",
     remote: "https://ariwatch.ir/wp-content/uploads/2026/07/ariwatch-5.mp4",
   },
@@ -29,13 +30,14 @@ export function HeroVideoBackground({
   activeSlideIndex: number;
   showVideo: boolean;
   paused: boolean;
-  onVideoEnded: () => void;
+  onVideoEnded?: () => void;
   customVideoUrl?: string;
   mediaFiles?: string[];
 }) {
   const [video1Failed, setVideo1Failed] = useState(false);
   const [video2Failed, setVideo2Failed] = useState(false);
   const [video1Ready, setVideo1Ready] = useState(false);
+  const [video2Ready, setVideo2Ready] = useState(false);
   const [viewportMode, setViewportMode] = useState<"pending" | "mobile" | "desktop">("pending");
 
   useEffect(() => {
@@ -64,7 +66,7 @@ export function HeroVideoBackground({
   }, [customVideoUrl, mediaFiles, viewportMode]);
 
   const slide2Sources = useMemo(
-    () => buildStorefrontVideoSources([HERO_VIDEOS[1].local, HERO_VIDEOS[1].remote], mediaFiles),
+    () => buildStorefrontVideoSources([HERO_VIDEOS[1].localWebm, HERO_VIDEOS[1].local, HERO_VIDEOS[1].remote], mediaFiles),
     [mediaFiles]
   );
 
@@ -78,7 +80,7 @@ export function HeroVideoBackground({
           activeSlideIndex === 0 ? "opacity-100" : "opacity-0"
         }`}
       />
-      {activeSlideIndex === 1 && <HeroTourbillonBg paused={paused} />}
+      {activeSlideIndex === 1 && !video2Ready && <HeroTourbillonBg paused={paused} />}
 
       {viewportMode !== "pending" && showVideo && !video1Failed && (
         <SmartBackgroundVideo
@@ -86,7 +88,7 @@ export function HeroVideoBackground({
           poster={posterUrl}
           active={activeSlideIndex === 0}
           paused={paused}
-          loop={false}
+          loop
           priority
           onReadyChange={setVideo1Ready}
           onEnded={onVideoEnded}
@@ -104,12 +106,13 @@ export function HeroVideoBackground({
           sources={slide2Sources}
           active={activeSlideIndex === 1}
           paused={paused}
-          loop={false}
-          priority={false}
+          loop
+          priority
+          onReadyChange={setVideo2Ready}
           onEnded={onVideoEnded}
           onAllFailed={() => setVideo2Failed(true)}
           className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
-            activeSlideIndex === 1
+            activeSlideIndex === 1 && video2Ready
               ? "opacity-100 z-[1]"
               : "opacity-0 pointer-events-none"
           }`}

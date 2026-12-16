@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { EDITORIAL_IMAGES } from "./editorial/editorial.data";
+import { EDITORIAL_MEDIA } from "./editorial/editorial.data";
 import { EditorialCollage } from "./editorial/EditorialCollage";
 import { EditorialText } from "./editorial/EditorialText";
 import { EditorialControls } from "./editorial/EditorialControls";
@@ -21,11 +21,16 @@ export function EditorialSlider({ lang, dict, isFa, config, mediaFiles }: Editor
   const [currentSlide, setCurrentSlide] = useState(0);
   if (!cfg.enabled) return null;
 
-  const allSlides = (dict.editorial.slides as any[]).map((slide, idx) => ({
-    ...slide,
-    key: slide.key || BRAND_KEYS[idx] || 'cartier',
-    images: EDITORIAL_IMAGES[idx] || EDITORIAL_IMAGES[0],
-  }));
+  const allSlides = (dict.editorial.slides as any[]).map((slide, idx) => {
+    const key = (slide.key || BRAND_KEYS[idx] || 'cartier') as EditorialBrandKey;
+    const media = EDITORIAL_MEDIA[key] || EDITORIAL_MEDIA.cartier;
+    return {
+      ...slide,
+      key,
+      images: media.photos,
+      video: media.video,
+    };
+  });
 
   const filtered = allSlides.filter(s => cfg.enabledBrands.includes(s.key));
   if (!filtered.length) return null;
@@ -59,7 +64,9 @@ export function EditorialSlider({ lang, dict, isFa, config, mediaFiles }: Editor
               brand={activeSlide.brand}
               currentSlide={safeIndex}
               showVideo={cfg.showVideo}
-              videoUrl={cfg.videoUrl} mediaFiles={mediaFiles}
+              videoUrl={cfg.videoUrl}
+              slideVideoUrl={activeSlide.video}
+              mediaFiles={mediaFiles}
             />
           </div>
         )}
