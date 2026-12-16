@@ -125,7 +125,6 @@ jobs:
           chmod 700 ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          ssh-keyscan -p "$SSH_PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts
 
       - name: Sync compose file and deploy on VPS
         env:
@@ -140,12 +139,22 @@ jobs:
           SSH_OPTS=(
             -i ~/.ssh/deploy_key
             -o BatchMode=yes
+            -o StrictHostKeyChecking=accept-new
             -o ConnectTimeout=20
             -o ServerAliveInterval=15
             -o ServerAliveCountMax=3
             -o IPQoS=none
             -o KexAlgorithms=curve25519-sha256,ecdh-sha2-nistp256,diffie-hellman-group14-sha256
+            -o ControlMaster=auto
+            -o ControlPath=~/.ssh/ctrl
+            -o ControlPersist=120
           )
+          trap 'ssh -o ControlPath=~/.ssh/ctrl -O exit "${SSH_USER}@${SSH_HOST}" 2>/dev/null || true' EXIT
+          if ! ssh -v "${SSH_OPTS[@]}" -p "$SSH_PORT" "${SSH_USER}@${SSH_HOST}" "echo SSH_CONNECTED" 2>/tmp/ssh_debug.log; then
+            echo "=== SSH DEBUG LOG ==="
+            cat /tmp/ssh_debug.log
+            exit 1
+          fi
           scp "${SSH_OPTS[@]}" -P "$SSH_PORT" deploy/docker-compose.vps.yml "${SSH_USER}@${SSH_HOST}:${DEPLOY_PATH}/docker-compose.vps.yml"
           printf '%s\n' "$GHCR_TOKEN" | ssh "${SSH_OPTS[@]}" -p "$SSH_PORT" "${SSH_USER}@${SSH_HOST}" "docker login ghcr.io -u '${GHCR_USER}' --password-stdin"
           ssh "${SSH_OPTS[@]}" -p "$SSH_PORT" "${SSH_USER}@${SSH_HOST}" bash -s -- "$DEPLOY_PATH" "$IMAGE_TAG" <<'EOF'
