@@ -61,7 +61,7 @@ export function CategorisedLookbook({
     <section className="bg-white py-14 md:py-20 w-full border-t border-gray-100">
       {cfg.showHeader && (
         <div className="text-center px-4 sm:px-6 mb-10 md:mb-14">
-          <h2 className="text-2xl sm:text-3xl md:text-5xl font-light text-[#c8102e] mb-4 md:mb-5 uppercase tracking-[0.14em] max-w-2xl mx-auto leading-tight">
+          <h2 className="font-serif text-2xl sm:text-3xl md:text-5xl font-light text-[#c8102e] mb-4 md:mb-5 uppercase tracking-[0.14em] max-w-2xl mx-auto leading-tight">
             {title}
           </h2>
           <p className="text-xs md:text-sm text-gray-600 max-w-xl mx-auto mb-6 md:mb-8 leading-relaxed">

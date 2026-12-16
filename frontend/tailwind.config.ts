@@ -22,12 +22,14 @@ const config: Config = {
         widest: '.25em',
       },
       fontFamily: {
-        sans: ['Manrope', '"Dibaj FaNum"', 'Vazirmatn', 'VazirmatnLocal', 'sans-serif'],
-        inter: ['Manrope', 'var(--font-inter)', 'InterLocal', 'system-ui', 'sans-serif'],
-        dibaj: ['"Dibaj FaNum"', 'var(--font-dibaj)', 'Tahoma', 'Arial', 'sans-serif'],
-        vazir: ['"Dibaj FaNum"', 'var(--font-vazir)', 'Tahoma', 'sans-serif'],
+        sans: ['Inter', '"Dibaj FaNum"', 'system-ui', 'sans-serif'],
+        inter: ['Inter', 'var(--font-inter)', 'system-ui', 'sans-serif'],
+        vogue: ['Vogue', 'Didot', '"Bodoni MT"', 'Georgia', 'serif'],
+        serif: ['Vogue', 'Didot', '"Bodoni MT"', 'Georgia', 'serif'],
+        rocqwey: ['Rocqwey', 'cursive'],
+        dibaj: ['"Dibaj FaNum"', 'Inter', 'Tahoma', 'Arial', 'sans-serif'],
+        vazir: ['"Dibaj FaNum"', 'Inter', 'Tahoma', 'sans-serif'],
         manrope: ['Manrope', '"Avenir Next"', '"Helvetica Neue"', 'Arial', 'sans-serif'],
-        serif: ['Didot', '"Bodoni MT"', '"Times New Roman"', 'Georgia', 'serif'],
       },
       keyframes: {
         progress: {

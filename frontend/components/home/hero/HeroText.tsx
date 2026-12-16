@@ -30,7 +30,7 @@ export function HeroText({ lang, copy, isFa, config }: HeroTextProps) {
             {badge}
           </span>
         )}
-        <h1 className="text-[28px] font-black leading-[1.25] tracking-tight text-[#22211f] sm:text-4xl md:text-[40px] lg:text-5xl xl:text-6xl">
+        <h1 className="font-serif text-[28px] font-black leading-[1.25] tracking-tight text-[#22211f] sm:text-4xl md:text-[40px] lg:text-5xl xl:text-6xl">
           {headline}
         </h1>
         <p className="mx-auto mt-3 max-w-md text-sm font-medium leading-relaxed text-[#77736b] md:mx-0 md:mt-6 md:text-base lg:text-lg">

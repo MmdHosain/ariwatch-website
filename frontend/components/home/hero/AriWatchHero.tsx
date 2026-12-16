@@ -127,7 +127,7 @@ export function AriWatchHero({
           <span className="text-[10px] sm:text-xs font-medium tracking-[0.22em] text-white/95 uppercase mb-2.5 sm:mb-3 drop-shadow-xs">
             {active.badge}
           </span>
-          <h1 className="text-3xl sm:text-5xl md:text-7xl font-light tracking-[0.14em] text-[#f4f1ea] uppercase leading-[1.08] mb-3 sm:mb-5 drop-shadow-sm">
+          <h1 className="font-serif text-3xl sm:text-5xl md:text-7xl font-light tracking-[0.14em] text-[#f4f1ea] uppercase leading-[1.08] mb-3 sm:mb-5 drop-shadow-sm">
             {active.title}
           </h1>
           <p className="text-[11px] sm:text-xs md:text-sm font-semibold tracking-[0.2em] text-white uppercase max-w-md leading-relaxed mb-5 sm:mb-8 drop-shadow-xs">

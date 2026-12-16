@@ -2,17 +2,20 @@
 
 import { useEffect, useMemo, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { getPublicApiBaseUrl } from "../../../services/api";
-import { SmartBackgroundVideo } from "../../ui/SmartBackgroundVideo";
 import {
   buildStorefrontVideoSources,
   resolveStorefrontMediaUrl,
 } from "../../../services/storefront-media";
 import type { EditorialPhotoItem } from "./editorial.data";
+import { EditorialVideoCard } from "./EditorialVideoCard";
 
 function normalizePhoto(item: string | EditorialPhotoItem | undefined): EditorialPhotoItem {
   if (!item) return { src: "/resourses/photo-1522312346375-d1a52e2b99b3.jpg" };
   return typeof item === "string" ? { src: item } : item;
 }
+
+const FRAME_BASE =
+  "bg-white p-1.5 pb-2.5 sm:p-2 sm:pb-3 shadow-xl ring-1 ring-black/10 transition-all duration-300 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8102e]";
 
 export function EditorialCollage({
   activeImages,
@@ -79,16 +82,6 @@ export function EditorialCollage({
     setFocusedCard((prev) => (prev === idx ? null : idx));
   };
 
-  const handleVideoCardKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      toggleFocus(3, e);
-    }
-  };
-
-  const frameBase =
-    "bg-white p-1.5 pb-2.5 sm:p-2 sm:pb-3 shadow-xl ring-1 ring-black/10 transition-all duration-300 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c8102e]";
-
   const getCardFocusClass = (idx: number, defaultTransform: string) =>
     focusedCard === idx
       ? "z-50 !rotate-0 scale-[1.05] shadow-2xl"
@@ -96,20 +89,14 @@ export function EditorialCollage({
 
   const cardPositions = showVideo
     ? {
-        card0:
-          "top-[1%] left-[1%] w-[54%] sm:top-[2%] sm:left-[1%] sm:w-[47%] aspect-[4/3]",
-        card1:
-          "top-[4%] right-[1%] w-[45%] sm:top-[3%] sm:right-[4%] sm:w-[37%] aspect-[4/5]",
-        card2:
-          "bottom-[7%] left-[2%] w-[46%] sm:bottom-[3%] sm:left-[4%] sm:w-[44%] aspect-[4/3]",
+        card0: "top-[1%] left-[1%] w-[54%] sm:top-[2%] sm:left-[1%] sm:w-[47%] aspect-[4/3]",
+        card1: "top-[4%] right-[1%] w-[45%] sm:top-[3%] sm:right-[4%] sm:w-[37%] aspect-[4/5]",
+        card2: "bottom-[7%] left-[2%] w-[46%] sm:bottom-[3%] sm:left-[4%] sm:w-[44%] aspect-[4/3]",
       }
     : {
-        card0:
-          "top-[3%] left-[2%] w-[55%] sm:top-[4%] sm:left-[3%] sm:w-[49%] aspect-[4/3]",
-        card1:
-          "top-[8%] right-[2%] w-[46%] sm:top-[7%] sm:right-[4%] sm:w-[39%] aspect-[4/5]",
-        card2:
-          "bottom-[3%] left-[18%] w-[50%] sm:bottom-[4%] sm:left-[22%] sm:w-[46%] aspect-[4/3]",
+        card0: "top-[3%] left-[2%] w-[55%] sm:top-[4%] sm:left-[3%] sm:w-[49%] aspect-[4/3]",
+        card1: "top-[8%] right-[2%] w-[46%] sm:top-[7%] sm:right-[4%] sm:w-[39%] aspect-[4/5]",
+        card2: "bottom-[3%] left-[18%] w-[50%] sm:bottom-[4%] sm:left-[22%] sm:w-[46%] aspect-[4/3]",
       };
 
   const renderPhotoCard = (
@@ -120,20 +107,14 @@ export function EditorialCollage({
     delayMs: number
   ) => {
     const photo = photos[idx];
-    const isFocused = focusedCard === idx;
-
     return (
       <button
         type="button"
         onClick={(e) => toggleFocus(idx, e)}
-        aria-pressed={isFocused}
-        aria-label={
-          isFa
-            ? `بزرگ‌نمایی تصویر ${idx + 1} ${brand}`
-            : `Focus ${brand} photo ${idx + 1}`
-        }
+        aria-pressed={focusedCard === idx}
+        aria-label={isFa ? `بزرگ‌نمایی تصویر ${idx + 1} ${brand}` : `Focus ${brand} photo ${idx + 1}`}
         style={{ animationDelay: `${delayMs}ms` }}
-        className={`editorial-card-enter absolute text-start ${posClass} ${frameBase} ${getCardFocusClass(
+        className={`editorial-card-enter absolute text-start ${posClass} ${FRAME_BASE} ${getCardFocusClass(
           idx,
           defaultTransform
         )}`}
@@ -160,97 +141,36 @@ export function EditorialCollage({
   };
 
   return (
-    <div
-      dir="ltr"
-      className="w-full px-2 py-2 sm:px-3 sm:py-3"
-      onClick={() => setFocusedCard(null)}
-    >
+    <div dir="ltr" className="w-full px-2 py-2 sm:px-3 sm:py-3" onClick={() => setFocusedCard(null)}>
       <div
         className="w-full relative aspect-[10/10.5] sm:aspect-[16/12] lg:aspect-[16/11.5] max-w-[400px] sm:max-w-[560px] lg:max-w-[660px] mx-auto select-none"
         key={`collage-${currentSlide}`}
       >
-        {/* Architectural Burgundy Mat Backdrop */}
         <div className="absolute top-[13%] sm:top-[15%] left-[10%] sm:left-[11%] w-[78%] sm:w-[76%] h-[72%] sm:h-[68%] bg-[#6e0e1e] shadow-[0_20px_50px_rgba(110,14,30,0.28)] ring-1 ring-white/10 z-0 pointer-events-none">
           <div className="absolute inset-2.5 sm:inset-3.5 border border-white/15" />
         </div>
 
-        {/* Card 0: Main Hero — Top-Left */}
         {renderPhotoCard(0, cardPositions.card0, "z-20 -rotate-3", brand, 0)}
+        {renderPhotoCard(1, cardPositions.card1, "z-10 rotate-3", `${brand} detail`, 60)}
+        {renderPhotoCard(2, cardPositions.card2, "z-30 rotate-2", `${brand} close-up`, 120)}
 
-        {/* Card 1: Tall Editorial Portrait/Square — Top-Right */}
-        {renderPhotoCard(
-          1,
-          cardPositions.card1,
-          "z-10 rotate-3",
-          `${brand} detail`,
-          60
-        )}
-
-        {/* Card 2: Close-Up Detail — Bottom-Left */}
-        {renderPhotoCard(
-          2,
-          cardPositions.card2,
-          "z-30 rotate-2",
-          `${brand} close-up`,
-          120
-        )}
-
-        {/* Card 3: Cinema Video Frame — Bottom-Right */}
         {showVideo && (
-          <div
-            role="button"
-            tabIndex={0}
-            aria-pressed={focusedCard === 3}
-            aria-label={
-              isFa ? `تمرکز روی ویدیوی ${brand}` : `Focus ${brand} editorial video`
-            }
-            onClick={(e) => toggleFocus(3, e)}
-            onKeyDown={handleVideoCardKeyDown}
-            style={{ animationDelay: "180ms" }}
-            className={`editorial-card-enter absolute bottom-[1%] right-[1%] w-[53%] aspect-[4/3] sm:bottom-[2%] sm:right-[1%] sm:w-[49%] sm:aspect-[16/10] ${frameBase} ${getCardFocusClass(
+          <EditorialVideoCard
+            brand={brand}
+            isFa={isFa}
+            isFocused={focusedCard === 3}
+            paused={paused}
+            videoFailed={videoFailed}
+            videoSources={videoSources}
+            posterSrc={photos[0].resolvedSrc}
+            className={`editorial-card-enter absolute bottom-[1%] right-[1%] w-[53%] aspect-[4/3] sm:bottom-[2%] sm:right-[1%] sm:w-[49%] sm:aspect-[16/10] ${FRAME_BASE} ${getCardFocusClass(
               3,
               "z-40 -rotate-2"
             )}`}
-          >
-            <div className="w-full h-full overflow-hidden relative bg-[#0c0c0d]">
-              {!videoFailed ? (
-                <>
-                  <SmartBackgroundVideo
-                    sources={videoSources}
-                    poster={photos[0].resolvedSrc}
-                    paused={paused}
-                    onAllFailed={() => setVideoFailed(true)}
-                    className="w-full h-full object-cover"
-                  />
-                  <button
-                    type="button"
-                    onClick={toggleVideo}
-                    aria-label={paused ? "Play video" : "Pause video"}
-                    className="absolute bottom-2 right-2 z-20 w-9 h-9 rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-sm text-white flex items-center justify-center text-xs transition-colors"
-                  >
-                    {paused ? "▶" : "II"}
-                  </button>
-                </>
-              ) : (
-                <div className="relative w-full h-full flex items-center justify-center overflow-hidden bg-[#111]">
-                  <img
-                    src={photos[0].resolvedSrc}
-                    alt=""
-                    aria-hidden="true"
-                    className="absolute inset-0 w-full h-full object-cover opacity-30 blur-md scale-110"
-                  />
-                  <div className="relative z-10 px-3 text-center">
-                    <span className="block text-[9px] tracking-[0.28em] text-white/70 uppercase mb-1">
-                      ARIWATCH
-                    </span>
-                    <span className="block text-sm sm:text-base font-light tracking-[0.22em] text-[#f4f1ea] uppercase">
-                      {brand}
-                    </span>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
+            onToggleFocus={(e) => toggleFocus(3, e)}
+            onToggleVideo={toggleVideo}
+            onVideoFailed={() => setVideoFailed(true)}
+          />
         )}
       </div>
     </div>

@@ -8,7 +8,7 @@ export function CustomOrderBanner({ lang, dict }: { lang: string, dict: any, isF
           <span className="text-[10px] md:text-xs font-bold tracking-widest text-ariwatch-red uppercase mb-3 block">
             {dict.customOrderBanner.badge}
           </span>
-          <h2 className="text-2xl md:text-3xl font-light text-white uppercase tracking-wider mb-3">
+          <h2 className="font-serif text-2xl md:text-3xl font-light text-white uppercase tracking-wider mb-3">
             {dict.customOrderBanner.title}
           </h2>
           <p className="text-gray-400 text-sm max-w-xl leading-relaxed">

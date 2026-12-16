@@ -21,7 +21,7 @@ export function HighCopyShowcase({
         <span className="text-[10px] md:text-xs font-medium tracking-[0.22em] text-gray-500 uppercase mb-3 block">
           {dict.highCopyShowcase.badge}
         </span>
-        <h2 className="text-2xl sm:text-3xl md:text-5xl font-light text-[#c8102e] uppercase tracking-[0.14em] leading-tight mb-4 md:mb-5 max-w-3xl mx-auto">
+        <h2 className="font-serif text-2xl sm:text-3xl md:text-5xl font-light text-[#c8102e] uppercase tracking-[0.14em] leading-tight mb-4 md:mb-5 max-w-3xl mx-auto">
           {dict.highCopyShowcase.title}
         </h2>
         <p className="text-gray-600 text-xs md:text-sm leading-relaxed max-w-xl mx-auto mb-6 md:mb-8">

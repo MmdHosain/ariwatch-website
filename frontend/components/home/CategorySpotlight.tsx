@@ -40,7 +40,7 @@ export function CategorySpotlight({
 
         {/* Right Text Block matching Screenshot 5 */}
         <div className="flex flex-col items-start">
-          <h2 className="text-2xl sm:text-3xl md:text-5xl font-light text-[#c8102e] uppercase tracking-[0.14em] leading-tight mb-5 md:mb-6">
+          <h2 className="font-serif text-2xl sm:text-3xl md:text-5xl font-light text-[#c8102e] uppercase tracking-[0.14em] leading-tight mb-5 md:mb-6">
             {dict.categorySpotlight.title}
           </h2>
           <p className="text-gray-600 text-xs md:text-sm leading-relaxed mb-8 max-w-md">

@@ -62,7 +62,7 @@ export function BrandStoryTeaser({
     <section className="bg-white py-14 md:py-20 w-full border-t border-gray-100">
       {cfg.showHeader && (
         <div className="text-center px-4 sm:px-6 mb-10 md:mb-14">
-          <h2 className="text-2xl sm:text-3xl md:text-5xl font-light text-[#c8102e] uppercase tracking-[0.14em] mb-4">
+          <h2 className="font-serif text-2xl sm:text-3xl md:text-5xl font-light text-[#c8102e] uppercase tracking-[0.14em] mb-4">
             {title}
           </h2>
           <div className="inline-flex flex-wrap items-center justify-center gap-y-1 border-b border-gray-300 pb-2">

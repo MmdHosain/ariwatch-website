@@ -14,7 +14,7 @@ export function EditorialText({
 }) {
   return (
     <div className="w-full flex flex-col justify-center" key={`text-${currentSlide}`}>
-      <h3 className="text-3xl md:text-4xl lg:text-5xl font-light text-[#c8102e] mb-3 uppercase tracking-[0.14em]">
+      <h3 className="font-serif text-3xl md:text-4xl lg:text-5xl font-light text-[#c8102e] mb-3 uppercase tracking-[0.14em]">
         {activeSlide.brand}
       </h3>
       <h4 className="text-xs md:text-sm font-medium tracking-[0.18em] text-[#1a1a1a] mb-6 uppercase">

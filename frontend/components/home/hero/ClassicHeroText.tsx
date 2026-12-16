@@ -24,7 +24,7 @@ export function ClassicHeroText({ lang, copy, isFa, config }: ClassicHeroTextPro
             {badge}
           </span>
         )}
-        <h1 className="mb-2 text-3xl font-black leading-[1.1] tracking-tight text-[#121212] sm:text-4xl md:mb-6 md:text-5xl md:leading-[1.2] lg:text-6xl">
+        <h1 className="mb-2 font-serif text-3xl font-black leading-[1.1] tracking-tight text-[#121212] sm:text-4xl md:mb-6 md:text-5xl md:leading-[1.2] lg:text-6xl">
           {headline}
         </h1>
         <p className="mb-4 text-sm font-medium leading-relaxed text-[#666666] sm:text-base md:mb-12 md:text-xl">

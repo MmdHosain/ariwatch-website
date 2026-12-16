@@ -50,7 +50,7 @@ export function EditorialSlider({ lang, dict, isFa, config, mediaFiles }: Editor
           <span className="inline-block text-[10px] md:text-xs font-medium tracking-[0.25em] text-[#c8102e] uppercase mb-3">
             {dict.editorial.subtitle}
           </span>
-          <h2 className="text-2xl sm:text-3xl md:text-5xl font-light tracking-[0.14em] text-[#1a1a1a] uppercase">
+          <h2 className="font-serif text-2xl sm:text-3xl md:text-5xl font-light tracking-[0.14em] text-[#1a1a1a] uppercase">
             {title}
           </h2>
         </div>
