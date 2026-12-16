@@ -142,26 +142,22 @@ jobs:
             -o StrictHostKeyChecking=accept-new
             -o ConnectTimeout=20
             -o ServerAliveInterval=15
-            -o ServerAliveCountMax=3
+            -o ServerAliveCountMax=4
             -o IPQoS=none
             -o KexAlgorithms=curve25519-sha256,ecdh-sha2-nistp256,diffie-hellman-group14-sha256
-            -o ControlMaster=auto
-            -o ControlPath=~/.ssh/ctrl
-            -o ControlPersist=120
           )
-          trap 'ssh -o ControlPath=~/.ssh/ctrl -O exit "${SSH_USER}@${SSH_HOST}" 2>/dev/null || true' EXIT
-          if ! ssh -v "${SSH_OPTS[@]}" -p "$SSH_PORT" "${SSH_USER}@${SSH_HOST}" "echo SSH_CONNECTED" 2>/tmp/ssh_debug.log; then
-            echo "=== SSH DEBUG LOG ==="
-            cat /tmp/ssh_debug.log
-            exit 1
-          fi
-          scp "${SSH_OPTS[@]}" -P "$SSH_PORT" deploy/docker-compose.vps.yml "${SSH_USER}@${SSH_HOST}:${DEPLOY_PATH}/docker-compose.vps.yml"
-          printf '%s\n' "$GHCR_TOKEN" | ssh "${SSH_OPTS[@]}" -p "$SSH_PORT" "${SSH_USER}@${SSH_HOST}" "docker login ghcr.io -u '${GHCR_USER}' --password-stdin"
-          ssh "${SSH_OPTS[@]}" -p "$SSH_PORT" "${SSH_USER}@${SSH_HOST}" bash -s -- "$DEPLOY_PATH" "$IMAGE_TAG" <<'EOF'
+          COMPOSE_B64=$(base64 -w0 deploy/docker-compose.vps.yml)
+          {
+            printf 'DEPLOY_PATH=%q\n' "$DEPLOY_PATH"
+            printf 'NEW_TAG=%q\n' "$IMAGE_TAG"
+            printf 'GHCR_USER=%q\n' "$GHCR_USER"
+            printf 'GHCR_TOKEN=%q\n' "$GHCR_TOKEN"
+            printf 'COMPOSE_B64=%q\n' "$COMPOSE_B64"
+            cat <<'EOF'
           set -euo pipefail
-          DEPLOY_PATH="$1"
-          NEW_TAG="$2"
           cd "${DEPLOY_PATH}"
+          printf '%s' "${COMPOSE_B64}" | base64 -d > docker-compose.vps.yml
+          printf '%s\n' "${GHCR_TOKEN}" | docker login ghcr.io -u "${GHCR_USER}" --password-stdin
           if [ ! -f .env ]; then
             echo "ERROR: ${DEPLOY_PATH}/.env not found."
             exit 1
@@ -234,6 +230,7 @@ jobs:
           fi
           exit 1
           EOF
+          } | ssh "${SSH_OPTS[@]}" -p "$SSH_PORT" "${SSH_USER}@${SSH_HOST}" bash -s
 
       - name: Prune old GHCR images (keep latest 5)
         continue-on-error: true
