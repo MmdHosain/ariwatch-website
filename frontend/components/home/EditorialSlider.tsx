@@ -44,7 +44,7 @@ export function EditorialSlider({ lang, dict, isFa, config, mediaFiles }: Editor
   const handleNext = () => setCurrentSlide(prev => ((prev % totalSlides) + 1) % totalSlides);
 
   return (
-    <section className="relative py-14 md:py-24 bg-dotted overflow-hidden border-t border-gray-200">
+    <section className="relative py-14 md:py-24 bg-dotted overflow-x-clip border-t border-gray-200">
       {cfg.showHeader && (
         <div className="text-center mb-10 md:mb-16 px-4 sm:px-6 relative z-10">
           <span className="inline-block text-[10px] md:text-xs font-medium tracking-[0.25em] text-[#c8102e] uppercase mb-3">
@@ -63,6 +63,7 @@ export function EditorialSlider({ lang, dict, isFa, config, mediaFiles }: Editor
               activeImages={activeSlide.images}
               brand={activeSlide.brand}
               currentSlide={safeIndex}
+              isFa={isFa}
               showVideo={cfg.showVideo}
               videoUrl={cfg.videoUrl}
               slideVideoUrl={activeSlide.video}
