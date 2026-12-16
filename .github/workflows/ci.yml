@@ -137,9 +137,18 @@ jobs:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IMAGE_TAG: ${{ github.sha }}
         run: |
-          scp -i ~/.ssh/deploy_key -P "$SSH_PORT" deploy/docker-compose.vps.yml "${SSH_USER}@${SSH_HOST}:${DEPLOY_PATH}/docker-compose.vps.yml"
-          printf '%s\n' "$GHCR_TOKEN" | ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" "${SSH_USER}@${SSH_HOST}" "docker login ghcr.io -u '${GHCR_USER}' --password-stdin"
-          ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" "${SSH_USER}@${SSH_HOST}" bash -s -- "$DEPLOY_PATH" "$IMAGE_TAG" <<'EOF'
+          SSH_OPTS=(
+            -i ~/.ssh/deploy_key
+            -o BatchMode=yes
+            -o ConnectTimeout=20
+            -o ServerAliveInterval=15
+            -o ServerAliveCountMax=3
+            -o IPQoS=none
+            -o KexAlgorithms=curve25519-sha256,ecdh-sha2-nistp256,diffie-hellman-group14-sha256
+          )
+          scp "${SSH_OPTS[@]}" -P "$SSH_PORT" deploy/docker-compose.vps.yml "${SSH_USER}@${SSH_HOST}:${DEPLOY_PATH}/docker-compose.vps.yml"
+          printf '%s\n' "$GHCR_TOKEN" | ssh "${SSH_OPTS[@]}" -p "$SSH_PORT" "${SSH_USER}@${SSH_HOST}" "docker login ghcr.io -u '${GHCR_USER}' --password-stdin"
+          ssh "${SSH_OPTS[@]}" -p "$SSH_PORT" "${SSH_USER}@${SSH_HOST}" bash -s -- "$DEPLOY_PATH" "$IMAGE_TAG" <<'EOF'
           set -euo pipefail
           DEPLOY_PATH="$1"
           NEW_TAG="$2"
