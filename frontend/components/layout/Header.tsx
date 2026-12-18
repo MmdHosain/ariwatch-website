@@ -29,15 +29,20 @@ export function Header({ lang, dict, isFa, config, heroStyle = 'ariwatch' }: Hea
   const [isAdmin, setIsAdmin] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const [openMegaKey, setOpenMegaKey] = useState<string | null>(null);
   const pathname = usePathname();
   const { cartItems } = useCart();
 
   const isHome = /^\/(en|fa)\/?$/.test(pathname || '');
-  const isOverlay = isHome && heroStyle === 'ariwatch' && !scrolled && !isHovered;
+  const isOverlay = isHome && heroStyle === 'ariwatch' && !scrolled && !isHovered && !openMegaKey;
   const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
   const targetLanguage = lang === 'fa' ? 'en' : 'fa';
   const languagePath = /^\/(en|fa)\/blog\/.+/.test(pathname || '') ? `/${targetLanguage}/blog` :
     (pathname || `/${lang}`).replace(/^\/(en|fa)(?=\/|$)/, `/${targetLanguage}`);
+
+  useEffect(() => {
+    setOpenMegaKey(null);
+  }, [pathname]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -172,7 +177,17 @@ export function Header({ lang, dict, isFa, config, heroStyle = 'ariwatch' }: Hea
           </div>
         </div>
 
-        <DesktopMegaBar sections={megaSections} isFa={isFa} textColor={textColor} showDropdown={cfg.showMegaMenu} />
+        <DesktopMegaBar
+          lang={lang}
+          dict={dict}
+          sections={megaSections}
+          isFa={isFa}
+          textColor={textColor}
+          showDropdown={cfg.showMegaMenu}
+          isOverlay={isOverlay}
+          openKey={openMegaKey}
+          onOpenKeyChange={setOpenMegaKey}
+        />
       </header>
 
       <FullMenuDrawer

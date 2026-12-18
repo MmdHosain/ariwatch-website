@@ -1,6 +1,8 @@
 "use client";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import type { HeaderConfig } from "../../../services/store-settings";
+import { buildMegaPanelData } from "./megaMenuData";
 
 export interface MegaSection {
   key: string;
@@ -78,49 +80,214 @@ export function buildMegaSections(lang: string, dict: any, config: HeaderConfig)
 }
 
 export function DesktopMegaBar({
+  lang,
+  dict,
   sections,
   isFa,
   textColor,
   showDropdown,
+  isOverlay = false,
+  openKey,
+  onOpenKeyChange,
 }: {
+  lang: string;
+  dict: any;
   sections: MegaSection[];
   isFa: boolean;
   textColor: string;
   showDropdown: boolean;
+  isOverlay?: boolean;
+  openKey: string | null;
+  onOpenKeyChange: (key: string | null) => void;
 }) {
+  const [selectedCollectionKey, setSelectedCollectionKey] = useState<string | null>(null);
+  const panelData = buildMegaPanelData(lang, dict);
+  const activePanel = openKey && showDropdown ? panelData[openKey] : null;
+  const activeCollection =
+    activePanel?.collections.find(c => c.key === selectedCollectionKey) ||
+    activePanel?.collections[0] ||
+    null;
+
+  useEffect(() => {
+    setSelectedCollectionKey(null);
+  }, [openKey]);
+
+  useEffect(() => {
+    if (!openKey) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onOpenKeyChange(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [openKey, onOpenKeyChange]);
+
   if (!sections.length) return null;
+
+  const baseUnderline =
+    "relative inline-block py-3 text-[11px] font-medium tracking-[0.16em] uppercase transition-colors duration-200 after:content-[''] after:absolute after:inset-x-0 after:bottom-0 after:block after:h-0.5 after:origin-left rtl:after:origin-right after:transition-transform after:duration-[320ms] after:ease-in-out";
+
   return (
-    <nav
-      aria-label="Primary"
-      dir={isFa ? "rtl" : "ltr"}
-      className="hidden md:flex items-center justify-center gap-7 lg:gap-9 pb-3 pt-0.5"
-    >
-      {sections.map(sec => (
-        <div key={sec.key} className="relative group py-1">
-          <Link
-            href={sec.href}
-            className={`text-[11px] font-medium tracking-[0.16em] uppercase transition-colors ${textColor}`}
+    <>
+      <nav
+        aria-label="Primary"
+        dir={isFa ? "rtl" : "ltr"}
+        className="hidden md:flex items-center justify-center gap-7 lg:gap-9 pt-0.5"
+      >
+        {sections.map(sec => {
+          const isActive = openKey === sec.key;
+          const stateClasses = isOverlay
+            ? "after:bg-white after:scale-x-0 hover:after:scale-x-100 focus-visible:after:scale-x-100"
+            : isActive
+              ? "text-ariwatch-red after:bg-ariwatch-red after:scale-x-100"
+              : "hover:text-ariwatch-red focus-visible:text-ariwatch-red after:bg-ariwatch-red after:scale-x-0 hover:after:scale-x-100 focus-visible:after:scale-x-100";
+
+          if (!showDropdown) {
+            return (
+              <Link
+                key={sec.key}
+                href={sec.href}
+                className={`${baseUnderline} ${textColor} ${stateClasses}`}
+              >
+                {sec.label}
+              </Link>
+            );
+          }
+
+          return (
+            <button
+              key={sec.key}
+              type="button"
+              aria-expanded={isActive}
+              onClick={() => onOpenKeyChange(isActive ? null : sec.key)}
+              className={`${baseUnderline} cursor-pointer ${textColor} ${stateClasses}`}
+            >
+              {sec.label}
+            </button>
+          );
+        })}
+      </nav>
+
+      {activePanel && activeCollection && (
+        <>
+          <div
+            className="hidden md:block fixed inset-0 top-full bg-black/15 z-40"
+            aria-hidden="true"
+            onClick={() => onOpenKeyChange(null)}
+          />
+          <div
+            dir={isFa ? "rtl" : "ltr"}
+            className="hidden md:block absolute top-full left-0 right-0 bg-white border-t border-gray-200 shadow-[0_24px_48px_rgba(0,0,0,0.12)] z-50 animate-page-enter"
           >
-            {sec.label}
-          </Link>
-          {showDropdown && sec.items.length > 0 && (
-            <div className="invisible opacity-0 translate-y-1 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:visible group-focus-within:opacity-100 group-focus-within:translate-y-0 transition-all duration-200 absolute top-full start-0 pt-2.5 z-50 min-w-56">
-              <ul className="bg-white border border-gray-100 shadow-2xl py-3.5 px-5 space-y-2.5">
-                {sec.items.map(item => (
-                  <li key={item.label}>
+            <div className="max-w-[1440px] mx-auto px-6 md:px-12 py-8 lg:py-10 flex gap-8 lg:gap-12">
+              <aside className="w-56 lg:w-64 shrink-0 border-e border-gray-200 pe-6 lg:pe-8 flex flex-col gap-7">
+                <div>
+                  <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-gray-500 mb-3.5">
+                    {activePanel.primaryGroupTitle}
+                  </p>
+                  <ul className="space-y-2.5">
+                    {activePanel.collections.map(col => {
+                      const isColActive = col.key === activeCollection.key;
+                      return (
+                        <li key={col.key}>
+                          <button
+                            type="button"
+                            onMouseEnter={() => setSelectedCollectionKey(col.key)}
+                            onClick={() => setSelectedCollectionKey(col.key)}
+                            className={`w-full text-start text-[13px] flex items-center justify-between transition-colors ${
+                              isColActive
+                                ? "text-ariwatch-red font-medium"
+                                : "text-ariwatch-black hover:text-ariwatch-red"
+                            }`}
+                          >
+                            <span>{col.label}</span>
+                            {isColActive && (
+                              <span aria-hidden="true" className="text-sm leading-none">
+                                {isFa ? "‹" : "›"}
+                              </span>
+                            )}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <Link
+                    href={activePanel.allPrimaryHref}
+                    onClick={() => onOpenKeyChange(null)}
+                    className="inline-block mt-4 text-[12px] text-ariwatch-black underline underline-offset-4 decoration-gray-400 hover:text-ariwatch-red hover:decoration-ariwatch-red transition-colors"
+                  >
+                    {activePanel.allPrimaryLabel}
+                  </Link>
+                </div>
+
+                {activePanel.secondaryGroupTitle && activePanel.secondaryLinks && (
+                  <div>
+                    <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-gray-500 mb-3.5">
+                      {activePanel.secondaryGroupTitle}
+                    </p>
+                    <ul className="space-y-2.5">
+                      {activePanel.secondaryLinks.map(link => (
+                        <li key={link.label}>
+                          <Link
+                            href={link.href}
+                            onClick={() => onOpenKeyChange(null)}
+                            className="block text-[13px] text-ariwatch-black hover:text-ariwatch-red transition-colors"
+                          >
+                            {link.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                    {activePanel.allSecondaryLabel && activePanel.allSecondaryHref && (
+                      <Link
+                        href={activePanel.allSecondaryHref}
+                        onClick={() => onOpenKeyChange(null)}
+                        className="inline-block mt-4 text-[12px] text-ariwatch-black underline underline-offset-4 decoration-gray-400 hover:text-ariwatch-red hover:decoration-ariwatch-red transition-colors"
+                      >
+                        {activePanel.allSecondaryLabel}
+                      </Link>
+                    )}
+                  </div>
+                )}
+              </aside>
+
+              <div className="flex-1 min-w-0">
+                <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-gray-500 mb-5">
+                  {activeCollection.label}
+                </p>
+                <div className="grid grid-cols-3 lg:grid-cols-5 gap-4">
+                  {activeCollection.cards.map(card => (
                     <Link
-                      href={item.href}
-                      className="block text-[11px] tracking-[0.12em] uppercase text-gray-600 hover:text-ariwatch-red transition-colors whitespace-nowrap"
+                      key={card.label}
+                      href={card.href}
+                      onClick={() => onOpenKeyChange(null)}
+                      className="group/card block"
                     >
-                      {item.label}
+                      <div className="aspect-square bg-[#f6f6f6] overflow-hidden flex items-center justify-center">
+                        <img
+                          src={card.image}
+                          alt={card.label}
+                          loading="lazy"
+                          className="w-full h-full object-cover group-hover/card:scale-105 transition-transform duration-500"
+                        />
+                      </div>
+                      <span className="block mt-2.5 text-[11px] font-medium tracking-[0.12em] uppercase text-ariwatch-black group-hover/card:text-ariwatch-red transition-colors">
+                        {card.label}
+                      </span>
                     </Link>
-                  </li>
-                ))}
-              </ul>
+                  ))}
+                </div>
+                <Link
+                  href={activeCollection.href}
+                  onClick={() => onOpenKeyChange(null)}
+                  className="inline-block mt-7 border border-gray-300 px-6 py-2.5 text-[11px] font-medium tracking-[0.16em] uppercase text-ariwatch-black hover:border-ariwatch-black transition-colors"
+                >
+                  {activeCollection.ctaLabel}
+                </Link>
+              </div>
             </div>
-          )}
-        </div>
-      ))}
-    </nav>
+          </div>
+        </>
+      )}
+    </>
   );
 }
