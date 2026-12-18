@@ -20,6 +20,6 @@ Before writing implementation code for any new feature, architectural change, or
    - Acceptance Criteria (checkable list)
    - Verification commands
 4. **Confirm & Implement:** Align with the user on non-trivial requirements before coding, then implement strictly following the spec (set status to `In Progress`).
-5. **Verify & Close:** Run the verification commands (`pnpm typecheck`, `pnpm test`, `pnpm build` as applicable), check off all Acceptance Criteria & Verification items, and update the spec status to `Implemented`.
+5. **Verify & Close:** Run the verification commands (`node scripts/check-file-sizes.cjs`, `pnpm typecheck`, `pnpm test`, `pnpm build` as applicable), check off all Acceptance Criteria & Verification items, and update the spec status to `Implemented`.
 
 > Note: Small, isolated bug fixes or minor styling adjustments do not require a full spec unless requested by the user.

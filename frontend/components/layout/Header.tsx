@@ -40,9 +40,7 @@ export function Header({ lang, dict, isFa, config, heroStyle = 'ariwatch' }: Hea
   const languagePath = /^\/(en|fa)\/blog\/.+/.test(pathname || '') ? `/${targetLanguage}/blog` :
     (pathname || `/${lang}`).replace(/^\/(en|fa)(?=\/|$)/, `/${targetLanguage}`);
 
-  useEffect(() => {
-    setOpenMegaKey(null);
-  }, [pathname]);
+  useEffect(() => { setOpenMegaKey(null); }, [pathname]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -177,33 +175,10 @@ export function Header({ lang, dict, isFa, config, heroStyle = 'ariwatch' }: Hea
           </div>
         </div>
 
-        <DesktopMegaBar
-          lang={lang}
-          dict={dict}
-          sections={megaSections}
-          isFa={isFa}
-          textColor={textColor}
-          showDropdown={cfg.showMegaMenu}
-          isOverlay={isOverlay}
-          openKey={openMegaKey}
-          onOpenKeyChange={setOpenMegaKey}
-        />
+        <DesktopMegaBar lang={lang} dict={dict} sections={megaSections} isFa={isFa} textColor={textColor} showDropdown={cfg.showMegaMenu} isOverlay={isOverlay} openKey={openMegaKey} onOpenKeyChange={setOpenMegaKey} />
       </header>
 
-      <FullMenuDrawer
-        isOpen={isMenuOpen}
-        onClose={() => setIsMenuOpen(false)}
-        isFa={isFa}
-        lang={lang}
-        dict={dict}
-        cfg={cfg}
-        megaSections={megaSections}
-        languagePath={languagePath}
-        isAdmin={isAdmin}
-        isAuthenticated={isAuthenticated}
-        onOpenAuth={() => setIsAuthModalOpen(true)}
-        onLogout={() => setIsAuthenticated(false)}
-      />
+      <FullMenuDrawer isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} isFa={isFa} lang={lang} dict={dict} cfg={cfg} megaSections={megaSections} languagePath={languagePath} isAdmin={isAdmin} isAuthenticated={isAuthenticated} onOpenAuth={() => setIsAuthModalOpen(true)} onLogout={() => setIsAuthenticated(false)} />
 
       <SearchDrawer isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} lang={lang} dict={dict} isFa={isFa} />
       <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} dict={dict} isFa={isFa} onSuccess={() => setIsAuthenticated(true)} />
