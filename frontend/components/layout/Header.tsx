@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { AuthModal } from "../auth/AuthModal";
 import { authService } from "../../services/auth.service";
@@ -11,6 +11,7 @@ import { buildMegaSections, DesktopMegaBar } from "./header/MegaMenu";
 import { SearchDrawer } from "./header/SearchDrawer";
 import { FullMenuDrawer } from "./header/FullMenuDrawer";
 import { BrandLogo } from "./BrandLogo";
+import { useHeaderScrollState } from "./header/useHeaderScrollState";
 
 interface HeaderProps {
   lang: 'en' | 'fa';
@@ -27,27 +28,23 @@ export function Header({ lang, dict, isFa, config, heroStyle = 'ariwatch' }: Hea
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [openMegaKey, setOpenMegaKey] = useState<string | null>(null);
+  const headerRef = useRef<HTMLElement | null>(null);
   const pathname = usePathname();
   const { cartItems } = useCart();
 
   const isHome = /^\/(en|fa)\/?$/.test(pathname || '');
-  const isOverlay = isHome && heroStyle === 'ariwatch' && !scrolled && !isHovered && !openMegaKey;
+  const isHomeHero = isHome && heroStyle === 'ariwatch';
+  const { pastHero, isHidden } = useHeaderScrollState(isHomeHero, headerRef, pathname);
+  const isOverlay = isHomeHero && !pastHero && !isHovered && !openMegaKey;
+  const hideHeader = isHidden && !isHovered && !openMegaKey && !isMenuOpen && !isSearchOpen && !isAuthModalOpen;
   const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
   const targetLanguage = lang === 'fa' ? 'en' : 'fa';
   const languagePath = /^\/(en|fa)\/blog\/.+/.test(pathname || '') ? `/${targetLanguage}/blog` :
     (pathname || `/${lang}`).replace(/^\/(en|fa)(?=\/|$)/, `/${targetLanguage}`);
 
   useEffect(() => { setOpenMegaKey(null); }, [pathname]);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   useEffect(() => {
     const sync = () => {
@@ -74,9 +71,10 @@ export function Header({ lang, dict, isFa, config, heroStyle = 'ariwatch' }: Hea
   return (
     <>
       <header
+        ref={headerRef}
         onPointerEnter={(e) => { if (e.pointerType === 'mouse') setIsHovered(true); }}
         onPointerLeave={(e) => { if (e.pointerType === 'mouse') setIsHovered(false); }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-[background-color,border-color,box-shadow] duration-300 ${headerBg}`}
+        className={`fixed top-0 left-0 right-0 z-50 transition-[transform,background-color,border-color,box-shadow] duration-300 ease-in-out ${hideHeader ? '-translate-y-full pointer-events-none' : 'translate-y-0'} ${headerBg}`}
         dir={isFa ? "rtl" : "ltr"}
       >
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12 h-16 grid grid-cols-[1fr_auto_1fr] items-center gap-2">

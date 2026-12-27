@@ -121,7 +121,7 @@ export function DesktopMegaBar({
   if (!sections.length) return null;
 
   const baseUnderline =
-    "relative inline-block py-3 text-[11px] font-medium tracking-[0.16em] uppercase transition-colors duration-200 after:content-[''] after:absolute after:inset-x-0 after:bottom-0 after:block after:h-0.5 after:origin-left rtl:after:origin-right after:transition-transform after:duration-[320ms] after:ease-in-out";
+    "relative inline-block py-3 text-[11px] font-medium tracking-[0.16em] uppercase transition-colors duration-[380ms] ease-[cubic-bezier(0.42,0,0.58,1)] after:content-[''] after:absolute after:inset-x-0 after:bottom-0 after:block after:h-0.5 after:origin-left rtl:after:origin-right after:transition-transform after:duration-[320ms] after:ease-in-out";
 
   return (
     <>
@@ -129,14 +129,14 @@ export function DesktopMegaBar({
         {sections.map(sec => {
           const isActive = openKey === sec.key;
           const stateClasses = isOverlay
-            ? "after:bg-white after:scale-x-0 hover:after:scale-x-100 focus-visible:after:scale-x-100"
+            ? `${textColor} after:bg-white after:scale-x-0 hover:after:scale-x-100 focus-visible:after:scale-x-100`
             : isActive
               ? "text-ariwatch-red after:bg-ariwatch-red after:scale-x-100"
-              : "hover:text-ariwatch-red focus-visible:text-ariwatch-red after:bg-ariwatch-red after:scale-x-0 hover:after:scale-x-100 focus-visible:after:scale-x-100";
+              : "text-ariwatch-black hover:text-ariwatch-red focus-visible:text-ariwatch-red after:bg-ariwatch-red after:scale-x-0 hover:after:scale-x-100 focus-visible:after:scale-x-100";
 
           if (!showDropdown) {
             return (
-              <Link key={sec.key} href={sec.href} className={`${baseUnderline} ${textColor} ${stateClasses}`}>
+              <Link key={sec.key} href={sec.href} className={`${baseUnderline} ${stateClasses}`}>
                 {sec.label}
               </Link>
             );
@@ -148,7 +148,7 @@ export function DesktopMegaBar({
               type="button"
               aria-expanded={isActive}
               onClick={() => onOpenKeyChange(isActive ? null : sec.key)}
-              className={`${baseUnderline} cursor-pointer ${textColor} ${stateClasses}`}
+              className={`${baseUnderline} cursor-pointer ${stateClasses}`}
             >
               {sec.label}
             </button>

@@ -24,6 +24,7 @@ export function MegaMenuPanel({
       />
       <div
         dir={isFa ? "rtl" : "ltr"}
+        data-mega-panel="true"
         className="hidden md:block absolute top-full left-0 right-0 bg-white border-t border-gray-200 shadow-[0_24px_48px_rgba(0,0,0,0.12)] z-50 animate-page-enter"
       >
         <div className="max-w-[1440px] mx-auto px-6 md:px-12 py-8 lg:py-10 flex gap-8 lg:gap-12">
