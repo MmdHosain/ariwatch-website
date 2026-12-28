@@ -60,7 +60,7 @@ export function CategorisedLookbook({
   return (
     <section className="bg-white py-14 md:py-20 w-full border-t border-gray-100">
       {cfg.showHeader && (
-        <div className="text-center px-4 sm:px-6 mb-10 md:mb-14">
+        <div data-reveal="up" className="text-center px-4 sm:px-6 mb-10 md:mb-14">
           <h2 className="font-serif text-2xl sm:text-3xl md:text-5xl font-light text-[#c8102e] mb-4 md:mb-5 uppercase tracking-[0.14em] max-w-2xl mx-auto leading-tight">
             {title}
           </h2>
@@ -98,7 +98,7 @@ export function CategorisedLookbook({
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {cfg.showWristImage && (
-            <div className="lg:col-span-6 relative aspect-square bg-gray-100 overflow-hidden">
+            <div data-reveal="media" className="lg:col-span-6 relative aspect-square bg-gray-100 overflow-hidden">
               <img src={media.wrist} alt={current.title} className="w-full h-full object-cover" />
               {cfg.showBagButton && (
                 <Link

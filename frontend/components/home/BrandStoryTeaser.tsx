@@ -61,7 +61,7 @@ export function BrandStoryTeaser({
   return (
     <section className="bg-white py-14 md:py-20 w-full border-t border-gray-100">
       {cfg.showHeader && (
-        <div className="text-center px-4 sm:px-6 mb-10 md:mb-14">
+        <div data-reveal="up" className="text-center px-4 sm:px-6 mb-10 md:mb-14">
           <h2 className="font-serif text-2xl sm:text-3xl md:text-5xl font-light text-[#c8102e] uppercase tracking-[0.14em] mb-4">
             {title}
           </h2>
@@ -79,8 +79,8 @@ export function BrandStoryTeaser({
 
       {cards.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-[1280px] mx-auto px-4 sm:px-6 mb-10 md:mb-12">
-          {cards.map(({ num, href, image, kind }) => (
-            <Link key={num} href={href} className="flex flex-col group">
+          {cards.map(({ num, href, image, kind }, idx) => (
+            <Link key={num} href={href} data-reveal="up" data-reveal-delay={String((idx % 4) + 1)} className="flex flex-col group">
               <div className="w-full aspect-square bg-[#fafafa] mb-5 overflow-hidden flex items-center justify-center relative border border-gray-100">
                 {kind === 'company-logo' ? (
                   <div className="flex flex-col items-center justify-center p-6 text-center select-none" dir="ltr">
@@ -123,7 +123,7 @@ export function BrandStoryTeaser({
       )}
 
       {cfg.showCta && (
-        <div className="text-center">
+        <div data-reveal="fade" data-reveal-delay="2" className="text-center">
           <Link href={`/${lang}/story`} className="inline-block border border-ariwatch-black px-10 py-4 text-[10px] md:text-xs font-bold tracking-widest text-ariwatch-black uppercase hover:bg-black hover:text-white transition-all">
             {dict.storyTeaser.cta}
           </Link>

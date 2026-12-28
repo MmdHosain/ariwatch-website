@@ -34,8 +34,10 @@ export function ProductGrid({ lang, dict, isFa, watches, currentCategory, query 
     <>
       <p className="text-xs text-gray-500 mb-7" role="status">{displayWatches.length.toLocaleString(isFa ? "fa-IR" : "en-US")} {isFa ? "ساعت" : displayWatches.length === 1 ? "watch" : "watches"}</p>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16">
-        {displayWatches.map((watch) => (
-          <ProductCard key={watch.id} lang={lang} dict={dict} isFa={isFa} watch={watch} />
+        {displayWatches.map((watch, idx) => (
+          <div key={watch.id} data-reveal="up" data-reveal-delay={String((idx % 3) + 1)}>
+            <ProductCard lang={lang} dict={dict} isFa={isFa} watch={watch} />
+          </div>
         ))}
       </div>
     </>

@@ -87,7 +87,15 @@ export function AriWatchHero({
                 mediaFiles={mediaFiles}
               />
 
-              <div className="relative z-10 w-full max-w-2xl mx-auto px-5 sm:px-6 pb-10 sm:pb-16 md:pb-24 text-center flex flex-col items-center">
+              <div
+                className={`relative z-10 w-full max-w-2xl mx-auto px-5 sm:px-6 pb-10 sm:pb-16 md:pb-24 text-center flex flex-col items-center ${
+                  idx > 0
+                    ? `transition-all duration-700 delay-150 ${
+                        isCurrent ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
+                      }`
+                    : ""
+                }`}
+              >
                 <span className="text-[10px] sm:text-xs font-medium tracking-[0.22em] text-white/95 uppercase mb-2.5 sm:mb-3 drop-shadow-xs">
                   {slide.badge}
                 </span>

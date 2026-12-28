@@ -17,12 +17,12 @@ export function CategorySpotlight({
 
   return (
     <section className="w-full bg-white py-14 md:py-20 px-4 sm:px-6 md:px-12">
-      <p className="text-center text-[11px] font-medium tracking-[0.25em] uppercase text-gray-500 mb-10">
+      <p data-reveal="up" className="text-center text-[11px] font-medium tracking-[0.25em] uppercase text-gray-500 mb-10">
         {isFa ? 'تاریخچه ساعت‌سازی' : 'HOROLOGICAL HERITAGE'}
       </p>
       <div className="max-w-[1140px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 lg:gap-20 items-center">
         {/* Left Square Packshot Card */}
-        <div className="relative aspect-square bg-[#111111] flex items-center justify-center overflow-hidden">
+        <div data-reveal="media" className="relative aspect-square bg-[#111111] flex items-center justify-center overflow-hidden">
           <img
             src={imageUrl}
             alt={isFa ? 'تاریخچه ساعت‌های کلاسیک' : 'Watchmaking Heritage'}
@@ -43,7 +43,7 @@ export function CategorySpotlight({
         </div>
 
         {/* Right Text Block */}
-        <div className="flex flex-col items-start">
+        <div data-reveal="up" data-reveal-delay="1" className="flex flex-col items-start">
           <h2 className="font-serif text-2xl sm:text-3xl md:text-5xl font-light text-[#c8102e] uppercase tracking-[0.14em] leading-tight mb-5 md:mb-6">
             {isFa ? 'یک نماد ماندگار در گذر زمان' : 'AN ICON THROUGH TIME'}
           </h2>

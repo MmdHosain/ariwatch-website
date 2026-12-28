@@ -93,7 +93,7 @@ export function BuyingPathsSection({
       <div className="sticky top-0 h-[100svh] min-h-[560px] w-full overflow-hidden bg-white border-b border-gray-200/80 flex flex-col justify-between pt-14 sm:pt-16 md:pt-20 pb-5 sm:pb-6 md:pb-8">
         {cfg.showHeader && (
           <div className="shrink-0 w-full max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12">
-            <div className="text-center max-w-2xl mx-auto mb-3 sm:mb-4 md:mb-5">
+            <div data-reveal="up" className="text-center max-w-2xl mx-auto mb-3 sm:mb-4 md:mb-5">
               <span className="text-[10px] md:text-[11px] font-medium tracking-[0.24em] text-[#c8102e] uppercase block mb-1.5">
                 {subtitle}
               </span>
@@ -112,6 +112,8 @@ export function BuyingPathsSection({
             role="region"
             aria-roledescription="carousel"
             aria-label={title}
+            data-reveal="fade"
+            data-reveal-delay="1"
             onKeyDown={(e) => {
               if (!hasMultiple) return;
               if (e.key === "ArrowLeft") {

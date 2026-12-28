@@ -35,7 +35,7 @@ export function LookbookRightCol({
   onNext: () => void;
 }) {
   return (
-    <div className={cfg.showWristImage ? "lg:col-span-6 flex flex-col" : "lg:col-span-12 flex flex-col"}>
+    <div data-reveal="up" data-reveal-delay="1" className={cfg.showWristImage ? "lg:col-span-6 flex flex-col" : "lg:col-span-12 flex flex-col"}>
       <div className="relative w-full aspect-[16/8.2] bg-[#f2f2f2] overflow-hidden">
         {canPlayVideo ? (
           <>

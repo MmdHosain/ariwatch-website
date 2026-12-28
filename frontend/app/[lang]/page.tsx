@@ -31,10 +31,10 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         {sf.spotlights.showSaleOffers && <SaleOffers watches={watches} lang={lang} dict={dict} />}
         <section className="max-w-[1440px] mx-auto px-6 md:px-12 py-16 md:py-24">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-center bg-[#f8f8f8] p-8 md:p-14">
-            <div className="aspect-[4/5] w-full overflow-hidden bg-[#f4f4f4]">
+            <div data-reveal="media" className="aspect-[4/5] w-full overflow-hidden bg-[#f4f4f4]">
               <img src="/images/editorial-portrait.jpg" alt={isFa ? "استایل ساعت‌های آری‌واچ" : "ARIWATCH Editorial Style"} className="w-full h-full object-cover" />
             </div>
-            <div className={isFa ? "text-right" : "text-left"} dir={isFa ? "rtl" : "ltr"}>
+            <div data-reveal="up" data-reveal-delay="1" className={isFa ? "text-right" : "text-left"} dir={isFa ? "rtl" : "ltr"}>
               <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-ariwatch-red mb-3">
                 {isFa ? "انتخاب کلکسیونرها" : "COLLECTOR'S CHOICE"}
               </p>

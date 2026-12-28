@@ -46,7 +46,7 @@ export function EditorialSlider({ lang, dict, isFa, config, mediaFiles }: Editor
   return (
     <section className="relative py-14 md:py-24 bg-dotted overflow-x-clip border-t border-gray-200">
       {cfg.showHeader && (
-        <div className="text-center mb-10 md:mb-16 px-4 sm:px-6 relative z-10">
+        <div data-reveal="up" className="text-center mb-10 md:mb-16 px-4 sm:px-6 relative z-10">
           <span className="inline-block text-[10px] md:text-xs font-medium tracking-[0.25em] text-[#c8102e] uppercase mb-3">
             {dict.editorial.subtitle}
           </span>
@@ -58,7 +58,7 @@ export function EditorialSlider({ lang, dict, isFa, config, mediaFiles }: Editor
 
       <div className={`max-w-[1400px] mx-auto px-4 sm:px-6 md:px-12 grid grid-cols-1 ${cfg.showCollage ? 'lg:grid-cols-12' : ''} gap-8 md:gap-12 items-center relative z-10`}>
         {cfg.showCollage && (
-          <div className="lg:col-span-7">
+          <div data-reveal="media" className="lg:col-span-7">
             <EditorialCollage
               activeImages={activeSlide.images}
               brand={activeSlide.brand}
@@ -71,7 +71,7 @@ export function EditorialSlider({ lang, dict, isFa, config, mediaFiles }: Editor
             />
           </div>
         )}
-        <div className={cfg.showCollage ? "lg:col-span-5" : ""}>
+        <div data-reveal="up" data-reveal-delay="1" className={cfg.showCollage ? "lg:col-span-5" : ""}>
           <EditorialText
             activeSlide={activeSlide}
             isFa={isFa}

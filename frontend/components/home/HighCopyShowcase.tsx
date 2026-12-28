@@ -17,7 +17,7 @@ export function HighCopyShowcase({
   return (
     <section className="bg-white w-full py-12 md:py-16">
       {/* Top Centered Header matching Screenshot 4 */}
-      <div className="pb-10 md:pb-12 text-center px-4 sm:px-6 flex flex-col items-center">
+      <div data-reveal="up" className="pb-10 md:pb-12 text-center px-4 sm:px-6 flex flex-col items-center">
         <span className="text-[10px] md:text-xs font-medium tracking-[0.22em] text-gray-500 uppercase mb-3 block">
           {dict.highCopyShowcase.badge}
         </span>
@@ -37,7 +37,7 @@ export function HighCopyShowcase({
 
       {/* Bottom Asymmetric 2-Column Packshot Grid matching Screenshot 4 */}
       <div className="flex flex-col md:flex-row gap-6 max-w-[1280px] mx-auto px-4 sm:px-6 items-stretch">
-        <div className="w-full md:w-[64%] bg-[#f6f6f6] min-h-[260px] sm:min-h-[380px] md:min-h-[440px] flex items-center justify-center p-5 sm:p-8 overflow-hidden">
+        <div data-reveal="media" className="w-full md:w-[64%] bg-[#f6f6f6] min-h-[260px] sm:min-h-[380px] md:min-h-[440px] flex items-center justify-center p-5 sm:p-8 overflow-hidden">
           <img
             src={leftImage}
             alt={dict.highCopyShowcase.title}
@@ -45,7 +45,7 @@ export function HighCopyShowcase({
             className="w-full h-full max-h-[360px] object-contain"
           />
         </div>
-        <div className="w-full md:w-[36%] bg-[#fafafa] min-h-[260px] sm:min-h-[380px] md:min-h-[440px] flex items-center justify-center p-5 sm:p-8 overflow-hidden">
+        <div data-reveal="media" data-reveal-delay="1" className="w-full md:w-[36%] bg-[#fafafa] min-h-[260px] sm:min-h-[380px] md:min-h-[440px] flex items-center justify-center p-5 sm:p-8 overflow-hidden">
           <img
             src={rightImage}
             alt={dict.highCopyShowcase.badge}

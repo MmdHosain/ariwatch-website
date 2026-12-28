@@ -6,6 +6,7 @@ import { Header } from "../../components/layout/Header";
 import { Footer } from "../../components/layout/Footer";
 import { TopProgressBar } from "../../components/layout/TopProgressBar";
 import { AnalyticsTracker } from "../../components/analytics/AnalyticsTracker";
+import { ScrollRevealObserver } from "../../components/ui/ScrollRevealObserver";
 import { CartProvider } from "../../context/CartContext";
 import { CollectionProvider } from "../../context/CollectionContext";
 import { getStorefrontSettings } from "../../services/store-settings";
@@ -45,6 +46,9 @@ export default async function RootLayout({
           <CollectionProvider>
             <Suspense fallback={null}>
               <TopProgressBar />
+            </Suspense>
+            <Suspense fallback={null}>
+              <ScrollRevealObserver />
             </Suspense>
             <Suspense fallback={null}>
               <AnalyticsTracker
