@@ -1,5 +1,6 @@
 import type { KeyboardEvent, MouseEvent } from "react";
 import { SmartBackgroundVideo } from "../../ui/SmartBackgroundVideo";
+import { PlayPauseIcon } from "../../ui/PlayPauseIcon";
 
 export function EditorialVideoCard({
   brand,
@@ -57,10 +58,19 @@ export function EditorialVideoCard({
             <button
               type="button"
               onClick={onToggleVideo}
-              aria-label={paused ? "Play video" : "Pause video"}
-              className="absolute bottom-2 right-2 z-20 w-9 h-9 rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-sm text-white flex items-center justify-center text-xs transition-colors"
+              aria-pressed={paused}
+              aria-label={
+                paused
+                  ? isFa
+                    ? "پخش ویدیو"
+                    : "Play video"
+                  : isFa
+                    ? "توقف ویدیو"
+                    : "Pause video"
+              }
+              className="absolute bottom-2 right-2 z-20 w-9 h-9 rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-sm text-white flex items-center justify-center transition-colors"
             >
-              {paused ? "▶" : "II"}
+              <PlayPauseIcon paused={paused} className="w-3.5 h-3.5" />
             </button>
           </>
         ) : (

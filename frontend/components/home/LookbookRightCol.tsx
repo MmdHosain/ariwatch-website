@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { LookbookConfig } from "../../services/store-settings";
 import { SmartBackgroundVideo } from "../ui/SmartBackgroundVideo";
+import { PlayPauseIcon } from "../ui/PlayPauseIcon";
 
 export function LookbookRightCol({
   lang,
@@ -48,10 +49,11 @@ export function LookbookRightCol({
             <button
               type="button"
               onClick={toggleVideo}
+              aria-pressed={paused}
               aria-label={paused ? "Play video" : "Pause video"}
-              className="absolute bottom-2 right-2 z-10 p-2 text-white text-sm font-serif drop-shadow-md hover:opacity-75"
+              className="absolute bottom-2 right-2 z-10 w-9 h-9 rounded-full bg-black/45 hover:bg-black/70 backdrop-blur-sm text-white flex items-center justify-center transition-colors"
             >
-              {paused ? "▶" : "II"}
+              <PlayPauseIcon paused={paused} className="w-3.5 h-3.5" />
             </button>
           </>
         ) : (

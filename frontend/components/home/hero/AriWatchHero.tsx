@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { HeroConfig } from "../../../services/store-settings";
 import { HeroVideoBackground } from "./HeroVideoBackground";
 import { useVerticalHeroSnap } from "./useVerticalHeroSnap";
+import { PlayPauseIcon } from "../../ui/PlayPauseIcon";
 
 export function AriWatchHero({
   lang,
@@ -146,10 +147,19 @@ export function AriWatchHero({
         <button
           type="button"
           onClick={togglePlay}
-          aria-label={paused ? "Play slideshow" : "Pause slideshow"}
-          className="absolute right-3 sm:right-5 md:right-8 bottom-3 sm:bottom-5 z-20 p-2 text-white font-serif text-base tracking-tighter hover:opacity-75 transition-opacity"
+          aria-pressed={paused}
+          aria-label={
+            paused
+              ? isFa
+                ? "پخش ویدیو"
+                : "Play slideshow"
+              : isFa
+                ? "توقف ویدیو"
+                : "Pause slideshow"
+          }
+          className="absolute right-3 sm:right-5 md:right-8 bottom-3 sm:bottom-5 z-20 flex h-10 w-10 items-center justify-center rounded-full text-white/90 hover:text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/70 transition-colors"
         >
-          {paused ? "▶" : "Ⅱ"}
+          <PlayPauseIcon paused={paused} className="w-4 h-4" />
         </button>
       )}
     </section>
