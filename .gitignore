@@ -14,3 +14,4 @@ backups/
 backend/uploads/
 storefront-media/
 .agents/
+scripts/catalog-sourcing/output/
