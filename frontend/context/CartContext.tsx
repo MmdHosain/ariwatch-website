@@ -2,6 +2,7 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { Watch } from '../types';
 import { CartItem, cartLineId, clampQuantity, makeCartItem, parseCart, refreshCart, consumeCart } from '../services/catalog/cart';
+import { trackEvent } from '../services/analytics';
 export type { CartItem } from '../services/catalog/cart';
 interface CartContextType {
   cartItems: CartItem[]; isHydrated: boolean;
@@ -34,6 +35,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setCartItems(previous => previous.some(item => item.lineId === line.lineId)
       ? previous.map(item => item.lineId === line.lineId ? { ...line, quantity: clampQuantity(item.quantity + 1, line.stockQuantity) } : item)
       : [...previous, line]);
+    trackEvent({ eventType: 'add_to_cart', watchId: watch.id });
     return true;
   }, []);
   const updateQuantity = useCallback((lineId: string, quantity: number) => {

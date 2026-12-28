@@ -4,6 +4,7 @@ import { OrderService } from '../services/OrderService';
 import { HttpError } from '../errors';
 import { object, uuid } from '../validation';
 import { enqueueNotification } from '../notifications/outbox';
+import { AnalyticsService } from '../analytics/AnalyticsService';
 
 export class TelegramBot {
   private processing = new Map<number, Promise<void>>();
@@ -39,6 +40,20 @@ export class TelegramBot {
 
   private async command(value: string): Promise<string> {
     const [command, ...args] = value.trim().split(/\s+/);
+    if (command === '/stats') {
+      const summary = await new AnalyticsService(this.db).getSummary({ days: 1 });
+      const topSource = summary.sources[0]?.source || 'direct';
+      return [
+        'ARIWATCH stats (last 24h)',
+        `Online (5m): ${summary.realtime.activeVisitors} visitors / ${summary.realtime.activeSessions} sessions`,
+        `Page views: ${summary.totals.pageViews}`,
+        `Unique visitors: ${summary.totals.uniqueVisitors}`,
+        `Watch views: ${summary.totals.watchViews}`,
+        `Add to cart: ${summary.totals.addToCart}`,
+        `Orders paid: ${summary.totals.orders}`,
+        `Top source: ${topSource}`,
+      ].join('\n');
+    }
     if (command === '/orders') {
       const orders = await this.orders.list();
       return orders.slice(0, 10).map(order => `${order.id}\n${order.status} · ${order.total} toman`).join('\n\n') || 'No orders yet.';
@@ -63,6 +78,6 @@ export class TelegramBot {
       }
       return `${watch.name}: ${field} = ${amount}`;
     }
-    return 'ARIWATCH commands:\n/orders\n/status ORDER_ID confirmed|shipped|cancelled\n/stock WATCH_ID [VARIANT_ID] QUANTITY\n/price WATCH_ID [VARIANT_ID] TOMAN\n/help';
+    return 'ARIWATCH commands:\n/stats\n/orders\n/status ORDER_ID confirmed|shipped|cancelled\n/stock WATCH_ID [VARIANT_ID] QUANTITY\n/price WATCH_ID [VARIANT_ID] TOMAN\n/help';
   }
 }

@@ -97,6 +97,10 @@ services:
       NEXT_PUBLIC_API_URL: ${API_PUBLIC_URL:-https://api.ariwatch.ir}
       NEXT_PUBLIC_SITE_URL: ${FRONTEND_ORIGIN:-https://ariwatch.ir}
       INTERNAL_API_URL: http://ariwatch-backend:4000
+      GA_MEASUREMENT_ID: ${GA_MEASUREMENT_ID:-}
+      CLARITY_PROJECT_ID: ${CLARITY_PROJECT_ID:-}
+      UMAMI_WEBSITE_ID: ${UMAMI_WEBSITE_ID:-}
+      UMAMI_SCRIPT_URL: ${UMAMI_SCRIPT_URL:-}
     networks:
       - ariwatch_internal
       - proxy
@@ -114,6 +118,52 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  umami-db:
+    image: postgres:16-alpine
+    container_name: ariwatch-umami-db
+    profiles: ["umami"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${UMAMI_DB_USER:-umami}
+      POSTGRES_PASSWORD: ${UMAMI_DB_PASSWORD:-}
+      POSTGRES_DB: ${UMAMI_DB_NAME:-umami}
+    volumes:
+      - ariwatch_umami_postgres_data:/var/lib/postgresql/data
+    networks:
+      - ariwatch_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  umami:
+    image: ghcr.io/umami-software/umami:postgresql-latest
+    container_name: ariwatch-umami
+    profiles: ["umami"]
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://${UMAMI_DB_USER:-umami}:${UMAMI_DB_PASSWORD:-}@umami-db:5432/${UMAMI_DB_NAME:-umami}
+      DATABASE_TYPE: postgresql
+      APP_SECRET: ${UMAMI_APP_SECRET:-}
+      DISABLE_TELEMETRY: "1"
+    networks:
+      - ariwatch_internal
+      - proxy
+    depends_on:
+      umami-db:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
 networks:
   ariwatch_internal:
     driver: bridge
@@ -123,3 +173,4 @@ networks:
 volumes:
   ariwatch_postgres_data:
   ariwatch_catalog_media:
+  ariwatch_umami_postgres_data:

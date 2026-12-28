@@ -372,3 +372,28 @@ model AgentApiKey {
   @@index([createdById], map: "agent_api_keys_creator_idx")
   @@map("agent_api_keys")
 }
+
+model AnalyticsEvent {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventType    String   @default("page_view") @map("event_type") @db.VarChar(32)
+  visitorHash  String   @map("visitor_hash") @db.Char(64)
+  sessionId    String   @map("session_id") @db.VarChar(64)
+  path         String   @db.VarChar(300)
+  lang         String   @default("fa") @db.VarChar(2)
+  watchId      String?  @map("watch_id") @db.Uuid
+  referrerHost String   @default("") @map("referrer_host") @db.VarChar(160)
+  utmSource    String   @default("") @map("utm_source") @db.VarChar(80)
+  utmMedium    String   @default("") @map("utm_medium") @db.VarChar(80)
+  utmCampaign  String   @default("") @map("utm_campaign") @db.VarChar(100)
+  deviceType   String   @default("desktop") @map("device_type") @db.VarChar(16)
+  browser      String   @default("other") @map("browser") @db.VarChar(32)
+  country      String   @default("") @db.VarChar(8)
+  userId       String?  @map("user_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([createdAt(sort: Desc)], map: "analytics_events_created_idx")
+  @@index([eventType, createdAt(sort: Desc)], map: "analytics_events_type_created_idx")
+  @@index([watchId, createdAt(sort: Desc)], map: "analytics_events_watch_created_idx")
+  @@index([visitorHash, createdAt(sort: Desc)], map: "analytics_events_visitor_created_idx")
+  @@map("analytics_events")
+}

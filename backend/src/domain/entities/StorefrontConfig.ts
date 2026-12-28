@@ -62,6 +62,14 @@ export const DEFAULT_STOREFRONT_CONFIG: StorefrontConfig = {
     baleUrl: 'https://ble.ir/ariwatch', rubikaUrl: 'https://rubika.ir/ariwatch',
     customCopyrightEn: '', customCopyrightFa: '',
   },
+  analytics: {
+    internalEnabled: true,
+    gaMeasurementId: '',
+    clarityProjectId: '',
+    umamiWebsiteId: '',
+    umamiScriptUrl: '',
+    umamiDashboardUrl: '',
+  },
 };
 
 export function mergeStorefrontConfig(raw: unknown): StorefrontConfig {
@@ -81,5 +89,6 @@ export function mergeStorefrontConfig(raw: unknown): StorefrontConfig {
     spotlights: { ...DEFAULT_STOREFRONT_CONFIG.spotlights, ...(source.spotlights || {}) },
     storyGrid: { ...DEFAULT_STOREFRONT_CONFIG.storyGrid, ...(source.storyGrid || {}) },
     footer: { ...DEFAULT_STOREFRONT_CONFIG.footer, ...(source.footer || {}) },
+    analytics: { ...DEFAULT_STOREFRONT_CONFIG.analytics, ...(source.analytics || {}) },
   };
 }

@@ -45,6 +45,24 @@ function validateSection(sectionKey: keyof StorefrontConfig, rawSection: unknown
           throw new HttpError(400, `${sectionKey}.${key} must be a valid HTTP(S) or relative URL`);
         }
         result[key] = trimmed;
+      } else if (sectionKey === 'analytics' && key === 'gaMeasurementId') {
+        const trimmed = value.trim().toUpperCase();
+        if (trimmed && !/^G-[A-Z0-9]{4,20}$/.test(trimmed)) {
+          throw new HttpError(400, 'analytics.gaMeasurementId must match G-XXXXXXXXXX format');
+        }
+        result[key] = trimmed;
+      } else if (sectionKey === 'analytics' && key === 'clarityProjectId') {
+        const trimmed = value.trim();
+        if (trimmed && !/^[a-zA-Z0-9]{6,24}$/.test(trimmed)) {
+          throw new HttpError(400, 'analytics.clarityProjectId must be 6-24 alphanumeric characters');
+        }
+        result[key] = trimmed;
+      } else if (sectionKey === 'analytics' && key === 'umamiWebsiteId') {
+        const trimmed = value.trim();
+        if (trimmed && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(trimmed)) {
+          throw new HttpError(400, 'analytics.umamiWebsiteId must be a valid UUID');
+        }
+        result[key] = trimmed;
       } else {
         result[key] = value.trim();
       }

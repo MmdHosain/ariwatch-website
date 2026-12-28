@@ -79,6 +79,10 @@ services:
       NEXT_PUBLIC_API_URL: ${API_PUBLIC_URL:-http://localhost:4000}
       NEXT_PUBLIC_SITE_URL: ${FRONTEND_ORIGIN:-http://localhost:3000}
       INTERNAL_API_URL: http://backend:4000
+      GA_MEASUREMENT_ID: ${GA_MEASUREMENT_ID:-}
+      CLARITY_PROJECT_ID: ${CLARITY_PROJECT_ID:-}
+      UMAMI_WEBSITE_ID: ${UMAMI_WEBSITE_ID:-}
+      UMAMI_SCRIPT_URL: ${UMAMI_SCRIPT_URL:-}
     depends_on:
       backend:
         condition: service_healthy
@@ -87,6 +91,34 @@ services:
       interval: 15s
       timeout: 5s
       retries: 5
+  umami-db:
+    image: postgres:16-alpine
+    profiles: ["umami"]
+    environment:
+      POSTGRES_USER: ${UMAMI_DB_USER:-umami}
+      POSTGRES_PASSWORD: ${UMAMI_DB_PASSWORD:-umami_local_password}
+      POSTGRES_DB: ${UMAMI_DB_NAME:-umami}
+    volumes:
+      - umami_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+  umami:
+    image: ghcr.io/umami-software/umami:postgresql-latest
+    profiles: ["umami"]
+    ports:
+      - "127.0.0.1:3002:3000"
+    environment:
+      DATABASE_URL: postgres://${UMAMI_DB_USER:-umami}:${UMAMI_DB_PASSWORD:-umami_local_password}@umami-db:5432/${UMAMI_DB_NAME:-umami}
+      DATABASE_TYPE: postgresql
+      APP_SECRET: ${UMAMI_APP_SECRET:-dev-umami-secret-change-in-production}
+      DISABLE_TELEMETRY: "1"
+    depends_on:
+      umami-db:
+        condition: service_healthy
 volumes:
   postgres_data:
   catalog_media:
+  umami_postgres_data:

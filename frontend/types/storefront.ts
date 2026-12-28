@@ -142,6 +142,15 @@ export interface FooterConfig {
   customCopyrightFa: string;
 }
 
+export interface AnalyticsConfig {
+  internalEnabled: boolean;
+  gaMeasurementId: string;
+  clarityProjectId: string;
+  umamiWebsiteId: string;
+  umamiScriptUrl: string;
+  umamiDashboardUrl: string;
+}
+
 export interface StorefrontConfig {
   header: HeaderConfig;
   hero: HeroConfig;
@@ -151,6 +160,7 @@ export interface StorefrontConfig {
   spotlights: SpotlightsConfig;
   storyGrid: StoryGridConfig;
   footer: FooterConfig;
+  analytics: AnalyticsConfig;
 }
 
 export interface StorefrontSettings {
@@ -214,6 +224,14 @@ export const DEFAULT_STOREFRONT_CONFIG: StorefrontConfig = {
     baleUrl: 'https://ble.ir/ariwatch', rubikaUrl: 'https://rubika.ir/ariwatch',
     customCopyrightEn: '', customCopyrightFa: '',
   },
+  analytics: {
+    internalEnabled: true,
+    gaMeasurementId: '',
+    clarityProjectId: '',
+    umamiWebsiteId: '',
+    umamiScriptUrl: '',
+    umamiDashboardUrl: '',
+  },
 };
 
 export function mergeStorefrontConfig(raw?: Partial<StorefrontConfig> | null): StorefrontConfig {
@@ -231,5 +249,6 @@ export function mergeStorefrontConfig(raw?: Partial<StorefrontConfig> | null): S
     spotlights: { ...DEFAULT_STOREFRONT_CONFIG.spotlights, ...(s.spotlights || {}) },
     storyGrid: { ...DEFAULT_STOREFRONT_CONFIG.storyGrid, ...(s.storyGrid || {}) },
     footer: { ...DEFAULT_STOREFRONT_CONFIG.footer, ...(s.footer || {}) },
+    analytics: { ...DEFAULT_STOREFRONT_CONFIG.analytics, ...(s.analytics || {}) },
   };
 }

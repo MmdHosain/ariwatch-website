@@ -42,6 +42,7 @@ export function AdminNavigation({ lang }: { lang: string }) {
       items: [
         { path: '/orders', permission: 'orders', label: fa ? 'سفارش‌ها' : 'Orders' },
         { path: '/sales', permission: 'orders', label: fa ? 'گزارش فروش' : 'Sales' },
+        { path: '/analytics', permission: 'orders', label: fa ? 'آمار بازدید و آنالیتیکس' : 'Visitor Analytics' },
         { path: '/requests', permission: 'orders', label: fa ? 'درخواست‌ها' : 'Inquiries' },
       ],
     },

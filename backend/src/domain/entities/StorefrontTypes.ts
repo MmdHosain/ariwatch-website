@@ -145,6 +145,15 @@ export interface FooterConfig {
   customCopyrightFa: string;
 }
 
+export interface AnalyticsConfig {
+  internalEnabled: boolean;
+  gaMeasurementId: string;
+  clarityProjectId: string;
+  umamiWebsiteId: string;
+  umamiScriptUrl: string;
+  umamiDashboardUrl: string;
+}
+
 export interface StorefrontConfig {
   header: HeaderConfig;
   hero: HeroConfig;
@@ -154,4 +163,5 @@ export interface StorefrontConfig {
   spotlights: SpotlightsConfig;
   storyGrid: StoryGridConfig;
   footer: FooterConfig;
+  analytics: AnalyticsConfig;
 }

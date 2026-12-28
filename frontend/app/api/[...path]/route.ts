@@ -17,6 +17,9 @@ const forwardedHeaders = [
   'x-forwarded-for',
   'x-forwarded-proto',
   'x-real-ip',
+  'user-agent',
+  'cf-ipcountry',
+  'x-country-code',
 ];
 
 const skippedResponseHeaders = [

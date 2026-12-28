@@ -5,6 +5,7 @@ import { getDictionary } from "../dictionaries";
 import { Header } from "../../components/layout/Header";
 import { Footer } from "../../components/layout/Footer";
 import { TopProgressBar } from "../../components/layout/TopProgressBar";
+import { AnalyticsTracker } from "../../components/analytics/AnalyticsTracker";
 import { CartProvider } from "../../context/CartContext";
 import { CollectionProvider } from "../../context/CollectionContext";
 import { getStorefrontSettings } from "../../services/store-settings";
@@ -31,6 +32,11 @@ export default async function RootLayout({
   const lang = requestedLang === "en" ? "en" : "fa";
   const [dict, settings] = await Promise.all([getDictionary(lang), getStorefrontSettings()]);
   const isFa = lang === 'fa';
+  const ac = settings.storefront.analytics;
+  const gaMeasurementId = ac.gaMeasurementId || process.env.GA_MEASUREMENT_ID || process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || '';
+  const clarityProjectId = ac.clarityProjectId || process.env.CLARITY_PROJECT_ID || process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID || '';
+  const umamiWebsiteId = ac.umamiWebsiteId || process.env.UMAMI_WEBSITE_ID || process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID || '';
+  const umamiScriptUrl = ac.umamiScriptUrl || process.env.UMAMI_SCRIPT_URL || process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL || '';
 
   return (
     <html lang={lang} dir={isFa ? 'rtl' : 'ltr'}>
@@ -39,6 +45,16 @@ export default async function RootLayout({
           <CollectionProvider>
             <Suspense fallback={null}>
               <TopProgressBar />
+            </Suspense>
+            <Suspense fallback={null}>
+              <AnalyticsTracker
+                lang={lang}
+                internalEnabled={ac.internalEnabled}
+                gaMeasurementId={gaMeasurementId}
+                clarityProjectId={clarityProjectId}
+                umamiWebsiteId={umamiWebsiteId}
+                umamiScriptUrl={umamiScriptUrl}
+              />
             </Suspense>
             <Suspense fallback={<div className="h-16" />}>
               <Header
