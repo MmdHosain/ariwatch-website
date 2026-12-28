@@ -21,7 +21,6 @@ export function BuyingPathCard({
   showBadges,
   isFa,
   didDragRef,
-  setCardRef,
   onSelect,
 }: {
   card: BuyingPathCardData;
@@ -30,19 +29,17 @@ export function BuyingPathCard({
   showBadges: boolean;
   isFa: boolean;
   didDragRef: MutableRefObject<boolean>;
-  setCardRef: (el: HTMLElement | null) => void;
   onSelect: () => void;
 }) {
   return (
     <article
-      ref={setCardRef}
       onClick={() => {
         if (!didDragRef.current && hasMultiple && !isActive) onSelect();
       }}
-      className={`w-[var(--card-w)] shrink-0 snap-center snap-always relative aspect-[3/4.3] min-h-[430px] max-h-[600px] sm:aspect-[3/4] sm:min-h-[470px] lg:aspect-[4/4.8] lg:max-h-[620px] rounded-2xl overflow-hidden bg-neutral-900 flex flex-col justify-between p-6 sm:p-7 md:p-9 group transition-all duration-500 ease-out ${
+      className={`w-[var(--card-w)] h-full max-h-[480px] sm:max-h-[520px] xl:max-h-[560px] shrink-0 relative rounded-none overflow-hidden bg-[#111111] flex flex-col justify-between p-5 sm:p-7 md:p-8 group transition-[transform,opacity,box-shadow] duration-500 ease-out ${
         isActive
-          ? "scale-100 opacity-100 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.28)]"
-          : "scale-[0.96] opacity-85 hover:opacity-95 shadow-[0_12px_30px_-10px_rgba(0,0,0,0.14)] cursor-pointer"
+          ? "scale-100 opacity-100 shadow-[0_20px_50px_-18px_rgba(0,0,0,0.28)]"
+          : "scale-[0.94] opacity-65 hover:opacity-85 shadow-[0_10px_28px_-12px_rgba(0,0,0,0.14)] cursor-pointer"
       }`}
     >
       <img
@@ -52,26 +49,26 @@ export function BuyingPathCard({
         draggable={false}
         className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/10 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/15 pointer-events-none" />
 
       <div className="relative z-10 flex justify-center">
         {showBadges && (
           <span
-            className={`rounded-full px-4 py-1.5 text-[10px] font-bold tracking-[0.18em] uppercase shadow-sm ${card.badgeStyle}`}
+            className={`px-3.5 py-1 text-[10px] font-bold tracking-[0.2em] uppercase ${card.badgeStyle}`}
           >
             {card.tag}
           </span>
         )}
       </div>
 
-      <div className="relative z-10 text-center text-white space-y-2.5 max-w-sm mx-auto">
+      <div className="relative z-10 text-center text-white space-y-2 max-w-sm mx-auto">
         <span className="block text-[10px] sm:text-[11px] font-medium tracking-[0.22em] uppercase text-white/85">
           {card.sub}
         </span>
-        <h3 className="font-serif text-2xl sm:text-3xl md:text-4xl font-semibold tracking-[0.06em] uppercase text-white leading-tight">
+        <h3 className="font-serif text-xl sm:text-2xl md:text-3xl font-light tracking-[0.08em] uppercase text-[#f4f1ea] leading-tight">
           {card.title}
         </h3>
-        <p className="text-xs sm:text-sm text-white/85 leading-relaxed pb-2">
+        <p className="text-xs sm:text-sm text-white/85 leading-relaxed pb-1.5">
           {card.desc}
         </p>
         <Link
@@ -84,7 +81,7 @@ export function BuyingPathCard({
             }
             e.stopPropagation();
           }}
-          className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/15 backdrop-blur-md hover:bg-white hover:text-[#1a1a1a] text-white px-7 py-3 text-[11px] font-bold tracking-[0.18em] uppercase transition-colors"
+          className="inline-flex items-center gap-2 border border-white/85 bg-black/35 backdrop-blur-[2px] hover:bg-white hover:text-[#1a1a1a] text-white px-7 py-3 text-[11px] font-bold tracking-[0.2em] uppercase transition-colors"
         >
           <span>{card.cta}</span>
           <svg

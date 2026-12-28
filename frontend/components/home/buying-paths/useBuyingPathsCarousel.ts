@@ -2,166 +2,183 @@
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 
-export function useBuyingPathsCarousel(cardCount: number) {
+const STEP_LOCK_MS = 620;
+const REDUCED_LOCK_MS = 80;
+const ARRIVAL_GRACE_MS = 220;
+const WHEEL_THRESHOLD = 8;
+const HORIZONTAL_WHEEL_THRESHOLD = 12;
+const DRAG_THRESHOLD_PX = 45;
+
+type SectionZone = "above" | "inside" | "below";
+
+function isBlockedTarget(target: EventTarget | null): boolean {
+  if (typeof document !== "undefined" && document.body.style.overflow === "hidden") return true;
+  if (!(target instanceof Element)) return false;
+  return Boolean(target.closest('[role="dialog"], [data-mega-panel="true"], [data-drawer="true"], #store-menu'));
+}
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+export function useBuyingPathsCarousel(cardCount: number, isFa: boolean) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
 
-  const trackRef = useRef<HTMLDivElement | null>(null);
-  const cardRefs = useRef<(HTMLElement | null)[]>([]);
-  const rafRef = useRef<number | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const activeIndexRef = useRef(0);
+  const lockUntilRef = useRef(0);
+  const enteredAtRef = useRef(0);
+  const prevZoneRef = useRef<SectionZone>("above");
   const didDragRef = useRef(false);
-  const dragStateRef = useRef<{
-    active: boolean;
-    startX: number;
-    startScrollLeft: number;
-    pointerId: number | null;
-  }>({
-    active: false,
-    startX: 0,
-    startScrollLeft: 0,
-    pointerId: null,
-  });
+  const dragRef = useRef({ active: false, startX: 0, startY: 0 });
 
   const hasMultiple = cardCount > 1;
-  const safeActiveIndex = Math.min(activeIndex, Math.max(0, cardCount - 1));
+  const maxIndex = Math.max(0, cardCount - 1);
+  const safeActiveIndex = Math.min(activeIndex, maxIndex);
 
-  const getNearestCardIndex = useCallback(() => {
-    const track = trackRef.current;
-    if (!track || cardCount === 0) return 0;
-    const trackRect = track.getBoundingClientRect();
-    const trackCenter = trackRect.left + trackRect.width / 2;
-
-    let bestIndex = 0;
-    let bestDistance = Number.POSITIVE_INFINITY;
-
-    for (let i = 0; i < cardCount; i++) {
-      const cardEl = cardRefs.current[i];
-      if (!cardEl) continue;
-      const cardRect = cardEl.getBoundingClientRect();
-      const cardCenter = cardRect.left + cardRect.width / 2;
-      const distance = Math.abs(cardCenter - trackCenter);
-      if (distance < bestDistance) {
-        bestDistance = distance;
-        bestIndex = i;
-      }
+  const getMetrics = useCallback(() => {
+    const el = sectionRef.current;
+    if (!el || typeof window === "undefined") {
+      return { zone: "above" as SectionZone, sectionTop: 0, scrollable: 0, stepPx: 0 };
     }
+    const rect = el.getBoundingClientRect();
+    const vh = window.innerHeight || 1;
+    const sectionTop = rect.top + window.scrollY;
+    const scrollable = Math.max(0, el.offsetHeight - vh);
+    const stepPx = maxIndex > 0 ? scrollable / maxIndex : 0;
+    const zone: SectionZone =
+      rect.top <= 4 && rect.bottom >= vh - 4 ? "inside" : rect.top > 4 ? "above" : "below";
+    return { zone, sectionTop, scrollable, stepPx };
+  }, [maxIndex]);
 
-    return bestIndex;
-  }, [cardCount]);
+  const setActive = useCallback((idx: number) => {
+    if (idx !== activeIndexRef.current) {
+      activeIndexRef.current = idx;
+      setActiveIndex(idx);
+    }
+  }, []);
 
-  const scrollToCard = useCallback(
-    (index: number) => {
-      const track = trackRef.current;
-      if (!track || cardCount === 0) return;
-      const clamped = Math.max(0, Math.min(index, cardCount - 1));
-      const target = cardRefs.current[clamped];
-      if (!target) return;
-
-      const trackRect = track.getBoundingClientRect();
-      const targetRect = target.getBoundingClientRect();
-      const delta =
-        targetRect.left + targetRect.width / 2 - (trackRect.left + trackRect.width / 2);
-
-      track.scrollBy({ left: delta, behavior: "smooth" });
+  const goToCard = useCallback(
+    (nextIdx: number, syncScroll: boolean) => {
+      const clamped = Math.max(0, Math.min(nextIdx, maxIndex));
+      activeIndexRef.current = clamped;
       setActiveIndex(clamped);
+      lockUntilRef.current = performance.now() + (prefersReducedMotion() ? REDUCED_LOCK_MS : STEP_LOCK_MS);
+      if (syncScroll) {
+        const { sectionTop, scrollable, stepPx } = getMetrics();
+        if (scrollable > 0) {
+          window.scrollTo({ top: Math.round(sectionTop + clamped * stepPx), behavior: "instant" });
+        }
+      }
     },
-    [cardCount]
+    [maxIndex, getMetrics]
   );
 
-  const handleTrackScroll = useCallback(() => {
-    if (rafRef.current !== null) return;
-    rafRef.current = window.requestAnimationFrame(() => {
-      rafRef.current = null;
-      setActiveIndex(getNearestCardIndex());
-    });
-  }, [getNearestCardIndex]);
+  const selectCard = useCallback(
+    (idx: number) => goToCard(idx, getMetrics().zone === "inside"),
+    [getMetrics, goToCard]
+  );
 
   useEffect(() => {
-    const handleResize = () => setActiveIndex(getNearestCardIndex());
-    window.addEventListener("resize", handleResize);
-    return () => {
-      window.removeEventListener("resize", handleResize);
-      if (rafRef.current !== null) {
-        window.cancelAnimationFrame(rafRef.current);
-        rafRef.current = null;
+    if (activeIndexRef.current > maxIndex) setActive(maxIndex);
+  }, [maxIndex, setActive]);
+
+  useEffect(() => {
+    if (!hasMultiple) return;
+
+    const syncFromScroll = () => {
+      const { zone, sectionTop, scrollable } = getMetrics();
+      if (zone === "inside" && prevZoneRef.current !== "inside") enteredAtRef.current = performance.now();
+      prevZoneRef.current = zone;
+
+      if (zone === "above") { setActive(0); return; }
+      if (zone === "below") { setActive(maxIndex); return; }
+      if (performance.now() < lockUntilRef.current || scrollable <= 0) return;
+      const progress = Math.max(0, Math.min(1, (window.scrollY - sectionTop) / scrollable));
+      setActive(Math.round(progress * maxIndex));
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || isBlockedTarget(e.target) || getMetrics().zone !== "inside") return;
+
+      const now = performance.now();
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) >= HORIZONTAL_WHEEL_THRESHOLD) {
+        if (now < lockUntilRef.current) { e.preventDefault(); return; }
+        const forward = isFa ? e.deltaX < 0 : e.deltaX > 0;
+        const targetIdx = activeIndexRef.current + (forward ? 1 : -1);
+        if (targetIdx >= 0 && targetIdx <= maxIndex) { e.preventDefault(); goToCard(targetIdx, true); }
+        return;
+      }
+
+      if (now < lockUntilRef.current || now - enteredAtRef.current < ARRIVAL_GRACE_MS) {
+        e.preventDefault();
+        return;
+      }
+      if (Math.abs(e.deltaY) < WHEEL_THRESHOLD) return;
+
+      if (e.deltaY > 0 && activeIndexRef.current < maxIndex) {
+        e.preventDefault();
+        goToCard(activeIndexRef.current + 1, true);
+      } else if (e.deltaY < 0 && activeIndexRef.current > 0) {
+        e.preventDefault();
+        goToCard(activeIndexRef.current - 1, true);
       }
     };
-  }, [getNearestCardIndex]);
+
+    syncFromScroll();
+    window.addEventListener("scroll", syncFromScroll, { passive: true });
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("resize", syncFromScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", syncFromScroll);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("resize", syncFromScroll);
+    };
+  }, [hasMultiple, isFa, maxIndex, getMetrics, goToCard, setActive]);
 
   const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (!hasMultiple || e.pointerType !== "mouse" || e.button !== 0) return;
-    const track = trackRef.current;
-    if (!track) return;
-
+    if (!hasMultiple || (e.pointerType === "mouse" && e.button !== 0)) return;
     didDragRef.current = false;
-    dragStateRef.current = {
-      active: true,
-      startX: e.clientX,
-      startScrollLeft: track.scrollLeft,
-      pointerId: e.pointerId,
-    };
+    dragRef.current = { active: true, startX: e.clientX, startY: e.clientY };
   };
 
   const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (!dragStateRef.current.active || e.pointerType !== "mouse") return;
-    const track = trackRef.current;
-    if (!track) return;
-
-    const dx = e.clientX - dragStateRef.current.startX;
-    if (!didDragRef.current && Math.abs(dx) > 6) {
+    if (!dragRef.current.active) return;
+    const dx = e.clientX - dragRef.current.startX;
+    const dy = e.clientY - dragRef.current.startY;
+    if (!didDragRef.current && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
       didDragRef.current = true;
       setIsDragging(true);
-      try {
-        track.setPointerCapture(e.pointerId);
-      } catch {
-        // Ignore if pointer capture is unavailable
-      }
-    }
-
-    if (didDragRef.current) {
-      track.scrollLeft = dragStateRef.current.startScrollLeft - dx;
     }
   };
 
-  const finishMouseDrag = (e: PointerEvent<HTMLDivElement>) => {
-    if (!dragStateRef.current.active || e.pointerType !== "mouse") return;
-    const track = trackRef.current;
-    const wasDragged = didDragRef.current;
-    const pointerId = dragStateRef.current.pointerId;
-
-    dragStateRef.current.active = false;
-    dragStateRef.current.pointerId = null;
-
-    if (track && pointerId !== null) {
-      try {
-        if (track.hasPointerCapture(pointerId)) track.releasePointerCapture(pointerId);
-      } catch {
-        // Ignore release errors
-      }
-    }
-
+  const handlePointerEnd = (e: PointerEvent<HTMLDivElement>) => {
+    if (!dragRef.current.active) return;
+    const dx = e.clientX - dragRef.current.startX;
+    const dy = e.clientY - dragRef.current.startY;
+    dragRef.current.active = false;
     setIsDragging(false);
 
-    if (wasDragged) {
-      const nearest = getNearestCardIndex();
-      window.requestAnimationFrame(() => scrollToCard(nearest));
-      window.setTimeout(() => {
-        didDragRef.current = false;
-      }, 0);
+    if (Math.abs(dx) >= DRAG_THRESHOLD_PX && Math.abs(dx) > Math.abs(dy)) {
+      selectCard(activeIndexRef.current + (dx * (isFa ? 1 : -1) > 0 ? 1 : -1));
     }
+    if (didDragRef.current) window.setTimeout(() => { didDragRef.current = false; }, 0);
   };
 
   return {
-    trackRef,
-    cardRefs,
+    sectionRef,
     didDragRef,
     isDragging,
     hasMultiple,
     safeActiveIndex,
-    scrollToCard,
-    handleTrackScroll,
+    selectCard,
     handlePointerDown,
     handlePointerMove,
-    finishMouseDrag,
+    handlePointerEnd,
   };
 }

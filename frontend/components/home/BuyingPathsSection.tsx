@@ -60,117 +60,110 @@ export function BuyingPathsSection({
     : [];
 
   const {
-    trackRef,
-    cardRefs,
+    sectionRef,
     didDragRef,
     isDragging,
     hasMultiple,
     safeActiveIndex,
-    scrollToCard,
-    handleTrackScroll,
+    selectCard,
     handlePointerDown,
     handlePointerMove,
-    finishMouseDrag,
-  } = useBuyingPathsCarousel(cards.length);
+    handlePointerEnd,
+  } = useBuyingPathsCarousel(cards.length, isFa);
 
   if (!cfg.enabled) return null;
   if (!cards.length && !cfg.showHeader) return null;
 
   const title = (isFa ? cfg.customTitleFa : cfg.customTitleEn) || dict.home.chooseType;
   const subtitle = (isFa ? cfg.customSubtitleFa : cfg.customSubtitleEn) || dict.home.threePaths;
+  const runwayStyle = hasMultiple
+    ? { height: `calc(100svh + ${(cards.length - 1) * 80}svh)` }
+    : undefined;
+  const trackTransform = hasMultiple
+    ? `translate3d(calc(${(isFa ? 1 : -1) * safeActiveIndex} * (var(--card-w) + var(--card-gap))), 0, 0)`
+    : undefined;
 
   return (
-    <section className="bg-[#f8f6f2] py-14 md:py-20 border-b border-gray-200/70 overflow-hidden">
-      {cfg.showHeader && (
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12">
-          <div className="text-center max-w-2xl mx-auto mb-8 md:mb-12">
-            <span className="text-[10px] md:text-xs font-bold tracking-[0.22em] text-[#c8102e] uppercase block mb-3">
-              {subtitle}
-            </span>
-            <h2 className="font-serif text-2xl sm:text-4xl md:text-5xl font-light text-[#1a1a1a] uppercase tracking-[0.12em] leading-tight mb-4">
-              {title}
-            </h2>
-            <p className="text-xs md:text-sm text-gray-600 leading-relaxed">
-              {dict.home.chooseTypeDesc}
-            </p>
+    <section
+      ref={sectionRef}
+      dir={isFa ? "rtl" : "ltr"}
+      style={runwayStyle}
+      className="relative w-full bg-white"
+    >
+      <div className="sticky top-0 h-[100svh] min-h-[560px] w-full overflow-hidden bg-white border-b border-gray-200/80 flex flex-col justify-between pt-14 sm:pt-16 md:pt-20 pb-5 sm:pb-6 md:pb-8">
+        {cfg.showHeader && (
+          <div className="shrink-0 w-full max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12">
+            <div className="text-center max-w-2xl mx-auto mb-3 sm:mb-4 md:mb-5">
+              <span className="text-[10px] md:text-[11px] font-medium tracking-[0.24em] text-[#c8102e] uppercase block mb-1.5">
+                {subtitle}
+              </span>
+              <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-light text-[#1a1a1a] uppercase tracking-[0.14em] leading-tight mb-2">
+                {title}
+              </h2>
+              <p className="text-xs md:text-sm text-gray-500 leading-relaxed">
+                {dict.home.chooseTypeDesc}
+              </p>
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {cards.length > 0 && (
-        <div
-          className="relative w-full"
-          role="region"
-          aria-roledescription="carousel"
-          aria-label={title}
-          onKeyDown={(e) => {
-            if (!hasMultiple) return;
-            if (e.key === "ArrowLeft") {
-              e.preventDefault();
-              scrollToCard(isFa ? safeActiveIndex + 1 : safeActiveIndex - 1);
-            } else if (e.key === "ArrowRight") {
-              e.preventDefault();
-              scrollToCard(isFa ? safeActiveIndex - 1 : safeActiveIndex + 1);
-            }
-          }}
-        >
+        {cards.length > 0 && (
           <div
-            ref={trackRef}
-            onScroll={handleTrackScroll}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={finishMouseDrag}
-            onPointerCancel={finishMouseDrag}
-            onPointerLeave={finishMouseDrag}
-            className={`[--card-w:min(76vw,330px)] sm:[--card-w:min(62vw,440px)] lg:[--card-w:min(44vw,520px)] xl:[--card-w:min(38vw,560px)] flex items-stretch gap-3.5 sm:gap-5 md:gap-6 overflow-x-auto scrollbar-hide py-4 select-none ${
-              hasMultiple
-                ? isDragging
-                  ? "cursor-grabbing"
-                  : "snap-x snap-mandatory scroll-smooth cursor-grab"
-                : "justify-center px-4"
-            }`}
+            role="region"
+            aria-roledescription="carousel"
+            aria-label={title}
+            onKeyDown={(e) => {
+              if (!hasMultiple) return;
+              if (e.key === "ArrowLeft") {
+                e.preventDefault();
+                selectCard(isFa ? safeActiveIndex + 1 : safeActiveIndex - 1);
+              } else if (e.key === "ArrowRight") {
+                e.preventDefault();
+                selectCard(isFa ? safeActiveIndex - 1 : safeActiveIndex + 1);
+              }
+            }}
+            className="flex-1 min-h-0 flex items-center w-full relative [--card-w:min(82vw,340px)] sm:[--card-w:min(58vw,440px)] lg:[--card-w:min(44vw,520px)] xl:[--card-w:min(38vw,560px)] [--card-gap:16px] sm:[--card-gap:24px] lg:[--card-gap:32px]"
           >
-            {hasMultiple && (
-              <div
-                aria-hidden="true"
-                className="shrink-0 w-[max(0px,calc(50%-var(--card-w)/2-0.875rem))] sm:w-[max(0px,calc(50%-var(--card-w)/2-1.25rem))] md:w-[max(0px,calc(50%-var(--card-w)/2-1.5rem))]"
-              />
-            )}
-
-            {cards.map((card, idx) => (
-              <BuyingPathCard
-                key={card.key}
-                card={card}
-                isActive={idx === safeActiveIndex}
-                hasMultiple={hasMultiple}
-                showBadges={cfg.showBadges}
-                isFa={isFa}
-                didDragRef={didDragRef}
-                setCardRef={(el) => {
-                  cardRefs.current[idx] = el;
-                }}
-                onSelect={() => scrollToCard(idx)}
-              />
-            ))}
-
-            {hasMultiple && (
-              <div
-                aria-hidden="true"
-                className="shrink-0 w-[max(0px,calc(50%-var(--card-w)/2-0.875rem))] sm:w-[max(0px,calc(50%-var(--card-w)/2-1.25rem))] md:w-[max(0px,calc(50%-var(--card-w)/2-1.5rem))]"
-              />
-            )}
+            <div
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerEnd}
+              onPointerCancel={handlePointerEnd}
+              onPointerLeave={handlePointerEnd}
+              style={{ transform: trackTransform }}
+              className={`h-full w-full flex items-center select-none touch-pan-y ${
+                hasMultiple
+                  ? `gap-[var(--card-gap)] ps-[calc(50%-var(--card-w)/2)] will-change-transform transition-transform duration-[700ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isDragging ? "cursor-grabbing" : "cursor-grab"
+                    }`
+                  : "justify-center px-4"
+              }`}
+            >
+              {cards.map((card, idx) => (
+                <BuyingPathCard
+                  key={card.key}
+                  card={card}
+                  isActive={idx === safeActiveIndex}
+                  hasMultiple={hasMultiple}
+                  showBadges={cfg.showBadges}
+                  isFa={isFa}
+                  didDragRef={didDragRef}
+                  onSelect={() => selectCard(idx)}
+                />
+              ))}
+            </div>
           </div>
+        )}
 
-          {hasMultiple && (
-            <BuyingPathsControls
-              cards={cards}
-              safeActiveIndex={safeActiveIndex}
-              isFa={isFa}
-              onSelect={scrollToCard}
-            />
-          )}
-        </div>
-      )}
+        {hasMultiple && (
+          <BuyingPathsControls
+            cards={cards}
+            safeActiveIndex={safeActiveIndex}
+            isFa={isFa}
+            onSelect={selectCard}
+          />
+        )}
+      </div>
     </section>
   );
 }
