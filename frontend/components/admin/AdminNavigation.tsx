@@ -34,6 +34,8 @@ export function AdminNavigation({ lang }: { lang: string }) {
         { path: '/watches/new', permission: 'catalog', label: fa ? 'محصول جدید' : 'New product' },
         { path: '/import', permission: 'catalog', label: fa ? 'ورود گروهی' : 'Bulk import' },
         { path: '/prices', permission: 'catalog', label: fa ? 'پیگیری قیمت' : 'Price tracking' },
+        { path: '/demand', permission: 'catalog', label: fa ? 'تقاضا و تامین اورجینال' : 'Original Demand' },
+        { path: '/marketing', permission: 'catalog', label: fa ? 'هوش بازاریابی و رقبا' : 'Marketing & Competitors' },
       ],
     },
     {

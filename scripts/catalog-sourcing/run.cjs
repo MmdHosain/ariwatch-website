@@ -8,6 +8,9 @@ const { extractWatchFromPrestigeTime } = require('./extractors/prestigetime.cjs'
 const { buildPricedWatch } = require('./pricing.cjs');
 const { writeBundleOutputs } = require('./bundle.cjs');
 const { publishCatalog } = require('./publisher.cjs');
+const { loadRootEnv } = require('./env.cjs');
+
+loadRootEnv();
 
 function parseArgs(argv) {
   const args = {

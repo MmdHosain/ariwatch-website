@@ -9,7 +9,7 @@ Model Context Protocol (MCP) server for managing Ariwatch products with a scoped
 3. Create a key (e.g. `Antigravity Catalog Agent`) and copy the `aw_agent_...` token shown once.
 
 Keys are strictly limited to the `staff_catalog` permission:
-- Allowed: list, create, update, delete watches & variants, manage stock/sale prices, list/add competitive prices, bulk catalog import.
+- Allowed: list, create, update, delete watches & variants, manage stock/sale prices, list/add competitive prices, bulk catalog import, original watch demand reports & draft creation, marketing intelligence reports, and multi-source competitor signals.
 - Denied (`403`): orders, customer inquiries, sales reports, users/roles, store settings, discount codes, blog, agent key management.
 
 ## 2. Remote MCP (Recommended — Zero Install)
@@ -50,7 +50,15 @@ If you prefer running the zero-dependency stdio bridge locally (requires Node.js
 }
 ```
 
-## 4. Direct REST API Usage (without MCP)
+## 4. Available MCP Tools (15 Tools)
+
+- **Catalog & Pricing:** `verify_agent_access`, `list_watches`, `get_watch`, `create_watch`, `update_watch`, `delete_watch`, `list_competitive_prices`, `add_competitive_price`.
+- **Original Watch Demand (Spec 009):** `get_demand_report`, `update_demand_request`, `create_original_draft_from_demand`.
+- **Marketing & Competitor Intelligence (Spec 010):** `get_marketing_report`, `list_competitor_signals`, `upsert_competitor_signals`, `delete_competitor_signal`.
+
+For local CLI scripts (`run.cjs`, `market-intel.cjs`) and the stdio MCP fallback (`mcp/index.mjs`), `ARIWATCH_AGENT_KEY` and `ARIWATCH_API_URL` are automatically loaded from the gitignored root `.env` file when not already set in the environment.
+
+## 5. Direct REST API Usage (without MCP)
 
 Any HTTP-capable AI agent or script can pass the key directly as a `Bearer` token:
 

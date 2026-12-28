@@ -52,7 +52,7 @@ test('remote Streamable HTTP MCP (/mcp and /api/mcp) supports catalog tools and 
 
   assert.equal((await postMcp('/mcp', agentKey, { jsonrpc: '2.0', method: 'notifications/initialized' })).status, 202);
   const remoteTools = await postMcp('/mcp', agentKey, { jsonrpc: '2.0', id: 2, method: 'tools/list' });
-  assert.equal(remoteTools.data.result.tools.length, 8);
+  assert.equal(remoteTools.data.result.tools.length, 15);
   assert.deepEqual((await postMcp('/api/mcp', agentKey, { jsonrpc: '2.0', id: 3, method: 'ping' })).data.result, {});
 
   const batchRes = await postMcp('/mcp', agentKey, [{ jsonrpc: '2.0', id: 4, method: 'ping' }, { jsonrpc: '2.0', method: 'notifications/initialized' }]);
@@ -97,6 +97,33 @@ test('remote Streamable HTTP MCP (/mcp and /api/mcp) supports catalog tools and 
   const remoteDel = await postMcp('/mcp', agentKey, { jsonrpc: '2.0', id: 13, method: 'tools/call', params: { name: 'delete_watch', arguments: { id: draftWatch.id } } });
   assert.equal(JSON.parse(remoteDel.data.result.content[0].text).success, true);
 
+  // Demand & Marketing intelligence tools over remote MCP
+  const demandReq = (await pg.query(
+    "INSERT INTO watch_demand_requests(brand,model_query,reference_code,normalized_key,status) VALUES('Cartier','Santos Medium','WSSA0029','ref:wssa0029','new') RETURNING id"
+  )).rows[0];
+  const callTool = async (id, name, args) => {
+    const res = await postMcp('/mcp', agentKey, { jsonrpc: '2.0', id, method: 'tools/call', params: { name, arguments: args } });
+    assert.equal(res.data.result.isError, undefined, res.data.result.content[0].text);
+    return JSON.parse(res.data.result.content[0].text);
+  };
+  const upsertRes = await callTool(20, 'upsert_competitor_signals', {
+    signals: [{ sourceName: 'IranTimer', sourceType: 'competitor_store', signalKind: 'competitor_bestseller', brand: 'Cartier', modelName: 'Santos Medium WSSA0029', priceToman: 490000000, popularityScore: 88 }],
+  });
+  assert.equal(upsertRes.upsertedCount, 1);
+  const sigList = await callTool(21, 'list_competitor_signals', {});
+  assert.equal(sigList.length, 1);
+  const mktReport = await callTool(22, 'get_marketing_report', { days: 30 });
+  assert.ok(mktReport.competitors.assortmentGaps.some(g => g.referenceCode === 'WSSA0029'));
+  const demReport = await callTool(23, 'get_demand_report', { days: 30 });
+  assert.ok(demReport.requests.some(r => r.id === demandReq.id));
+  const createdDraft = await callTool(24, 'create_original_draft_from_demand', { brand: 'Cartier', modelQuery: 'Santos Medium', referenceCode: 'WSSA0029', requestIds: [demandReq.id] });
+  assert.equal(createdDraft.watch.status, 'draft');
+  assert.equal(createdDraft.linkedRequestCount, 1);
+  const updReq = await callTool(25, 'update_demand_request', { id: demandReq.id, status: 'reviewing', adminNotes: 'Via MCP' });
+  assert.equal(updReq.status, 'reviewing');
+  const delSig = await callTool(26, 'delete_competitor_signal', { id: sigList[0].id });
+  assert.equal(delSig.success, true);
+
   await fetch(`${base}/api/admin/agent-keys/${created.key.id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${adminToken}` } });
-  assert.equal((await postMcp('/mcp', agentKey, { jsonrpc: '2.0', id: 14, method: 'ping' })).status, 401);
+  assert.equal((await postMcp('/mcp', agentKey, { jsonrpc: '2.0', id: 27, method: 'ping' })).status, 401);
 });

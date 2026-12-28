@@ -5,6 +5,7 @@ import { HttpError } from '../errors';
 import { object, uuid } from '../validation';
 import { enqueueNotification } from '../notifications/outbox';
 import { AnalyticsService } from '../analytics/AnalyticsService';
+import { MarketingService } from '../marketing/MarketingService';
 
 export class TelegramBot {
   private processing = new Map<number, Promise<void>>();
@@ -54,6 +55,21 @@ export class TelegramBot {
         `Top source: ${topSource}`,
       ].join('\n');
     }
+    if (command === '/marketing') {
+      const m = await new MarketingService(this.db, this.catalog).getIntelligenceReport(30);
+      const topGap = m.competitors.assortmentGaps[0];
+      const topDemand = m.demandHighlights.missingWatches[0];
+      const topAction = m.actionPlan[0];
+      return [
+        'ARIWATCH marketing brief (30d)',
+        `Overpriced vs competitors: ${m.summary.overpricedCount}`,
+        `Competitor assortment gaps: ${m.summary.assortmentGapCount}`,
+        `Top gap: ${topGap ? `${topGap.brand} ${topGap.modelName}` : 'none'}`,
+        `Top customer demand: ${topDemand ? `${topDemand.brand} ${topDemand.modelLabel}` : 'none'}`,
+        `Top channel: ${m.channels[0]?.channel || 'direct'}`,
+        `Top action: ${topAction ? topAction.titleEn : 'none'}`,
+      ].join('\n');
+    }
     if (command === '/orders') {
       const orders = await this.orders.list();
       return orders.slice(0, 10).map(order => `${order.id}\n${order.status} · ${order.total} toman`).join('\n\n') || 'No orders yet.';
@@ -78,6 +94,6 @@ export class TelegramBot {
       }
       return `${watch.name}: ${field} = ${amount}`;
     }
-    return 'ARIWATCH commands:\n/stats\n/orders\n/status ORDER_ID confirmed|shipped|cancelled\n/stock WATCH_ID [VARIANT_ID] QUANTITY\n/price WATCH_ID [VARIANT_ID] TOMAN\n/help';
+    return 'ARIWATCH commands:\n/stats\n/marketing\n/orders\n/status ORDER_ID confirmed|shipped|cancelled\n/stock WATCH_ID [VARIANT_ID] QUANTITY\n/price WATCH_ID [VARIANT_ID] TOMAN\n/help';
   }
 }

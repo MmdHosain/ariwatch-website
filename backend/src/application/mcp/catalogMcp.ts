@@ -1,10 +1,13 @@
 import { User } from '../../domain/entities/User';
 import { Watch } from '../../domain/entities/Watch';
+import type { DbClient } from '../../domain/ports/Database';
 import { WatchRepository } from '../../domain/repositories/WatchRepository';
 import { searchCatalog } from '../catalog/search';
 import { watchData } from '../catalog/watchValidation';
+import { DemandService } from '../demand/DemandService';
 import { HttpError } from '../errors';
 import { IntegrationService } from '../integrations/IntegrationService';
+import { MarketingService } from '../marketing/MarketingService';
 import { CreateWatchUseCase } from '../use-cases/CreateWatch';
 import { DeleteWatchUseCase } from '../use-cases/DeleteWatch';
 import { GetWatchByIdUseCase } from '../use-cases/GetWatchById';
@@ -19,6 +22,16 @@ export interface CatalogMcpDeps {
   user: User;
   catalog: WatchRepository;
   integrations: IntegrationService;
+  db: DbClient;
+}
+
+function parseDays(raw: unknown): number {
+  if (raw === undefined || raw === null || raw === '') return 30;
+  const days = Number(raw);
+  if (!Number.isFinite(days) || days < 1 || days > 365) {
+    throw new HttpError(400, 'days must be a number between 1 and 365');
+  }
+  return days;
 }
 
 type JsonRpcId = string | number | null;
@@ -96,6 +109,23 @@ async function executeTool(name: string, args: Record<string, unknown>, deps: Ca
       return deps.integrations.prices.list();
     case 'add_competitive_price':
       await deps.integrations.prices.addManual(args);
+      return { success: true };
+    case 'get_demand_report':
+      return new DemandService(deps.db, deps.catalog).getReport(parseDays(args.days));
+    case 'update_demand_request': {
+      const { id, ...patch } = args;
+      return new DemandService(deps.db, deps.catalog).updateRequest(id, patch);
+    }
+    case 'create_original_draft_from_demand':
+      return new DemandService(deps.db, deps.catalog).createOriginalDraft(args);
+    case 'get_marketing_report':
+      return new MarketingService(deps.db, deps.catalog).getIntelligenceReport(parseDays(args.days));
+    case 'list_competitor_signals':
+      return new MarketingService(deps.db, deps.catalog).listSignals();
+    case 'upsert_competitor_signals':
+      return new MarketingService(deps.db, deps.catalog).upsertSignalsBulk(args);
+    case 'delete_competitor_signal':
+      await new MarketingService(deps.db, deps.catalog).deleteSignal(args.id);
       return { success: true };
     default:
       return undefined;

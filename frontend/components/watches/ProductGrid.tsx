@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ProductCard } from "./ProductCard";
 import { Watch } from "../../types";
 import { displayPrice } from "../../services/catalog/pricing";
+import { OriginalRequestWidget } from "./OriginalRequestWidget";
 
 export function ProductGrid({ lang, dict, isFa, watches, currentCategory, query = "", currentSort = "featured", now = Date.now() }: {
   lang: string;
@@ -26,6 +27,7 @@ export function ProductGrid({ lang, dict, isFa, watches, currentCategory, query 
       <div className="py-20 text-center w-full">
         <p className="text-ariwatch-gray font-serif text-xl tracking-wide">{isFa ? "ساعتی مطابق جست‌وجوی شما پیدا نشد." : "No watches match your search."}</p>
         <Link href={`/${lang}/watches`} className="inline-block mt-5 text-sm text-ariwatch-red underline">{isFa ? "مشاهده همه ساعت‌ها" : "View all watches"}</Link>
+        <OriginalRequestWidget variant="empty" lang={lang} initialQuery={query} source="zero_search" />
       </div>
     );
   }

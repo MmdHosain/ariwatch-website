@@ -1,8 +1,9 @@
 import { callApi } from './api.mjs';
+import { INTEL_TOOLS, executeIntelTool } from './intelTools.mjs';
 
 export const MCP_INSTRUCTIONS = [
   'You are connected to the Ariwatch Catalog MCP server with scoped staff_catalog permissions.',
-  'Allowed actions: inspect, create, update, and delete watch products and variants, manage stock and sale pricing, and list or record competitive prices.',
+  'Allowed actions: inspect, create, update, and delete watch products and variants, manage stock and sale pricing, list or record competitive prices, inspect original watch demand reports, manage customer demand requests, create original drafts from demand or competitor gaps, inspect marketing intelligence reports, and manage multi-source competitor signals.',
   'Denied: orders, customers, store settings, discount codes, blog posts, users, and agent API keys are not accessible here.',
   'Currency rule: all monetary fields (price, salePrice, variants[].price, priceToman) MUST be whole Iranian toman (not rial).',
   'Before creating a new watch, call list_watches first to avoid duplicates and to match existing store language, naming, SKU style, and features formatting.',
@@ -51,7 +52,7 @@ const watchFields = {
   },
 };
 
-export const TOOLS = [
+const CATALOG_TOOLS = [
   {
     name: 'verify_agent_access',
     description: 'Verify the configured agent API key and inspect its identity and role.',
@@ -129,6 +130,8 @@ export const TOOLS = [
   },
 ];
 
+export const TOOLS = [...CATALOG_TOOLS, ...INTEL_TOOLS];
+
 export async function executeTool(name, args = {}) {
   switch (name) {
     case 'verify_agent_access':
@@ -159,6 +162,6 @@ export async function executeTool(name, args = {}) {
     case 'add_competitive_price':
       return callApi('/api/admin/prices', { method: 'POST', body: args });
     default:
-      throw new Error(`Unknown tool: ${name}`);
+      return executeIntelTool(name, args);
   }
 }

@@ -28,6 +28,8 @@ import { createOrderExportRoutes } from './routes/orderExportRoutes';
 import { createAgentKeyRoutes } from './routes/agentKeyRoutes';
 import { createMcpRoutes } from './routes/mcpRoutes';
 import { createAnalyticsRoutes } from './routes/analyticsRoutes';
+import { createDemandRoutes } from './routes/demandRoutes';
+import { createMarketingRoutes } from './routes/marketingRoutes';
 import { resolveStorefrontMediaDirectory } from '../infrastructure/media/storefrontMedia';
 
 export function createApp(options: { db?: Database; auth?: AuthService; gateway?: PaymentGateway; watchRepository?: WatchRepository; integrationProviders?: IntegrationProviders; storefrontMediaDirectory?: string } = {}) {
@@ -101,7 +103,7 @@ export function createApp(options: { db?: Database; auth?: AuthService; gateway?
     try { await db.$queryRaw`SELECT 1`; res.json({ status: 'READY' }); }
     catch { res.status(503).json({ status: 'UNAVAILABLE' }); }
   });
-  const mcpRoutes = createMcpRoutes(auth, catalog, integrations);
+  const mcpRoutes = createMcpRoutes(auth, catalog, integrations, db);
   app.use('/mcp', mcpRoutes);
   app.use('/api/mcp', mcpRoutes);
   app.use('/api/auth', createAuthRoutes(auth));
@@ -119,6 +121,8 @@ export function createApp(options: { db?: Database; auth?: AuthService; gateway?
   app.use('/api', createCommerceFeatureRoutes(auth, orders, db, storefrontMediaDirectory));
   app.use('/api', createIntegrationRoutes(auth, integrations, bot, notifications, db));
   app.use('/api', createAnalyticsRoutes(auth, db));
+  app.use('/api', createDemandRoutes(auth, db, catalog));
+  app.use('/api', createMarketingRoutes(auth, db, catalog));
   app.use('/torob_api/v3', createTorobRoutes(db));
   app.use('/api', createFormRoutes(db));
   app.use((_req, res) => { res.status(404).json({ error: 'Endpoint not found' }); });

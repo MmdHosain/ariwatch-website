@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { IntegrationService } from '../../application/integrations/IntegrationService';
 import { handleMcpJsonRpcMessage, JsonRpcResponse } from '../../application/mcp/catalogMcp';
 import { AuthService } from '../../application/services/AuthService';
+import type { DbClient } from '../../domain/ports/Database';
 import { WatchRepository } from '../../domain/repositories/WatchRepository';
 import { asyncRoute, authMiddleware, rateLimit } from '../middleware';
 import { requirePermission } from '../permissions';
@@ -12,12 +13,13 @@ export function createMcpRoutes(
   auth: Pick<AuthService, 'authenticate'>,
   catalog: WatchRepository,
   integrations: IntegrationService,
+  db: DbClient,
 ): Router {
   const router = Router();
   router.use(rateLimit(120, 60_000), authMiddleware(auth), requirePermission('catalog'));
 
   router.post('/', asyncRoute(async (req, res) => {
-    const deps = { user: req.user!, catalog, integrations };
+    const deps = { user: req.user!, catalog, integrations, db };
     const body = req.body;
 
     if (Array.isArray(body)) {

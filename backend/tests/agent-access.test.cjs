@@ -84,7 +84,10 @@ test('agent API keys are admin-managed, scoped to staff_catalog, revocable/expir
   assert.equal(initRes.result.serverInfo.name, 'ariwatch-catalog-mcp');
   assert.ok(typeof initRes.result.instructions === 'string' && initRes.result.instructions.length > 20);
   const toolsRes = await mcp.request('tools/list', {});
-  assert.ok(toolsRes.result.tools.some(item => item.name === 'create_watch'));
+  const names = toolsRes.result.tools.map(item => item.name);
+  for (const required of ['create_watch', 'get_demand_report', 'get_marketing_report', 'upsert_competitor_signals', 'create_original_draft_from_demand']) {
+    assert.ok(names.includes(required), `missing stdio tool ${required}`);
+  }
 
   const addRes = await mcp.request('tools/call', {
     name: 'create_watch',
@@ -105,6 +108,16 @@ test('agent API keys are admin-managed, scoped to staff_catalog, revocable/expir
 
   const delRes = await mcp.request('tools/call', { name: 'delete_watch', arguments: { id: watch.id } });
   assert.equal(JSON.parse(delRes.result.content[0].text).success, true);
+
+  const sigRes = await mcp.request('tools/call', {
+    name: 'upsert_competitor_signals',
+    arguments: { signals: [{ sourceName: 'Torob', brand: 'Tudor', modelName: 'Black Bay 58 M79030N-0001', popularityScore: 85 }] },
+  });
+  assert.equal(JSON.parse(sigRes.result.content[0].text).upsertedCount, 1);
+  const mktRes = await mcp.request('tools/call', { name: 'get_marketing_report', arguments: { days: 30 } });
+  assert.ok(JSON.parse(mktRes.result.content[0].text).competitors.assortmentGaps.some(g => g.referenceCode === 'M79030N-0001'));
+  const demRes = await mcp.request('tools/call', { name: 'get_demand_report', arguments: { days: 30 } });
+  assert.ok(Array.isArray(JSON.parse(demRes.result.content[0].text).marketOpportunities));
 
   const keysList = await api('/api/admin/agent-keys', { token: adminToken });
   assert.ok(keysList.data[0].lastUsedAt, 'lastUsedAt must be recorded');

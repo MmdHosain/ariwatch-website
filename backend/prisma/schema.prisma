@@ -30,6 +30,7 @@ model Watch {
   stockAlerts         StockAlert[]
   competitivePrices   CompetitivePrice[]
   marketplaceMappings MarketplaceMapping[]
+  demandRequests      WatchDemandRequest[]
 
   @@index([status], map: "watches_status_idx")
   @@map("watches")
@@ -396,4 +397,77 @@ model AnalyticsEvent {
   @@index([watchId, createdAt(sort: Desc)], map: "analytics_events_watch_created_idx")
   @@index([visitorHash, createdAt(sort: Desc)], map: "analytics_events_visitor_created_idx")
   @@map("analytics_events")
+}
+
+model WatchSearchEvent {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  rawQuery            String   @map("raw_query") @db.VarChar(120)
+  normalizedQuery     String   @map("normalized_query") @db.VarChar(120)
+  detectedBrand       String   @default("") @map("detected_brand") @db.VarChar(60)
+  detectedReference   String   @default("") @map("detected_reference") @db.VarChar(80)
+  categoryFilter      String   @default("all") @map("category_filter") @db.VarChar(20)
+  resultCount         Int      @default(0) @map("result_count")
+  originalResultCount Int      @default(0) @map("original_result_count")
+  visitorHash         String   @map("visitor_hash") @db.Char(64)
+  lang                String   @default("fa") @db.VarChar(2)
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([createdAt(sort: Desc)], map: "watch_search_events_created_idx")
+  @@index([normalizedQuery, createdAt(sort: Desc)], map: "watch_search_events_norm_created_idx")
+  @@index([detectedBrand, createdAt(sort: Desc)], map: "watch_search_events_brand_created_idx")
+  @@index([originalResultCount, createdAt(sort: Desc)], map: "watch_search_events_orig_created_idx")
+  @@map("watch_search_events")
+}
+
+model WatchDemandRequest {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  brand         String   @db.VarChar(80)
+  modelQuery    String   @map("model_query") @db.VarChar(200)
+  referenceCode String   @default("") @map("reference_code") @db.VarChar(80)
+  normalizedKey String   @map("normalized_key") @db.VarChar(160)
+  budgetToman   Decimal? @map("budget_toman") @db.Decimal(16, 0)
+  customerName  String   @default("") @map("customer_name") @db.VarChar(120)
+  contact       String   @default("") @db.VarChar(254)
+  notes         String   @default("") @db.VarChar(1500)
+  source        String   @default("catalog_form") @db.VarChar(32)
+  status        String   @default("new") @db.VarChar(24)
+  linkedWatchId String?  @map("linked_watch_id") @db.Uuid
+  adminNotes    String   @default("") @map("admin_notes") @db.VarChar(1000)
+  lang          String   @default("fa") @db.VarChar(2)
+  visitorHash   String   @default("") @map("visitor_hash") @db.Char(64)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  linkedWatch Watch? @relation(fields: [linkedWatchId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt(sort: Desc)], map: "watch_demand_requests_status_created_idx")
+  @@index([brand, createdAt(sort: Desc)], map: "watch_demand_requests_brand_created_idx")
+  @@index([normalizedKey], map: "watch_demand_requests_norm_key_idx")
+  @@map("watch_demand_requests")
+}
+
+model CompetitorSignal {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sourceName      String   @map("source_name") @db.VarChar(120)
+  sourceType      String   @default("competitor_store") @map("source_type") @db.VarChar(32)
+  signalKind      String   @default("competitor_bestseller") @map("signal_kind") @db.VarChar(32)
+  brand           String   @db.VarChar(80)
+  modelName       String   @map("model_name") @db.VarChar(200)
+  referenceCode   String   @default("") @map("reference_code") @db.VarChar(80)
+  normalizedKey   String   @map("normalized_key") @db.VarChar(160)
+  priceToman      Decimal? @map("price_toman") @db.Decimal(16, 0)
+  priceUsd        Decimal? @map("price_usd") @db.Decimal(12, 2)
+  inStock         Boolean  @default(true) @map("in_stock")
+  popularityScore Int      @default(60) @map("popularity_score")
+  url             String   @default("") @db.VarChar(2000)
+  notes           String   @default("") @db.VarChar(1500)
+  observedAt      DateTime @default(now()) @map("observed_at") @db.Timestamptz(6)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([sourceName, normalizedKey, signalKind], map: "competitor_signals_source_key_kind_uq")
+  @@index([brand, observedAt(sort: Desc)], map: "competitor_signals_brand_obs_idx")
+  @@index([sourceType, observedAt(sort: Desc)], map: "competitor_signals_type_obs_idx")
+  @@index([normalizedKey], map: "competitor_signals_norm_key_idx")
+  @@map("competitor_signals")
 }

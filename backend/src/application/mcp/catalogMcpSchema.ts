@@ -1,11 +1,13 @@
+import { INTEL_MCP_TOOLS } from './catalogMcpIntelSchema';
+
 export const MCP_SERVER_INFO = {
   name: 'ariwatch-catalog-mcp',
-  version: '1.1.0',
+  version: '1.2.0',
 } as const;
 
 export const MCP_INSTRUCTIONS = [
   'You are connected to the Ariwatch Catalog MCP server with scoped staff_catalog permissions.',
-  'Allowed actions: inspect, create, update, and delete watch products and variants, manage stock and sale pricing, and list or record competitive prices.',
+  'Allowed actions: inspect, create, update, and delete watch products and variants, manage stock and sale pricing, list or record competitive prices, inspect original watch demand reports, manage customer demand requests, create original drafts from demand or competitor gaps, inspect marketing intelligence reports, and manage multi-source competitor signals.',
   'Denied: orders, customers, store settings, discount codes, blog posts, users, and agent API keys are not accessible here.',
   'Currency rule: all monetary fields (price, salePrice, variants[].price, priceToman) MUST be whole Iranian toman (not rial).',
   'Drafts: pass status "draft" to save unpublished watches without price or imageUrl (stock defaults to 0); publishing requires a positive price and valid imageUrl.',
@@ -55,7 +57,7 @@ const watchFields = {
   },
 };
 
-export const MCP_TOOLS = [
+const CATALOG_MCP_TOOLS = [
   {
     name: 'verify_agent_access',
     description: 'Verify the configured agent API key and inspect its identity and role.',
@@ -129,3 +131,5 @@ export const MCP_TOOLS = [
     },
   },
 ];
+
+export const MCP_TOOLS = [...CATALOG_MCP_TOOLS, ...INTEL_MCP_TOOLS];
