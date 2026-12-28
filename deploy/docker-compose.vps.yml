@@ -146,6 +146,7 @@ services:
     image: ghcr.io/umami-software/umami:postgresql-latest
     container_name: ariwatch-umami
     profiles: ["umami"]
+    pull_policy: if_not_present
     restart: unless-stopped
     environment:
       DATABASE_URL: postgres://${UMAMI_DB_USER:-umami}:${UMAMI_DB_PASSWORD:-}@umami-db:5432/${UMAMI_DB_NAME:-umami}

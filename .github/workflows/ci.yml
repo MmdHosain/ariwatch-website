@@ -102,7 +102,7 @@ jobs:
     needs: docker
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     permissions:
       contents: read
       packages: write
@@ -128,7 +128,7 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
 
       - name: Sync compose file and deploy on VPS
-        timeout-minutes: 6
+        timeout-minutes: 10
         env:
           SSH_HOST: ${{ secrets.VPS_HOST || secrets.SSH_HOST || vars.VPS_HOST || vars.SSH_HOST }}
           SSH_USER: ${{ secrets.VPS_USER || secrets.SSH_USER || vars.VPS_USER || vars.SSH_USER || 'root' }}
@@ -160,6 +160,25 @@ jobs:
             -o IPQoS=none
             -o KexAlgorithms=curve25519-sha256,ecdh-sha2-nistp256,diffie-hellman-group14-sha256
           )
+          UMAMI_IMAGE="ghcr.io/umami-software/umami:postgresql-latest"
+          NEED_UMAMI=$(ssh "${SSH_OPTS[@]}" -p "$SSH_PORT" "${SSH_USER}@${SSH_HOST}" bash -s -- "$DEPLOY_PATH" "$UMAMI_IMAGE" <<'CHECK_EOF' | tr -d '[:space:]'
+          set -euo pipefail
+          cd "$1"
+          if [ -f .env ] && grep -Eq '^[[:space:]]*COMPOSE_PROFILES=.*umami' .env; then
+            if ! docker image inspect "$2" >/dev/null 2>&1; then
+              echo "yes"
+              exit 0
+            fi
+          fi
+          echo "no"
+          CHECK_EOF
+          )
+          if [ "$NEED_UMAMI" = "yes" ]; then
+            echo "Umami profile enabled on VPS and image missing locally; pulling on GH Actions runner and streaming to VPS..."
+            docker pull "$UMAMI_IMAGE"
+            docker save "$UMAMI_IMAGE" | gzip -4 | ssh "${SSH_OPTS[@]}" -p "$SSH_PORT" "${SSH_USER}@${SSH_HOST}" "gunzip | docker load"
+            echo "Umami image loaded on VPS."
+          fi
           COMPOSE_B64=$(base64 -w0 deploy/docker-compose.vps.yml)
           {
             printf 'DEPLOY_PATH=%q\n' "$DEPLOY_PATH"
