@@ -23,7 +23,7 @@ export function FooterLinks({ lang, dict, config }: { lang: string; dict: any; c
         [`/${lang}/watches`, dict.footer.shopByStyle],
         [`/${lang}/watches`, dict.footer.shopByColour],
         [`/${lang}/watches`, dict.footer.shopByStrap],
-        [`/${lang}/support`, dict.footer.sizeGuide],
+        [`/${lang}/support#size-guide`, dict.footer.sizeGuide],
       ],
     },
     {
@@ -32,9 +32,9 @@ export function FooterLinks({ lang, dict, config }: { lang: string; dict: any; c
       title: `${dict.footer.purchaseSupport} +`,
       links: [
         [`/${lang}/concierge`, dict.footer.requestVideo],
-        [`/${lang}/support`, dict.footer.deliveryInfo],
-        [`/${lang}/support`, dict.footer.reviewPeriod],
-        [`/${lang}/support`, dict.footer.faq],
+        [`/${lang}/support#shipping-payment`, dict.footer.deliveryInfo],
+        [`/${lang}/support#returns`, dict.footer.reviewPeriod],
+        [`/${lang}/support#faq`, dict.footer.faq],
       ],
     },
     {

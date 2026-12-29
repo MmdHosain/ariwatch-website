@@ -70,7 +70,7 @@ export function buildSecondaryPanels(lang: string, m: Record<string, string>): R
       secondaryGroupTitle: isFa ? "خدمات" : "SERVICES",
       secondaryLinks: [
         { label: m.highCopyOrder || (isFa ? "سفارش اختصاصی های‌کپی" : "Custom High Copy"), href: `/${lang}/concierge` },
-        { label: m.originalVsHighCopy || (isFa ? "تفاوت اورجینال و های‌کپی" : "Original vs High Copy"), href: `/${lang}/support` },
+        { label: m.originalVsHighCopy || (isFa ? "تفاوت اورجینال و های‌کپی" : "Original vs High Copy"), href: `/${lang}/support#authenticity` },
       ],
     },
     original: {
@@ -130,9 +130,9 @@ export function buildSecondaryPanels(lang: string, m: Record<string, string>): R
           href: `/${lang}/support`,
           ctaLabel: isFa ? "مشاهده راهنمای کامل" : "VIEW FULL GUIDE",
           cards: [
-            { label: m.originalVsHighCopy || (isFa ? "اورجینال یا های‌کپی؟" : "ORIGINAL VS HIGH COPY"), href: `/${lang}/support`, image: "/resourses/photo-1612817159949-195b6eb9e31a.jpg" },
-            { label: m.shippingPayment || (isFa ? "ارسال و پرداخت" : "SHIPPING & PAYMENT"), href: `/${lang}/support`, image: "/resourses/lifestyle-watch-2.jpg" },
-            { label: m.faq || (isFa ? "سوالات متداول" : "FAQ"), href: `/${lang}/support`, image: "/resourses/photo-1585123334904-845d60e97b29.jpg" },
+            { label: m.originalVsHighCopy || (isFa ? "اورجینال یا های‌کپی؟" : "ORIGINAL VS HIGH COPY"), href: `/${lang}/support#authenticity`, image: "/resourses/photo-1612817159949-195b6eb9e31a.jpg" },
+            { label: m.shippingPayment || (isFa ? "ارسال و پرداخت" : "SHIPPING & PAYMENT"), href: `/${lang}/support#shipping-payment`, image: "/resourses/lifestyle-watch-2.jpg" },
+            { label: m.faq || (isFa ? "سوالات متداول" : "FAQ"), href: `/${lang}/support#faq`, image: "/resourses/photo-1585123334904-845d60e97b29.jpg" },
           ],
         },
       ],

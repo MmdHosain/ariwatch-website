@@ -1,0 +1,107 @@
+{
+  "guide": {
+    "kicker": "AriWatch Buying Guide & Support Center",
+    "title": "Luxury Watch Buying Guide",
+    "subtitle": "Everything to know before choosing an Original, High Copy, or Custom Order timepiece—covering authenticity, wrist sizing, payment paths, insured shipping, and mechanical care.",
+    "nav": [
+      { "id": "authenticity", "label": "Authenticity & Tiers" },
+      { "id": "size-guide", "label": "Size Guide" },
+      { "id": "shipping-payment", "label": "Payment & Shipping" },
+      { "id": "returns", "label": "Review & Returns" },
+      { "id": "care", "label": "Watch Care" },
+      { "id": "faq", "label": "FAQ" }
+    ],
+    "authenticity": {
+      "kicker": "Radical Transparency",
+      "title": "Original vs High Copy vs Custom Order",
+      "intro": "At AriWatch, non-original watches are never presented as authentic. Every timepiece is placed in one of three clearly separated categories.",
+      "headers": ["Criteria", "Original", "High Copy", "Custom Order"],
+      "rows": [
+        ["Authenticity & Source", "Factory-made with unique serial & verifiable provenance", "Non-original; clearly labelled prior to purchase", "Rare or unlisted references sourced via verified partners"],
+        ["Box & Papers", "Original box, international warranty card & booklets", "Dedicated store presentation box per model specs", "Confirmed in advance via concierge quotation"],
+        ["Movement & Specs", "Manufacturer calibre with official certification", "Movement type and materials disclosed up front", "Exact reference, dial, and specs verified before sourcing"],
+        ["Ordering Path", "Online up to 100M toman; private concierge above 100M", "Direct online checkout & express dispatch", "Submitted through the bespoke concierge form"],
+        ["Verification & Review", "7-day unworn authenticity & review period", "Pre-dispatch quality check and support", "Direct concierge verification, pricing & handover"]
+      ]
+    },
+    "sizing": {
+      "kicker": "Fit & Proportion",
+      "title": "Wrist & Case Size Guide",
+      "intro": "Measure your wrist circumference with a flexible tape and check lug-to-lug length alongside case diameter for the most natural fit.",
+      "headers": ["Wrist Circumference", "Case Diameter", "Max Lug-to-Lug", "Recommended Fit"],
+      "rows": [
+        ["15 – 16 cm", "34 – 38 mm", "Up to 45 mm", "Classic dress watches & slender wrists"],
+        ["16 – 17.5 cm", "38 – 40 mm", "Up to 47 mm", "Versatile sweet spot for daily & formal wear"],
+        ["17.5 – 19 cm", "40 – 42 mm", "Up to 49.5 mm", "Ideal for dive, sport & GMT timepieces"],
+        ["19 cm+", "41 – 44 mm", "Up to 52 mm", "Balanced for chronographs & bold cases"]
+      ],
+      "tipTitle": "Square & Dive Case Note",
+      "tipBody": "Square cases like the Cartier Santos wear larger than their nominal width (the 35.1mm Medium fits like a 38–39mm round watch). Dive bezels frame a tighter dial, allowing pieces like the 39mm Tudor Black Bay 58 to suit a wide range of wrists."
+    },
+    "paymentShipping": {
+      "kicker": "Secure Checkout & Logistics",
+      "title": "Payment Paths & Insured Delivery",
+      "paths": [
+        {
+          "badge": "Orders up to 100,000,000 toman",
+          "title": "Direct Online Checkout via Zarinpal",
+          "body": "In line with Iranian banking gateway (Shaparak/Zarinpal) transaction caps, watches priced at or below 100M toman can be purchased directly online. Availability displays cleanly as 'In Stock' or 'Only 1 remaining'—never raw warehouse counts."
+        },
+        {
+          "badge": "Orders above 100,000,000 toman",
+          "title": "Private Concierge Inquiry & Verification",
+          "body": "For high-value original watches, clicking 'Inquire & Order' connects you with an AriWatch specialist to confirm live availability, full-set documentation, final pricing, and secure settlement prior to insured handover."
+        }
+      ],
+      "shippingTitle": "Delivery Options",
+      "shippingItems": [
+        "Tehran delivery: scheduled hand-delivery via dedicated courier in sealed packaging.",
+        "Nationwide Iran: fully insured express shipping with live tracking coverage.",
+        "Bespoke & international orders: sourcing lead time and insured courier schedule confirmed upfront."
+      ]
+    },
+    "returns": {
+      "kicker": "Peace of Mind",
+      "title": "Quality Inspection & 7-Day Review Policy",
+      "steps": [
+        { "num": "01", "title": "Reference & Serial Match", "body": "Cross-checking case serial and reference numbers against the warranty card and invoice." },
+        { "num": "02", "title": "Loupe & Visual Check", "body": "Inspecting dial printing, hands, sapphire crystal, bezel alignment, and clasp action." },
+        { "num": "03", "title": "Documentation & Sealing", "body": "Recording pre-dispatch condition video and applying protective, insured packaging." },
+        { "num": "04", "title": "7-Day Original Review", "body": "Seven days to inspect originality after delivery, provided the watch remains unworn with all seals intact." }
+      ],
+      "note": "To remain eligible for return or exchange, watches must stay unworn with bracelet links untouched and all original boxes, warranty cards, booklets, and protective films intact."
+    },
+    "care": {
+      "kicker": "Longevity & Value",
+      "title": "Five Mechanical Watch Care Rules",
+      "items": [
+        { "title": "Water Resistance & Crowns", "body": "Verify crowns and pushers are screwed down before water contact, and avoid saunas or hot showers that weaken gaskets." },
+        { "title": "Avoid Strong Magnetism", "body": "Keep watches away from speakers, laptop edges, and magnetic bag clasps to prevent balance-spring magnetization." },
+        { "title": "Date-Change Safety Zone", "body": "Avoid quick-setting the date between 9 PM and 3 AM; move hands to 6:30 first, then set the date safely." },
+        { "title": "Gentle Winding", "body": "For manual-wind calibres, wind smoothly until mild resistance is felt—never force the crown past full wind." },
+        { "title": "Service & Full-Set Storage", "body": "Schedule professional servicing and gasket checks every 5–7 years, and preserve original boxes and papers." }
+      ]
+    },
+    "faqs": {
+      "kicker": "Common Questions",
+      "title": "Frequently Asked Questions",
+      "items": [
+        { "q": "Why do watches over 100M toman show 'Inquire & Order' instead of Add to Cart?", "a": "Iranian online gateway limits (Shaparak/Zarinpal) cap single transactions at 100M toman. High-value originals also warrant confirming live availability, papers, and insured handover directly with a specialist." },
+        { "q": "Are all displayed watches stocked locally in Tehran?", "a": "Direct-checkout models marked 'In Stock' or 'Only 1 remaining' are ready for dispatch. Inquiry-based originals are either held in our selection or sourced via verified partners upon confirmation." },
+        { "q": "How long does delivery take?", "a": "For ready-to-ship pieces, insured delivery timing in Tehran and nationwide is scheduled immediately after order confirmation. Bespoke sourcing lead times are confirmed prior to finalizing your order." },
+        { "q": "How can I verify an original watch's authenticity?", "a": "Every original piece ships with verifiable serial and reference documentation, original set items where specified, and a 7-day review window so you can inspect or authenticate it with confidence." },
+        { "q": "Are High Copy watches ever sold as Original?", "a": "Never. High Copy pieces sit in a strictly separate category and are clearly labelled across cards, product pages, and checkout." },
+        { "q": "Can I request a live video of a watch before ordering?", "a": "Yes. Use our Concierge form to request detailed close-up photos or video for any model you are considering." },
+        { "q": "What is your return policy?", "a": "Original watches carry a 7-day unworn review period. All protective seals, tags, boxes, and documentation must remain completely intact." },
+        { "q": "What if a model I want is not listed?", "a": "Submit the brand, reference, and preferences on our Concierge page and our team will confirm sourcing availability, current pricing, and timeline." },
+        { "q": "How are original watch prices calculated?", "a": "Prices reflect live global market benchmarks converted transparently and rounded cleanly. Final pricing for inquiry-based models is locked at order confirmation." },
+        { "q": "Do you support international insured shipping?", "a": "Yes. International deliveries are arranged individually via insured courier through our private concierge team." }
+      ],
+      "ctaTitle": "Still deciding on the right timepiece?",
+      "ctaBody": "Our specialists are ready to help compare references, check wrist sizing, and confirm live availability.",
+      "ctaConcierge": "Speak with Concierge",
+      "ctaJournal": "Read the Journal",
+      "ctaWatches": "Explore Original Watches"
+    }
+  }
+}

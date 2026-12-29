@@ -1,0 +1,139 @@
+{
+  "storyContent": {
+    "kicker": "The AriWatch Story / Arash Ariya Rad Company",
+    "title": "About AriWatch",
+    "subtitle": "A transparent destination for luxury watches, verifiable authenticity, and bespoke sourcing.",
+    "heroImage": "/resourses/photo-1524592094714-0f0654e20314.jpg",
+    "manifesto": {
+      "heading": "Why AriWatch Exists",
+      "paragraphs": [
+        "AriWatch was built to solve a fundamental gap in the luxury watch market: eliminating ambiguity around authenticity, pricing, and category labeling. Where buyers are too often forced to rely on guesswork, we commit to radical clarity from the very first glance.",
+        "Operating under Arash Ariya Rad Company, every timepiece on AriWatch carries an explicit category, accurate reference details, and an ordering path matched to its value. Original, High Copy, and Custom Order collections stay strictly separated so trust is never compromised for short-term sales.",
+        "Whether you are sourcing a flagship Rolex, Omega, Cartier, or Tudor reference or selecting your first mechanical watch from Tissot, Hamilton, Seiko, or Orient, our mission stays consistent: expert guidance from discovery through insured handover."
+      ]
+    },
+    "pillarsTitle": "Our Four Core Standards",
+    "pillars": [
+      {
+        "num": "01",
+        "title": "Strict Category Transparency",
+        "body": "Original, High Copy, and Custom Order watches remain clearly separated across listings, menus, and checkout."
+      },
+      {
+        "num": "02",
+        "title": "Multi-Stage Authenticity Check",
+        "body": "Every original watch is reviewed for reference accuracy, serial consistency, finishing, and accompanying documentation."
+      },
+      {
+        "num": "03",
+        "title": "Global-Indexed Fair Pricing",
+        "body": "Original pricing reflects live international benchmarks converted transparently and rounded cleanly."
+      },
+      {
+        "num": "04",
+        "title": "Private Concierge Sourcing",
+        "body": "Direct availability checks, live video requests, and tailored coordination for high-value orders above 100M toman."
+      }
+    ],
+    "processTitle": "From Inquiry to Insured Handover",
+    "processSteps": [
+      { "step": "Step 1", "title": "Trusted Sourcing", "body": "Locating exact references from our curated selection or verified international partners." },
+      { "step": "Step 2", "title": "Technical Inspection", "body": "Checking serial numbers, warranty cards, dial finishing, and mechanical integrity." },
+      { "step": "Step 3", "title": "Clear Documentation", "body": "Confirming final pricing, set contents, and optional live video prior to dispatch." },
+      { "step": "Step 4", "title": "Insured Delivery & Support", "body": "Protected Tehran courier or nationwide insured shipping backed by a 7-day original review." }
+    ],
+    "chaptersTitle": "Chapters of the AriWatch World",
+    "chaptersIntro": "Meet the leadership, visual direction, and operational foundation behind AriWatch.",
+    "companyProfile": {
+      "kicker": "Corporate & Operational Foundation",
+      "title": "Arash Ariya Rad Company",
+      "body": "Arash Ariya Rad Company powers AriWatch's supply chain, multi-stage inspection, customer support, and insured logistics—ensuring every transaction is structured, accountable, and built for lasting trust.",
+      "ctaStory": "Read Company Profile",
+      "ctaGuide": "Buying Guide",
+      "ctaJournal": "Watch Journal",
+      "ctaConcierge": "Contact Concierge"
+    },
+    "chapters": {
+      "arashKhandan": {
+        "slug": "arash-khandan",
+        "tag": "Leadership & Vision",
+        "title": "Arash Khandan & the AriWatch Journey",
+        "summary": "Building a trust-first platform centered on transparency, global pricing clarity, and collector respect.",
+        "image": "/images/editorial-portrait.jpg",
+        "paragraphs": [
+          "AriWatch began with a clear observation: luxury watch enthusiasts faced fragmented product data, opaque pricing, and inconsistent labeling between original and non-original watches.",
+          "Arash Khandan designed the platform around three enduring principles: strict product categorization, fair pricing tied to real international benchmarks, and knowledgeable guidance before and after purchase.",
+          "Rather than displaying artificial warehouse counters or unrealistic delivery promises, every storefront flow mirrors real operations—direct online checkout up to the banking gateway limit, and private concierge verification for high-value originals.",
+          "Our long-term goal is building an informed collector community supported by in-depth articles, accurate sizing tables, and a transparent 7-day review standard."
+        ],
+        "highlights": [
+          "Established strict separation of Original, High Copy, and Custom Order tiers",
+          "Introduced luxury inquiry availability for high-value original references",
+          "Invested in bilingual horological education and buying guides"
+        ],
+        "ctaLabel": "Explore Original Watches",
+        "ctaHref": "/watches?category=original"
+      },
+      "melina": {
+        "slug": "melina",
+        "tag": "Visual Story",
+        "title": "Melina & the Visual Language",
+        "summary": "Distraction-free presentation, true proportions, and refined lighting so every dial speaks clearly.",
+        "image": "/resourses/lifestyle-watch-1.jpg",
+        "paragraphs": [
+          "In fine watchmaking, imagery is the first bridge of trust. Directed by Melina, AriWatch's visual language follows a calm, honest principle: present every watch clearly without excessive clutter or distortion.",
+          "Subtle lacquer sheen, sapphire curvature, brushed bevels, and true wrist presence come through only when lighting and framing stay disciplined.",
+          "That is why our product galleries display full uncropped studio photographs on crisp white surfaces—ensuring lugs, crowns, and bracelets remain completely visible.",
+          "The goal is practical as well as aesthetic: helping buyers evaluate real proportions, dial tone, and versatility before placing an order."
+        ],
+        "highlights": [
+          "Uncropped studio packshots presented on clean white backgrounds",
+          "Focus on dial texture, case architecture, and true wrist proportion",
+          "Cohesive visual rhythm across product pages, guides, and journal"
+        ],
+        "ctaLabel": "Read the Watch Journal",
+        "ctaHref": "/blog"
+      },
+      "company": {
+        "slug": "company",
+        "tag": "The Company",
+        "title": "Arash Ariya Rad Company: Operational Foundation",
+        "summary": "Supply management, quality control, and insured logistics powering every AriWatch order.",
+        "image": "/resourses/lifestyle-watch-3.jpg",
+        "paragraphs": [
+          "Behind every calm luxury experience stands a disciplined operating structure. Arash Ariya Rad Company serves as the operational backbone of AriWatch—overseeing sourcing, inspection, inventory governance, and insured delivery.",
+          "Original watches are sourced through verified channels with structured reference tracking and global market price comparisons so pricing remains transparent and defensible.",
+          "High-value orders pass through multi-stage quality verification before sealing, accompanied by scheduled insured dispatch tailored to each client.",
+          "This corporate structure ensures concierge requests, post-purchase questions, and 7-day originality review requests are handled with lasting accountability."
+        ],
+        "highlights": [
+          "Centralized sourcing, serial verification, and quality control",
+          "Transparent pricing grounded in global dealer benchmarks",
+          "Scheduled Tehran handover and nationwide insured shipping"
+        ],
+        "ctaLabel": "View Terms & Policies",
+        "ctaHref": "/terms"
+      },
+      "behindTheScenes": {
+        "slug": "behind-the-scenes",
+        "tag": "Behind the Scenes",
+        "title": "New Models & Behind the Scenes",
+        "summary": "How we analyze collector demand, curate global icons, and prepare authentic catalog releases.",
+        "image": "/resourses/editorial-patek-2.jpg",
+        "paragraphs": [
+          "Every timepiece added to AriWatch is chosen deliberately. We continuously monitor customer search demand, collector requests, and global market trends to prioritize references with lasting merit.",
+          "From Swiss icons like the Rolex Submariner, Cartier Santos, and Omega Speedmaster to accessible mechanical favorites from Tissot, Hamilton, Seiko, and Orient, each listing is reviewed technically before publishing.",
+          "Ahead of confirming any inquiry-based order, our team validates live availability, set completeness, and optional video documentation so zero surprises reach handover.",
+          "Looking for a reference not currently displayed? Submit your inquiry through our Bespoke Concierge and our sourcing team will track it down."
+        ],
+        "highlights": [
+          "Demand-driven curation backed by real search and market signals",
+          "Growing catalog spanning 15 respected Swiss and Japanese houses",
+          "Dedicated custom sourcing for rare and unlisted references"
+        ],
+        "ctaLabel": "Request a Custom Model",
+        "ctaHref": "/concierge"
+      }
+    }
+  }
+}

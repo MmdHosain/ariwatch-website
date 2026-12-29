@@ -3,6 +3,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
 import { mobileNumber } from '../../application/validation';
 import { createPasswordHash, hashPassword } from '../../application/auth/password';
+import { seedEditorialBlog } from './editorial/seedEditorialBlog';
 import type { Database } from '../../domain/ports/Database';
 export type { Database, DbClient, PrismaDb, PrismaTx } from '../../domain/ports/Database';
 
@@ -77,5 +78,6 @@ export async function initDb(): Promise<void> {
         await tx.user.update({ where: { id: row.id }, data: { role: 'user', passwordHash: null, passwordSalt: null } });
       }
     }
+    await seedEditorialBlog(tx);
   });
 }
