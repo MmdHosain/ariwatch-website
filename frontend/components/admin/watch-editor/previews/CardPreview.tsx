@@ -56,12 +56,12 @@ export function CardPreview({
             viewport === 'mobile' ? 'w-[220px]' : 'w-full max-w-[290px]'
           }`}
         >
-          <div className="relative w-full aspect-[4/5] bg-[#f4f4f4] mb-4 overflow-hidden flex items-center justify-center border border-gray-100">
+          <div className="relative w-full aspect-[4/5] bg-white p-3 mb-4 overflow-hidden flex items-center justify-center border border-gray-100">
             <PreviewImage
               imageUrl={watch.imageUrl}
               alt={displayName}
               isFa={isFa}
-              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out"
+              className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500 ease-out"
             />
             <span className="absolute top-3 start-3 text-[9px] font-bold bg-white border border-gray-200 px-2 py-1">
               {badge}

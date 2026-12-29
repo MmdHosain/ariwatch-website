@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Watch } from '../../../types';
 import { formatPrice } from '../../../services/format';
-import { selectedPrice } from '../../../services/catalog/pricing';
+import { selectedPrice, requiresConciergeOrder, watchAvailability } from '../../../services/catalog/pricing';
 import { initialVariantId } from '../../../services/catalog/selection';
 import { useSaleClock } from '../../../hooks/useSaleClock';
 import { useCart } from '../../../context/CartContext';
@@ -16,6 +16,11 @@ export function ProductInfo({ lang, dict, watch, requestedVariantId }: { lang: s
   const { addToCart } = useCart();
   const variant = variants.find(item => item.id === variantId), stock = variant?.stockQuantity ?? watch.stockQuantity;
   const pricing = selectedPrice(watch, variantId || undefined, useSaleClock(watch));
+  const conciergeOnly = requiresConciergeOrder(watch, pricing.price);
+  const availability = watchAvailability(watch, stock, pricing.price);
+  const conciergeHref = `/${lang}/concierge?model=${encodeURIComponent(watch.name)}`;
+  const availabilityClass = availability === 'out_of_stock' ? 'text-red-700' : availability === 'inquiry' ? 'text-ariwatch-black font-medium' : availability === 'only_one_left' ? 'text-amber-700 font-medium' : 'text-green-700';
+  const availabilityLabel = availability === 'out_of_stock' ? (fa ? 'ناموجود' : 'Out of stock') : availability === 'inquiry' ? (dict.pdp.availableOnInquiry || (fa ? 'قابل سفارش با استعلام' : 'Available upon inquiry')) : availability === 'only_one_left' ? (dict.pdp.onlyOneLeft || (fa ? 'تنها ۱ عدد باقی‌مانده' : 'Only 1 remaining')) : dict.pdp.inStock;
   return <div className="w-full lg:w-[45%] flex flex-col">
     <span className="text-xs font-bold mb-6">{category === 'original' ? dict.plp.filters.original : category === 'highcopy' ? dict.plp.filters.highCopy : dict.plp.filters.custom}</span>
     <h1 className="font-serif text-2xl sm:text-3xl md:text-5xl leading-tight mb-5">{watch.name}</h1>
@@ -29,12 +34,15 @@ export function ProductInfo({ lang, dict, watch, requestedVariantId }: { lang: s
     <div className="bg-gray-50 border border-gray-100 p-4 sm:p-6 mb-6">
       <p className="text-sm text-gray-600 leading-7 whitespace-pre-wrap mb-5">{watch.description}</p>
       {watch.features && <p className="text-sm leading-7 whitespace-pre-wrap mb-5">{watch.features}</p>}
-      {category === 'custom' ? <Link href={`/${lang}/concierge`} className="block bg-ariwatch-black text-white text-center p-4 text-sm">{dict.pdp.requestModel}</Link> :
-        <><button type="button" disabled={stock < 1} onClick={() => { if (addToCart(watch, variantId || undefined)) { setAdded(true); setTimeout(() => setAdded(false), 2000); } }} className="w-full bg-ariwatch-black text-white p-4 text-sm disabled:opacity-40">{added ? (fa ? 'به سبد اضافه شد' : 'Added to cart') : dict.pdp.addToCart}</button>
-          {stock < 1 && <StockAlertButton key={variantId || 'base'} watchId={watch.id} variantId={variantId || undefined} lang={lang} dict={dict} />}</>}
+      {category === 'custom' ? <Link href={conciergeHref} className="block bg-ariwatch-black text-white text-center p-4 text-sm">{dict.pdp.requestModel}</Link> :
+        stock < 1 ? <><button type="button" disabled className="w-full bg-ariwatch-black text-white p-4 text-sm disabled:opacity-40">{dict.pdp.addToCart}</button>
+          <StockAlertButton key={variantId || 'base'} watchId={watch.id} variantId={variantId || undefined} lang={lang} dict={dict} /></> :
+        conciergeOnly ? <><Link href={conciergeHref} className="block bg-ariwatch-black text-white text-center p-4 text-sm">{dict.pdp.inquireOrder || (fa ? 'استعلام موجودی و ثبت سفارش' : 'INQUIRE & ORDER')}</Link>
+          {dict.pdp.conciergeHighValueNote && <p className="mt-3 text-xs text-gray-500 leading-6">{dict.pdp.conciergeHighValueNote}</p>}</> :
+        <button type="button" onClick={() => { if (addToCart(watch, variantId || undefined)) { setAdded(true); setTimeout(() => setAdded(false), 2000); } }} className="w-full bg-ariwatch-black text-white p-4 text-sm">{added ? (fa ? 'به سبد اضافه شد' : 'Added to cart') : dict.pdp.addToCart}</button>}
       <CollectionActions id={watch.id} lang={lang} />
     </div>
-    <div className="flex flex-wrap justify-between gap-2 border-b border-gray-200 py-4 text-sm"><span>{dict.pdp.availability}</span><span className={stock > 0 ? 'text-green-700' : 'text-red-700'}>{stock > 0 ? dict.pdp.inStock : (fa ? 'ناموجود' : 'Out of stock')}</span></div>
+    <div className="flex flex-wrap justify-between gap-2 border-b border-gray-200 py-4 text-sm"><span>{dict.pdp.availability}</span><span className={availabilityClass}>{availabilityLabel}</span></div>
     <div className="flex flex-wrap justify-between gap-2 border-b border-gray-200 py-4 text-sm"><span>{dict.pdp.delivery}</span><span>{category === 'original' ? (dict.pdp.shippingTimeOriginal || dict.pdp.shippingTime) : category === 'highcopy' ? (dict.pdp.shippingTimeHighCopy || dict.pdp.shippingTime) : (dict.pdp.shippingTimeCustom || dict.pdp.shippingTime)}</span></div>
   </div>;
 }

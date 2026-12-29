@@ -1,10 +1,16 @@
 const { test } = require('node:test'), assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs'), path = require('node:path'), Module = require('node:module'), ts = require('typescript');
+const { readFileSync, existsSync } = require('node:fs'), path = require('node:path'), Module = require('node:module'), ts = require('typescript');
 const cache = new Map();
+function resolveTs(fromFile, specifier) {
+  const base = path.resolve(path.dirname(fromFile), specifier);
+  if (existsSync(base + '.ts')) return base + '.ts';
+  if (existsSync(path.join(base, 'index.ts'))) return path.join(base, 'index.ts');
+  return base;
+}
 function load(filename) {
   if (cache.has(filename)) return cache.get(filename).exports;
   const instance = new Module(filename); instance.filename = filename; cache.set(filename, instance);
-  instance.require = id => id.startsWith('.') ? load(path.resolve(path.dirname(filename), id) + '.ts') : require(id);
+  instance.require = id => id.startsWith('.') ? load(resolveTs(filename, id)) : require(id);
   instance._compile(ts.transpileModule(readFileSync(filename, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, filename);
   return instance.exports;
 }
@@ -44,4 +50,40 @@ test('guest collection storage validates IDs, deduplicates, and limits compariso
   const values = [id, black, blue, '79176cba-79df-42ea-8aa2-28ff43fb9f21'];
   assert.deepEqual(collections.toggleId(values, 'new', 4), values);
   assert.equal(collections.toggleId(values, id, 4).length, 3);
+});
+test('luxury availability routes >100M originals to concierge and shows scarcity only at stock 1', () => {
+  const highValue = { ...watch, category: 'original', price: 250_000_000, variants: [] };
+  const direct = { ...watch, category: 'original', price: 85_000_000, variants: [] };
+  const custom = { ...watch, category: 'custom', price: 50_000_000, variants: [] };
+  const copy = { ...watch, category: 'highcopy', price: 120_000_000, variants: [] };
+  assert.equal(pricing.requiresConciergeOrder(custom, 50_000_000), true);
+  assert.equal(pricing.requiresConciergeOrder(highValue, 250_000_000), true);
+  assert.equal(pricing.requiresConciergeOrder(direct, 85_000_000), false);
+  assert.equal(pricing.requiresConciergeOrder(copy, 120_000_000), false);
+  assert.equal(pricing.watchAvailability(custom, 0, 50_000_000), 'inquiry');
+  assert.equal(pricing.watchAvailability(highValue, 1, 250_000_000), 'inquiry');
+  assert.equal(pricing.watchAvailability(highValue, 0, 250_000_000), 'out_of_stock');
+  assert.equal(pricing.watchAvailability(direct, 1, 85_000_000), 'only_one_left');
+  assert.equal(pricing.watchAvailability(direct, 2, 85_000_000), 'in_stock');
+  assert.equal(pricing.watchAvailability(direct, 0, 85_000_000), 'out_of_stock');
+  assert.equal(pricing.watchAvailability(copy, 1, 120_000_000), 'only_one_left');
+  assert.equal(pricing.watchAvailability(copy, 5, 120_000_000), 'in_stock');
+});
+test('high-value originals at stock 1 pass catalog health without low_stock warning', () => {
+  const { evaluateWatchHealth } = load(path.resolve(__dirname, '../services/catalog/productHealthRules.ts'));
+  const base = {
+    id, name: 'Omega Seamaster', category: 'original', status: 'published',
+    description: 'Authentic Omega Seamaster Diver 300M timepiece with full set.',
+    imageUrl: '/resourses/watch.jpg', sku: 'OMG-300',
+    features: '42mm steel case, sapphire crystal',
+    metaTitle: 'Omega Seamaster', metaDescription: 'Buy Omega Seamaster at AriWatch.',
+    variants: [], salePrice: null, saleStartsAt: null, saleEndsAt: null,
+  };
+  const luxuryOne = evaluateWatchHealth({ ...base, price: 250_000_000, stockQuantity: 1 });
+  assert.equal(luxuryOne.issues.some(i => i.code === 'low_stock'), false);
+  assert.equal(luxuryOne.score, 100);
+  const luxuryZero = evaluateWatchHealth({ ...base, price: 250_000_000, stockQuantity: 0 });
+  assert.equal(luxuryZero.issues.some(i => i.code === 'out_of_stock'), true);
+  const directTwo = evaluateWatchHealth({ ...base, price: 85_000_000, stockQuantity: 2 });
+  assert.equal(directTwo.issues.some(i => i.code === 'low_stock'), true);
 });

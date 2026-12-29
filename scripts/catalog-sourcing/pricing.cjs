@@ -117,7 +117,8 @@ function buildPricedWatch(seedItem, extracted, fx, options = {}) {
   const sku = buildSku(seedItem);
   const imageFilename = buildImageFilename(sku, extracted.imageExt);
   const category = ['original', 'highcopy', 'custom'].includes(seedItem.category) ? seedItem.category : 'original';
-  const stockQuantity = Number.isInteger(seedItem.stockQuantity) && seedItem.stockQuantity >= 0 ? seedItem.stockQuantity : 5;
+  const defaultStock = category === 'original' && priceToman > 100_000_000 ? 1 : 2;
+  const stockQuantity = Number.isInteger(seedItem.stockQuantity) && seedItem.stockQuantity >= 0 ? seedItem.stockQuantity : defaultStock;
 
   const comparisons = [];
   const dealerUsd = extracted.dealerUsd || null;

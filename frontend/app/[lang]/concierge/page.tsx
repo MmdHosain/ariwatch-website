@@ -1,8 +1,10 @@
 import { getDictionary } from "../../dictionaries";
 import { ConciergeForm } from "../../../components/concierge/ConciergeForm";
 
-export default async function ConciergePage({ params }: { params: Promise<{ lang: string }> }) {
+export default async function ConciergePage({ params, searchParams }: { params: Promise<{ lang: string }>; searchParams: Promise<{ model?: string | string[] }> }) {
   const { lang: requestedLang } = await params;
+  const rawModel = (await searchParams)?.model;
+  const initialModel = typeof rawModel === 'string' ? rawModel.slice(0, 200) : '';
   const lang = requestedLang === "en" ? "en" : "fa";
   const dict = await getDictionary(lang);
   const isFa = lang === 'fa';
@@ -32,7 +34,7 @@ export default async function ConciergePage({ params }: { params: Promise<{ lang
         
         {/* Form Section */}
         <div className="w-full lg:w-2/3 bg-white p-5 sm:p-8 md:p-16 border border-gray-100 shadow-sm">
-           <ConciergeForm lang={lang} dict={dict} isFa={isFa} />
+           <ConciergeForm lang={lang} dict={dict} isFa={isFa} initialModel={initialModel} />
         </div>
       </div>
     </div>

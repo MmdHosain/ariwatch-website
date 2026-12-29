@@ -1,6 +1,6 @@
 import type { WatchDraft } from '../../components/admin/watchFormModel';
 import { Watch } from '../../types';
-import { productStock } from './pricing';
+import { productStock, requiresConciergeOrder } from './pricing';
 import {
   createIssue,
   draftToPreviewWatch,
@@ -20,6 +20,7 @@ export function evaluateWatchHealth(watch: Watch, now = Date.now()): WatchHealth
   const priceOk = typeof watch.price === 'number' && Number.isFinite(watch.price) && watch.price > 0;
   const stock = productStock(watch);
   const isCustom = watch.category === 'custom';
+  const isInquiryOnly = requiresConciergeOrder(watch, watch.price ?? null);
   const stockOk = isCustom || stock > 0;
   const featuresOk = Boolean(watch.features?.trim());
   const skuOk = Boolean(watch.sku?.trim()) || (watch.variants?.length ?? 0) > 0;
@@ -68,7 +69,7 @@ export function evaluateWatchHealth(watch: Watch, now = Date.now()): WatchHealth
     issues.push(createIssue('out_of_stock', 'error', 'inventory', 'ناموجود', 'Out of stock',
       'موجودی محصول صفر است و دکمه خرید در سایت غیرفعال نمایش داده می‌شود.',
       'Stock is 0, so customers cannot add this watch to their cart.'));
-  } else if (!isCustom && stock <= 3) {
+  } else if (!isCustom && !isInquiryOnly && stock <= 3) {
     issues.push(createIssue('low_stock', 'warning', 'inventory', 'موجودی کم', 'Low stock',
       `تنها ${stock.toLocaleString('fa-IR')} عدد در انبار باقی مانده است.`,
       `Only ${stock.toLocaleString('en-US')} units left in stock.`));

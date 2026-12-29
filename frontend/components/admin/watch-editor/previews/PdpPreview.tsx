@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Watch } from '../../../../types';
 import { formatPrice } from '../../../../services/format';
-import { selectedPrice } from '../../../../services/catalog/pricing';
+import { selectedPrice, requiresConciergeOrder, watchAvailability } from '../../../../services/catalog/pricing';
 import { categoryBadgeLabel, PreviewImage } from './PreviewShared';
 
 export function PdpPreview({
@@ -31,6 +31,11 @@ export function PdpPreview({
   const stock = activeVariant?.stockQuantity ?? watch.stockQuantity;
   const pricing = selectedPrice(watch, activeVariant?.id || undefined, previewNow);
   const category = watch.category || 'original';
+  const conciergeOnly = requiresConciergeOrder(watch, pricing.price);
+  const availability = watchAvailability(watch, stock, pricing.price);
+  const availabilityClass = availability === 'out_of_stock' ? 'text-red-700' : availability === 'inquiry' ? 'text-ariwatch-black font-medium' : availability === 'only_one_left' ? 'text-amber-700 font-medium' : 'text-green-700';
+  const availabilityLabel = availability === 'out_of_stock' ? (isFa ? 'ناموجود' : 'Out of stock') : availability === 'inquiry' ? (dict?.pdp?.availableOnInquiry || (isFa ? 'قابل سفارش با استعلام' : 'Available upon inquiry')) : availability === 'only_one_left' ? (dict?.pdp?.onlyOneLeft || (isFa ? 'تنها ۱ عدد باقی‌مانده' : 'Only 1 remaining')) : (dict?.pdp?.inStock || (isFa ? 'موجود' : 'In Stock'));
+  const deliveryLabel = category === 'original' ? (dict?.pdp?.shippingTimeOriginal || dict?.pdp?.shippingTime) : category === 'highcopy' ? (dict?.pdp?.shippingTimeHighCopy || dict?.pdp?.shippingTime) : (dict?.pdp?.shippingTimeCustom || dict?.pdp?.shippingTime);
   const badge = categoryBadgeLabel(category, dict);
   const locale = isFa ? 'fa-IR' : 'en-US';
   const displayName = watch.name || (isFa ? 'نام ساعت شما' : 'Your watch name');
@@ -38,8 +43,8 @@ export function PdpPreview({
   return (
     <div className="bg-white border border-gray-200 rounded p-4 space-y-5">
       <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
-        <div className="sm:col-span-6 aspect-[4/5] bg-ariwatch-cream border border-gray-100 overflow-hidden flex items-center justify-center">
-          <PreviewImage imageUrl={watch.imageUrl} alt={displayName} isFa={isFa} className="w-full h-full object-cover" />
+        <div className="sm:col-span-6 aspect-[4/5] bg-white p-4 border border-gray-100 overflow-hidden flex items-center justify-center">
+          <PreviewImage imageUrl={watch.imageUrl} alt={displayName} isFa={isFa} className="w-full h-full object-contain" />
         </div>
 
         <div className="sm:col-span-6 flex flex-col">
@@ -98,8 +103,21 @@ export function PdpPreview({
               <div className="bg-ariwatch-black text-white text-center py-2.5 text-xs">
                 {dict?.pdp?.requestModel || (isFa ? 'درخواست این مدل' : 'Request this model')}
               </div>
+            ) : stock < 1 ? (
+              <div className="w-full bg-ariwatch-black text-white text-center py-2.5 text-xs opacity-40">
+                {dict?.pdp?.addToCart || (isFa ? 'افزودن به سبد خرید' : 'Add to cart')}
+              </div>
+            ) : conciergeOnly ? (
+              <>
+                <div className="bg-ariwatch-black text-white text-center py-2.5 text-xs">
+                  {dict?.pdp?.inquireOrder || (isFa ? 'استعلام موجودی و ثبت سفارش' : 'INQUIRE & ORDER')}
+                </div>
+                {dict?.pdp?.conciergeHighValueNote && (
+                  <p className="text-[11px] text-gray-500 leading-5">{dict.pdp.conciergeHighValueNote}</p>
+                )}
+              </>
             ) : (
-              <div className={`w-full bg-ariwatch-black text-white text-center py-2.5 text-xs ${stock < 1 ? 'opacity-40' : ''}`}>
+              <div className="w-full bg-ariwatch-black text-white text-center py-2.5 text-xs">
                 {dict?.pdp?.addToCart || (isFa ? 'افزودن به سبد خرید' : 'Add to cart')}
               </div>
             )}
@@ -107,17 +125,11 @@ export function PdpPreview({
 
           <div className="flex justify-between border-b border-gray-200 py-2 text-xs">
             <span>{dict?.pdp?.availability || (isFa ? 'وضعیت موجودی' : 'Availability')}</span>
-            <span className={category === 'custom' || stock > 0 ? 'text-green-700' : 'text-red-700'}>
-              {category === 'custom'
-                ? isFa ? 'سفارش اختصاصی' : 'Custom'
-                : stock > 0
-                  ? `${dict?.pdp?.inStock || (isFa ? 'موجود' : 'In Stock')} (${stock.toLocaleString(locale)})`
-                  : isFa ? 'ناموجود' : 'Out of stock'}
-            </span>
+            <span className={availabilityClass}>{availabilityLabel}</span>
           </div>
           <div className="flex justify-between border-b border-gray-200 py-2 text-xs">
             <span>{dict?.pdp?.delivery || (isFa ? 'ارسال' : 'Delivery')}</span>
-            <span>{dict?.pdp?.shippingTime || (isFa ? '۳ تا ۵ روز کاری' : '3–5 business days')}</span>
+            <span>{deliveryLabel || (isFa ? 'هماهنگی زمان تحویل پس از ثبت سفارش (ارسال بیمه‌شده)' : 'Scheduled insured delivery after order confirmation')}</span>
           </div>
         </div>
       </div>

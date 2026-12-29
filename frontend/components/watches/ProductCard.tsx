@@ -22,7 +22,7 @@ export function ProductCard({ lang, dict, isFa, watch }: { lang: string; dict: a
         <p className="text-xs text-gray-500 mb-3 line-clamp-1">{watch.description}</p>
         <p className="text-sm font-bold">{!!watch.variants?.length && <span className="font-normal me-1">{isFa ? 'از' : 'From'}</span>}{formatPrice(pricing.price, lang)}</p>
         {pricing.onSale && <del className="text-xs text-gray-500">{formatPrice(pricing.originalPrice, lang)}</del>}
-        {productStock(watch) < 1 && <p className="mt-2 text-xs text-red-700">{isFa ? 'ناموجود' : 'Out of stock'}</p>}
+        {category !== 'custom' && productStock(watch) < 1 && <p className="mt-2 text-xs text-red-700">{isFa ? 'ناموجود' : 'Out of stock'}</p>}
       </div>
     </Link>
     <CollectionActions id={watch.id} lang={lang} />

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { apiRequest } from "../../services/api";
-export function ConciergeForm({ lang, dict, isFa }: { lang: string; dict: any; isFa: boolean }) {
+export function ConciergeForm({ lang, dict, isFa, initialModel }: { lang: string; dict: any; isFa: boolean; initialModel?: string }) {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -29,7 +29,7 @@ export function ConciergeForm({ lang, dict, isFa }: { lang: string; dict: any; i
       <label className="flex flex-col gap-2 text-xs font-bold">{dict.concierge.formName}<input name="name" required minLength={2} maxLength={100} autoComplete="name" className={inputClass} /></label>
       <label className="flex flex-col gap-2 text-xs font-bold">{dict.concierge.formEmail}<input name="email" required type="email" maxLength={254} autoComplete="email" dir="ltr" className={inputClass} /></label>
     </div>
-    <label className="flex flex-col gap-2 text-xs font-bold">{dict.concierge.formModel}<input name="model" required minLength={2} maxLength={200} className={inputClass} /></label>
+    <label className="flex flex-col gap-2 text-xs font-bold">{dict.concierge.formModel}<input name="model" defaultValue={initialModel || ''} required minLength={2} maxLength={200} className={inputClass} /></label>
     <label className="flex flex-col gap-2 text-xs font-bold">{dict.concierge.formMessage}<textarea name="message" required minLength={10} maxLength={2000} rows={4} className={inputClass} /></label>
     <button disabled={loading} className="bg-ariwatch-black text-white px-10 py-4 text-xs font-bold w-full md:w-fit md:self-end disabled:opacity-50">{loading ? (isFa ? 'در حال ارسال…' : 'Submitting…') : dict.concierge.submit}</button>
   </form>;
