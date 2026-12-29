@@ -16,6 +16,10 @@ const MINIMAL_JPEG = Buffer.from([
 test('pricing converts USD MSRP to Toman, applies margin and rounding, and builds comparisons', () => {
   assert.equal(roundToman(2_235_600_000, 100_000), 2_235_600_000);
   assert.equal(roundToman(2_235_650_000, 100_000), 2_235_700_000);
+  assert.equal(roundToman(2_346_100_000, 'auto'), 2_350_000_000);
+  assert.equal(roundToman(584_000_000, 'auto'), 585_000_000);
+  assert.equal(roundToman(246_800_000, 'auto'), 247_000_000);
+  assert.equal(roundToman(32_200_000, 'auto'), 32_000_000);
   const fx = {
     primarySource: 'tgju',
     fetchedAt: '2026-12-27 12:00:00',
@@ -51,6 +55,9 @@ test('pricing converts USD MSRP to Toman, applies margin and rounding, and build
   assert.equal(priced.dealerToman, Math.round(6708 * 286_650));
   assert.equal(priced.usdtBenchmarkToman, Math.round(7800 * 291_247));
   assert.equal(priced.comparisons.length, 2);
+  assert.equal(priced.description.includes('مبنای قیمت‌گذاری'), false);
+  assert.equal(priced.description.includes('MSRP'), false);
+  assert.equal(priced.description.includes('نرخ دلار'), false);
   assert.ok(priced.dealerDiffToman > 0);
   assert.ok(priced.dealerDiffPercent > 0);
 });

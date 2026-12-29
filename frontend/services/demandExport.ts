@@ -89,7 +89,7 @@ export function buildSourcingSeedJson(report: DemandReport): string {
     sku: makeSku(item.brand, item.reference),
     name: `${item.modelNameFa} | ${item.brand} ${item.modelNameEn}`,
     category: 'original',
-    stockQuantity: 2,
+    stockQuantity: 5,
     officialUrl: item.officialUrl,
     descriptionFa: `ساعت اورجینال ${item.modelNameFa} (رفرنس ${item.reference}). ${item.demandReasonFa}. عرضه با ضمانت اصالت AriWatch.`,
     descriptionEn: `Original ${item.brand} ${item.modelNameEn} (Ref. ${item.reference}). ${item.demandReasonEn}.`,

@@ -63,8 +63,21 @@ function parseUsdAmount(raw) {
   return Number.isFinite(num) && num > 0 ? num : null;
 }
 
+async function fetchWithRetry(url, opts, transport) {
+  let lastErr;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      return await transport(url, opts);
+    } catch (err) {
+      lastErr = err;
+      if (attempt === 0) await new Promise(r => setTimeout(r, 800));
+    }
+  }
+  throw lastErr;
+}
+
 async function fetchText(url, transport) {
-  const res = await transport(url, { headers: HEADERS, signal: AbortSignal.timeout(15_000) });
+  const res = await fetchWithRetry(url, { headers: HEADERS, signal: AbortSignal.timeout(15_000) }, transport);
   if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${url}`);
   return res.text();
 }
@@ -73,7 +86,7 @@ async function downloadVerifiedImage(imageUrl, transport) {
   if (!imageUrl || !/^https:\/\//i.test(imageUrl)) {
     throw new Error(`Invalid HTTPS image URL: ${imageUrl}`);
   }
-  const res = await transport(imageUrl, { headers: HEADERS, signal: AbortSignal.timeout(20_000) });
+  const res = await fetchWithRetry(imageUrl, { headers: HEADERS, signal: AbortSignal.timeout(20_000) }, transport);
   if (!res.ok) throw new Error(`HTTP ${res.status} downloading image ${imageUrl}`);
   const bytes = Buffer.from(await res.arrayBuffer());
   if (bytes.length < 100 || bytes.length > MAX_IMAGE_BYTES) {
@@ -107,8 +120,21 @@ async function extractWatchFromPrestigeTime(brand, reference, transport = fetch)
   const dealerUsd = parseUsdAmount(offerPrice);
 
   const ogMatch = html.match(/property="og:image"[^>]*content="([^"]+)"/i) || html.match(/content="([^"]+)"[^>]*property="og:image"/i);
-  const imageUrl = (ogMatch && ogMatch[1]) || (typeof ld.image === 'string' ? ld.image : Array.isArray(ld.image) ? ld.image[0] : '');
-  const { imageBytes, imageExt } = await downloadVerifiedImage(imageUrl, transport);
+  const rawImageUrl = (ogMatch && ogMatch[1]) || (typeof ld.image === 'string' ? ld.image : Array.isArray(ld.image) ? ld.image[0] : '');
+  let imageUrl = rawImageUrl;
+  let downloaded;
+  if (/_main(\.(?:jpg|jpeg|png|webp))$/i.test(rawImageUrl)) {
+    const hdUrl = rawImageUrl.replace(/_main(\.(?:jpg|jpeg|png|webp))$/i, '$1');
+    try {
+      downloaded = await downloadVerifiedImage(hdUrl, transport);
+      imageUrl = hdUrl;
+    } catch {
+      downloaded = await downloadVerifiedImage(rawImageUrl, transport);
+    }
+  } else {
+    downloaded = await downloadVerifiedImage(rawImageUrl, transport);
+  }
+  const { imageBytes, imageExt } = downloaded;
 
   return {
     source: 'PrestigeTime',
@@ -126,4 +152,4 @@ async function extractWatchFromPrestigeTime(brand, reference, transport = fetch)
   };
 }
 
-module.exports = { detectImageExtension, extractWatchFromPrestigeTime, parseJsonLdProduct };
+module.exports = { detectImageExtension, extractWatchFromPrestigeTime, parseJsonLdProduct, fetchText, downloadVerifiedImage };

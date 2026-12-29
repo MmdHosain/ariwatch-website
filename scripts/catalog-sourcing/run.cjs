@@ -4,7 +4,7 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { fetchLiveFxRates } = require('./fx.cjs');
-const { extractWatchFromPrestigeTime } = require('./extractors/prestigetime.cjs');
+const { extractWatch } = require('./extractors/multiSource.cjs');
 const { buildPricedWatch } = require('./pricing.cjs');
 const { writeBundleOutputs } = require('./bundle.cjs');
 const { publishCatalog } = require('./publisher.cjs');
@@ -21,7 +21,7 @@ function parseArgs(argv) {
     agentKey: process.env.ARIWATCH_AGENT_KEY || '',
     mode: 'bulk',
     margin: 0,
-    round: 100_000,
+    round: 'auto',
     usdRate: null,
   };
   for (let i = 0; i < argv.length; i++) {
@@ -36,14 +36,14 @@ function parseArgs(argv) {
       case '--agent-key': args.agentKey = next; break;
       case '--mode': args.mode = next; break;
       case '--margin': args.margin = Number(next); break;
-      case '--round': args.round = Number(next); break;
+      case '--round': args.round = next === 'auto' ? 'auto' : Number(next); break;
       case '--usd-rate': args.usdRate = Number(next); break;
       default: throw new Error(`Unknown flag: ${flag}`);
     }
   }
   if (!args.seed) throw new Error('Usage: node scripts/catalog-sourcing/run.cjs --seed <path> [--out <dir>] [--publish] [--api-url <url>] [--mode bulk|rest] [--margin <pct>] [--round <toman>] [--usd-rate <toman>]');
   if (!Number.isFinite(args.margin) || args.margin < -50 || args.margin > 500) throw new Error('Invalid --margin percentage');
-  if (!Number.isFinite(args.round) || args.round < 1) throw new Error('Invalid --round value');
+  if (args.round !== 'auto' && (!Number.isFinite(args.round) || args.round < 1)) throw new Error('Invalid --round value');
   return args;
 }
 
@@ -80,7 +80,7 @@ async function main() {
 
   console.log(`2/4 Extracting ${list.length} original watch(es) and verifying packshot images...`);
   const items = await mapWithConcurrency(list, 2, async (entry, idx) => {
-    const extracted = await extractWatchFromPrestigeTime(entry.brand, entry.reference);
+    const extracted = await extractWatch(entry);
     const priced = buildPricedWatch(entry, extracted, fx, {
       marginPercent: args.margin,
       roundTo: args.round,

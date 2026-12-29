@@ -3,9 +3,26 @@
 const MAX_WATCH_PRICE_TOMAN = 1_000_000_000_000;
 const MAX_COMPARISON_PRICE_TOMAN = 10_000_000_000;
 
-function roundToman(amount, roundTo = 100_000) {
+function roundLuxuryToman(amount) {
   if (!Number.isFinite(amount) || amount <= 0) {
     throw new Error(`Invalid Toman amount to round: ${amount}`);
+  }
+  const step = amount < 50_000_000
+    ? 500_000
+    : amount < 300_000_000
+      ? 1_000_000
+      : amount < 1_500_000_000
+        ? 5_000_000
+        : 10_000_000;
+  return roundToman(amount, step);
+}
+
+function roundToman(amount, roundTo = 'auto') {
+  if (!Number.isFinite(amount) || amount <= 0) {
+    throw new Error(`Invalid Toman amount to round: ${amount}`);
+  }
+  if (roundTo === 'auto' || roundTo === undefined || roundTo === null) {
+    return roundLuxuryToman(amount);
   }
   const step = Number.isFinite(roundTo) && roundTo > 1 ? Math.round(roundTo) : 1;
   const rounded = step > 1 ? Math.round(amount / step) * step : Math.round(amount);
@@ -53,12 +70,10 @@ function clampText(text, max) {
   return String(text || '').trim().slice(0, max);
 }
 
-function buildDescription(seedItem, baseUsd, fxRate, marginPercent, priceToman, fxSource) {
+function buildDescription(seedItem) {
   const introFa = seedItem.descriptionFa || `ساعت مچی اورجینال ${seedItem.brand} مدل ${seedItem.reference} همراه با جعبه، مدارک و گارانتی بین‌المللی معتبر.`;
   const introEn = seedItem.descriptionEn || `Authentic ${seedItem.brand} timepiece (Ref. ${seedItem.reference}) supplied with original box, papers, and international warranty.`;
-  const marginNote = marginPercent > 0 ? ` (+${marginPercent}% margin)` : '';
-  const pricingLine = `مبنای قیمت‌گذاری: قیمت رسمی MSRP $${formatNum(baseUsd)} × نرخ دلار ${formatNum(fxRate)} تومان (${fxSource})${marginNote} = ${formatNum(priceToman)} تومان.`;
-  return clampText(`${introFa}\n\n${introEn}\n\n${pricingLine}`, 5000);
+  return clampText([introFa, introEn].filter(Boolean).join('\n\n'), 5000);
 }
 
 function buildFeatures(seedItem, extracted) {
@@ -89,7 +104,7 @@ function pushComparison(list, entry) {
 
 function buildPricedWatch(seedItem, extracted, fx, options = {}) {
   const marginPercent = Number(options.marginPercent || 0);
-  const roundTo = options.roundTo === undefined ? 100_000 : Number(options.roundTo);
+  const roundTo = options.roundTo === undefined ? 'auto' : options.roundTo;
   const currency = (seedItem.currency || extracted.currency || 'USD').toUpperCase();
   const fxRate = fx && fx.ratesToman && fx.ratesToman[currency];
   if (!(fxRate > 0)) throw new Error(`Missing FX rate for currency ${currency}`);
@@ -102,14 +117,14 @@ function buildPricedWatch(seedItem, extracted, fx, options = {}) {
   const sku = buildSku(seedItem);
   const imageFilename = buildImageFilename(sku, extracted.imageExt);
   const category = ['original', 'highcopy', 'custom'].includes(seedItem.category) ? seedItem.category : 'original';
-  const stockQuantity = Number.isInteger(seedItem.stockQuantity) && seedItem.stockQuantity >= 0 ? seedItem.stockQuantity : 2;
+  const stockQuantity = Number.isInteger(seedItem.stockQuantity) && seedItem.stockQuantity >= 0 ? seedItem.stockQuantity : 5;
 
   const comparisons = [];
   const dealerUsd = extracted.dealerUsd || null;
   const dealerToman = dealerUsd ? roundToman(dealerUsd * fxRate, 1) : null;
   if (dealerToman && extracted.productUrl) {
     pushComparison(comparisons, {
-      source: 'PrestigeTime (US Dealer USD->IRT)',
+      source: `${extracted.source || 'Global Dealer'} (USD->IRT)`,
       url: extracted.productUrl,
       priceToman: dealerToman,
       note: `$${formatNum(dealerUsd)} × ${formatNum(fxRate)}`,
@@ -139,7 +154,7 @@ function buildPricedWatch(seedItem, extracted, fx, options = {}) {
     brand: seedItem.brand,
     reference: seedItem.reference,
     name: clampText(seedItem.name || extracted.rawTitle, 255),
-    description: buildDescription(seedItem, baseUsd, fxRate, marginPercent, priceToman, fx.primarySource),
+    description: buildDescription(seedItem),
     features: buildFeatures(seedItem, extracted),
     category,
     stockQuantity,
@@ -163,4 +178,4 @@ function buildPricedWatch(seedItem, extracted, fx, options = {}) {
   };
 }
 
-module.exports = { roundToman, buildSku, buildImageFilename, buildPricedWatch };
+module.exports = { roundToman, roundLuxuryToman, buildSku, buildImageFilename, buildPricedWatch };

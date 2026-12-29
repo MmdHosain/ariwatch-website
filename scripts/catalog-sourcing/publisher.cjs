@@ -12,7 +12,7 @@ async function readJsonSafe(res) {
 }
 
 async function requestJson(url, options, transport) {
-  const res = await transport(url, { ...options, signal: AbortSignal.timeout(30_000) });
+  const res = await transport(url, { ...options, signal: AbortSignal.timeout(60_000) });
   const data = await readJsonSafe(res);
   if (!res.ok) {
     throw new Error(`HTTP ${res.status} on ${options.method || 'GET'} ${url}: ${data.error || JSON.stringify(data)}`);
@@ -33,7 +33,7 @@ async function publishBulk(base, authHeaders, workbookBuffer, imagesZipBuffer, t
     method: 'POST',
     headers: authHeaders,
     body: form,
-    signal: AbortSignal.timeout(60_000),
+    signal: AbortSignal.timeout(120_000),
   });
   const preview = await readJsonSafe(previewRes);
   if (!previewRes.ok) {

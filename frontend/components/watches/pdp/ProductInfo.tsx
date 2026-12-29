@@ -34,7 +34,7 @@ export function ProductInfo({ lang, dict, watch, requestedVariantId }: { lang: s
           {stock < 1 && <StockAlertButton key={variantId || 'base'} watchId={watch.id} variantId={variantId || undefined} lang={lang} dict={dict} />}</>}
       <CollectionActions id={watch.id} lang={lang} />
     </div>
-    <div className="flex flex-wrap justify-between gap-2 border-b border-gray-200 py-4 text-sm"><span>{dict.pdp.availability}</span><span className={stock > 0 ? 'text-green-700' : 'text-red-700'}>{stock > 0 ? `${dict.pdp.inStock} (${stock.toLocaleString(fa ? 'fa-IR' : 'en-US')})` : (fa ? 'ناموجود' : 'Out of stock')}</span></div>
-    <div className="flex flex-wrap justify-between gap-2 border-b border-gray-200 py-4 text-sm"><span>{dict.pdp.delivery}</span><span>{dict.pdp.shippingTime}</span></div>
+    <div className="flex flex-wrap justify-between gap-2 border-b border-gray-200 py-4 text-sm"><span>{dict.pdp.availability}</span><span className={stock > 0 ? 'text-green-700' : 'text-red-700'}>{stock > 0 ? dict.pdp.inStock : (fa ? 'ناموجود' : 'Out of stock')}</span></div>
+    <div className="flex flex-wrap justify-between gap-2 border-b border-gray-200 py-4 text-sm"><span>{dict.pdp.delivery}</span><span>{category === 'original' ? (dict.pdp.shippingTimeOriginal || dict.pdp.shippingTime) : category === 'highcopy' ? (dict.pdp.shippingTimeHighCopy || dict.pdp.shippingTime) : (dict.pdp.shippingTimeCustom || dict.pdp.shippingTime)}</span></div>
   </div>;
 }
