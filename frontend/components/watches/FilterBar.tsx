@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-export function FilterBar({ lang, dict, isFa, currentCategory, currentSort = "featured", query = "", focusSearch = false, onQueryChange }: {
+export function FilterBar({ lang, dict, isFa, currentCategory, currentSort = "featured", query = "", focusSearch = false, hasHighCopy = true, hasCustom = true, onQueryChange }: {
   lang: string;
   dict: any;
   isFa: boolean;
@@ -11,16 +11,11 @@ export function FilterBar({ lang, dict, isFa, currentCategory, currentSort = "fe
   currentSort?: string;
   query?: string;
   focusSearch?: boolean;
+  hasHighCopy?: boolean;
+  hasCustom?: boolean;
   onQueryChange?: (query: string) => void;
 }) {
   const router = useRouter();
-  const filters = [
-    { id: "all", label: dict.plp.filters.all },
-    { id: "original", label: dict.plp.filters.original },
-    { id: "highcopy", label: dict.plp.filters.highCopy },
-    { id: "custom", label: dict.plp.filters.custom },
-  ];
-
   const catalogUrl = (category: string, sort: string) => {
     const params = new URLSearchParams();
     if (category !== "all") params.set("category", category);
@@ -29,6 +24,15 @@ export function FilterBar({ lang, dict, isFa, currentCategory, currentSort = "fe
     const suffix = params.toString();
     return `/${lang}/watches${suffix ? `?${suffix}` : ""}`;
   };
+
+  const filters = [
+    { id: "all", label: dict.plp.filters.all, href: catalogUrl("all", currentSort) },
+    { id: "original", label: dict.plp.filters.original, href: catalogUrl("original", currentSort) },
+    ...(hasHighCopy || currentCategory === "highcopy"
+      ? [{ id: "highcopy", label: dict.plp.filters.highCopy, href: catalogUrl("highcopy", currentSort) }]
+      : []),
+    { id: "custom", label: dict.plp.filters.custom, href: hasCustom ? catalogUrl("custom", currentSort) : `/${lang}/concierge` },
+  ];
 
   return (
     <div className="mb-10">
@@ -44,7 +48,7 @@ export function FilterBar({ lang, dict, isFa, currentCategory, currentSort = "fe
       <div className="flex flex-col md:flex-row justify-between items-center border-y border-gray-200 py-4 gap-4">
         <nav aria-label={isFa ? "دسته‌بندی ساعت‌ها" : "Watch categories"} className="flex gap-6 overflow-x-auto w-full md:w-auto pb-2 md:pb-0 scrollbar-hide">
           {filters.map((filter) => (
-            <Link key={filter.id} href={catalogUrl(filter.id, currentSort)} aria-current={currentCategory === filter.id ? "page" : undefined} className={`text-[10px] md:text-xs font-bold tracking-widest uppercase whitespace-nowrap transition-colors py-2 md:pb-1 ${currentCategory === filter.id ? "text-ariwatch-red border-b border-ariwatch-red" : "text-ariwatch-gray hover:text-ariwatch-black"}`}>
+            <Link key={filter.id} href={filter.href} aria-current={currentCategory === filter.id ? "page" : undefined} className={`text-[10px] md:text-xs font-bold tracking-widest uppercase whitespace-nowrap transition-colors py-2 md:pb-1 ${currentCategory === filter.id ? "text-ariwatch-red border-b border-ariwatch-red" : "text-ariwatch-gray hover:text-ariwatch-black"}`}>
               {filter.label}
             </Link>
           ))}

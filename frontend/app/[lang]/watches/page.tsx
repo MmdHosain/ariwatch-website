@@ -36,9 +36,23 @@ export default async function WatchesPage({
   if (currentSort !== "featured") retryParams.set("sort", currentSort);
   if (query) retryParams.set("q", query);
   let watches: Watch[] = [];
+  let allWatches: Watch[] = [];
   let failed = false;
-  try { watches = await apiRequest<Watch[]>(`/api/watches${query ? `?q=${encodeURIComponent(query)}` : ''}`); }
-  catch { failed = true; }
+  try {
+    if (query) {
+      const [filtered, full] = await Promise.all([
+        apiRequest<Watch[]>(`/api/watches?q=${encodeURIComponent(query)}`),
+        apiRequest<Watch[]>('/api/watches').catch(() => [] as Watch[]),
+      ]);
+      watches = filtered;
+      allWatches = full.length ? full : filtered;
+    } else {
+      watches = await apiRequest<Watch[]>('/api/watches');
+      allWatches = watches;
+    }
+  } catch { failed = true; }
+  const hasHighCopy = allWatches.some(w => (w.category || 'original') === 'highcopy');
+  const hasCustom = allWatches.some(w => (w.category || 'original') === 'custom');
 
   return (
     <div className="w-full min-h-screen bg-white pt-20 md:pt-32 pb-16 md:pb-24">
@@ -53,7 +67,7 @@ export default async function WatchesPage({
             <a href={`/${lang}/watches${retryParams.size ? `?${retryParams.toString()}` : ""}`} className="inline-block mt-5 text-ariwatch-red underline">{isFa ? "تلاش دوباره" : "Try again"}</a>
           </div>
         ) : (
-          <CatalogBrowser key={`${lang}:${currentCategory}:${currentSort}:${query}`} lang={lang} dict={dict} watches={watches} currentCategory={currentCategory} initialQuery={query} currentSort={currentSort} focusSearch={searchParams.search === "1"} />
+          <CatalogBrowser key={`${lang}:${currentCategory}:${currentSort}:${query}`} lang={lang} dict={dict} watches={watches} currentCategory={currentCategory} initialQuery={query} currentSort={currentSort} focusSearch={searchParams.search === "1"} hasHighCopy={hasHighCopy} hasCustom={hasCustom} />
         )}
       </div>
     </div>

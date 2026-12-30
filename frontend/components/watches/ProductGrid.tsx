@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ProductCard } from "./ProductCard";
 import { Watch } from "../../types";
 import { displayPrice } from "../../services/catalog/pricing";
+import { sortFeaturedWatches } from "../../services/catalog/merchandising";
 import { OriginalRequestWidget } from "./OriginalRequestWidget";
 
 export function ProductGrid({ lang, dict, isFa, watches, currentCategory, query = "", currentSort = "featured", now = Date.now() }: {
@@ -14,13 +15,14 @@ export function ProductGrid({ lang, dict, isFa, watches, currentCategory, query 
   currentSort?: string;
   now?: number;
 }) {
-  const displayWatches = watches.filter((watch) =>
+  let displayWatches = watches.filter((watch) =>
     currentCategory === "all" || (watch.category || "original") === currentCategory,
   );
 
   if (currentSort === "price-asc") displayWatches.sort((a, b) => (displayPrice(a, now).price ?? 0) - (displayPrice(b, now).price ?? 0));
   else if (currentSort === "price-desc") displayWatches.sort((a, b) => (displayPrice(b, now).price ?? 0) - (displayPrice(a, now).price ?? 0));
   else if (currentSort === "name-asc") displayWatches.sort((a, b) => a.name.localeCompare(b.name, isFa ? "fa" : "en"));
+  else displayWatches = sortFeaturedWatches(displayWatches, now);
 
   if (displayWatches.length === 0) {
     return (

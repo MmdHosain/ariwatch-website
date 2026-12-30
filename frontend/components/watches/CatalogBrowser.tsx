@@ -9,8 +9,8 @@ import { ProductGrid } from './ProductGrid';
 import { useCatalogClock } from '../../hooks/useCatalogClock';
 import { trackWatchSearch } from '../../services/demand';
 import { OriginalRequestWidget } from './OriginalRequestWidget';
-export function CatalogBrowser({ lang, dict, watches, currentCategory, currentSort, initialQuery, focusSearch }: {
-  lang: string; dict: any; watches: Watch[]; currentCategory: string; currentSort: string; initialQuery: string; focusSearch: boolean;
+export function CatalogBrowser({ lang, dict, watches, currentCategory, currentSort, initialQuery, focusSearch, hasHighCopy = false, hasCustom = false }: {
+  lang: string; dict: any; watches: Watch[]; currentCategory: string; currentSort: string; initialQuery: string; focusSearch: boolean; hasHighCopy?: boolean; hasCustom?: boolean;
 }) {
   const [query, setQuery] = useState(initialQuery), [results, setResults] = useState(watches);
   const [loading, setLoading] = useState(false), [error, setError] = useState('');
@@ -49,9 +49,11 @@ export function CatalogBrowser({ lang, dict, watches, currentCategory, currentSo
     }, 180);
     return () => { clearTimeout(timer); if (trackTimer) clearTimeout(trackTimer); version.current++; };
   }, [query, currentCategory, fa]);
+  const showHighCopy = Boolean(hasHighCopy || results.some(w => (w.category || 'original') === 'highcopy'));
+  const showCustom = Boolean(hasCustom || results.some(w => (w.category || 'original') === 'custom'));
   return <>
     <nav className="flex justify-end gap-5 mb-5 text-sm"><Link className="underline" href={`/${lang}/wishlist`}>{fa ? 'علاقه‌مندی‌ها' : 'Saved watches'}</Link><Link className="underline" href={`/${lang}/compare`}>{fa ? 'مقایسه' : 'Compare'}</Link></nav>
-    <FilterBar lang={lang} dict={dict} isFa={fa} currentCategory={currentCategory} currentSort={currentSort} query={query} focusSearch={focusSearch} onQueryChange={setQuery} />
+    <FilterBar lang={lang} dict={dict} isFa={fa} currentCategory={currentCategory} currentSort={currentSort} query={query} focusSearch={focusSearch} hasHighCopy={showHighCopy} hasCustom={showCustom} onQueryChange={setQuery} />
     {loading && <p role="status" className="text-xs text-gray-500 mb-4">{fa ? 'در حال جست‌وجو…' : 'Searching…'}</p>}
     {(error || collectionError) && <p role="alert" className="mb-5 p-4 bg-red-50 text-red-700 text-sm">{error || collectionError}</p>}
     <ProductGrid lang={lang} dict={dict} isFa={fa} watches={results} currentCategory={currentCategory} currentSort={currentSort} query={query} now={now} />
