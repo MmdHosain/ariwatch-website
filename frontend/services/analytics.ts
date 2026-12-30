@@ -6,6 +6,8 @@ export type AnalyticsEventType =
   | 'add_to_cart'
   | 'begin_checkout'
   | 'concierge_submit'
+  | 'whatsapp_click'
+  | 'telegram_click'
   | 'outbound_click';
 
 const VISITOR_KEY = 'ariwatch_vid';

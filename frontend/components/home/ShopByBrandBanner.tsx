@@ -12,7 +12,7 @@ export function ShopByBrandBanner({ lang, dict }: { lang: string; dict: any }) {
         </p>
         <div className="flex flex-wrap justify-center gap-4">
           <Link
-            href={`/${lang}/watches?category=original`}
+            href={`/${lang}/brands`}
             className="border border-ariwatch-black bg-white px-7 py-3 text-xs font-bold tracking-widest uppercase hover:bg-ariwatch-black hover:text-white transition-colors"
           >
             {dict.header?.mega?.originalBrands || "ORIGINAL BRANDS"}

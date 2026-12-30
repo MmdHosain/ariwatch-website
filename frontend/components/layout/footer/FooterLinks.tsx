@@ -3,16 +3,17 @@ import { DEFAULT_STOREFRONT_CONFIG, type FooterConfig } from "../../../services/
 
 export function FooterLinks({ lang, dict, config }: { lang: string; dict: any; config?: FooterConfig }) {
   const cfg = config || DEFAULT_STOREFRONT_CONFIG.footer;
+  const fa = lang === "fa";
   const groups = [
     {
       key: "collection",
       enabled: cfg.showCollectionCol,
       title: `${dict.footer.theCollection} +`,
       links: [
-        [`/${lang}/watches?q=women`, dict.footer.womenWatches],
-        [`/${lang}/watches?q=men`, dict.footer.menWatches],
-        [`/${lang}/watches?q=classic`, dict.footer.classic],
-        [`/${lang}/watches?q=sport`, dict.footer.sport],
+        [`/${lang}/brands`, fa ? "همه برندها" : "All Brands"],
+        [`/${lang}/brands/omega`, fa ? "ساعت‌های امگا" : "Omega Watches"],
+        [`/${lang}/brands/rolex`, fa ? "ساعت‌های رولکس" : "Rolex Watches"],
+        [`/${lang}/watches?category=original`, fa ? "ساعت‌های اورجینال" : "Original Watches"],
       ],
     },
     {
@@ -20,9 +21,9 @@ export function FooterLinks({ lang, dict, config }: { lang: string; dict: any; c
       enabled: cfg.showFindCol,
       title: `${dict.footer.findAriwatch} +`,
       links: [
+        [`/${lang}/brands`, fa ? "خرید بر اساس برند" : "Shop by Brand"],
         [`/${lang}/watches`, dict.footer.shopByStyle],
-        [`/${lang}/watches`, dict.footer.shopByColour],
-        [`/${lang}/watches`, dict.footer.shopByStrap],
+        [`/${lang}/compare`, fa ? "مقایسه ساعت‌ها" : "Compare Watches"],
         [`/${lang}/support#size-guide`, dict.footer.sizeGuide],
       ],
     },

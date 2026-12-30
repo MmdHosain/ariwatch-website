@@ -2,6 +2,19 @@ import { getDictionary } from "../../dictionaries";
 import { CatalogBrowser } from "../../../components/watches/CatalogBrowser";
 import { apiRequest } from "../../../services/api";
 import { Watch } from "../../../types";
+import { watchesCatalogMetadata } from "../../../services/seo";
+
+export async function generateMetadata({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ lang: string }>;
+  searchParams: Promise<{ category?: string; q?: string }>;
+}) {
+  const [{ lang: requestedLang }, sp] = await Promise.all([params, searchParams]);
+  const lang = requestedLang === "en" ? "en" : "fa";
+  return watchesCatalogMetadata(lang, { category: sp.category, query: sp.q });
+}
 
 export default async function WatchesPage({
   params,

@@ -3,33 +3,20 @@
 export interface AnalyticsSummary {
   realtime: { activeVisitors: number; activeSessions: number };
   totals: {
-    pageViews: number;
-    uniqueVisitors: number;
-    sessions: number;
-    watchViews: number;
-    addToCart: number;
-    beginCheckout: number;
-    conciergeSubmits: number;
-    orders: number;
+    pageViews: number; uniqueVisitors: number; sessions: number; watchViews: number;
+    addToCart: number; beginCheckout: number; conciergeSubmits: number;
+    consultationClicks?: number; orders: number;
   };
   daily: { date: string; pageViews: number; uniqueVisitors: number }[];
   topPages: { path: string; views: number; visitors: number }[];
-  topWatches: { watchId: string; name: string; category: string; views: number; addToCart: number }[];
+  topWatches: { watchId: string; name: string; category: string; views: number; addToCart: number; consultations?: number }[];
   sources: { source: string; views: number; visitors: number }[];
   devices: { mobile: number; desktop: number; tablet: number };
   browsers: { browser: string; count: number }[];
   recentVisits: {
-    id: string;
-    eventType: string;
-    visitorShortId: string;
-    authenticated: boolean;
-    path: string;
-    lang: string;
-    source: string;
-    deviceType: string;
-    browser: string;
-    country: string;
-    createdAt: string;
+    id: string; eventType: string; visitorShortId: string; authenticated: boolean;
+    path: string; lang: string; source: string; deviceType: string;
+    browser: string; country: string; createdAt: string;
   }[];
   range: { from: string; to: string; days: number };
   truncated: boolean;
@@ -40,6 +27,7 @@ export function AnalyticsCharts({ data, fa }: { data: AnalyticsSummary; fa: bool
   const funnel = [
     { label: fa ? 'بازدیدکنندگان یکتا' : 'Unique visitors', value: data.totals.uniqueVisitors, color: 'bg-[#1a1a1a]' },
     { label: fa ? 'مشاهده صفحه ساعت' : 'Watch views', value: data.totals.watchViews, color: 'bg-gray-700' },
+    { label: fa ? 'کلیک مشاوره' : 'Consultations', value: data.totals.consultationClicks || 0, color: 'bg-emerald-600' },
     { label: fa ? 'افزودن به سبد' : 'Add to cart', value: data.totals.addToCart, color: 'bg-[#c8102e]/80' },
     { label: fa ? 'سفارش پرداخت‌شده' : 'Paid orders', value: data.totals.orders, color: 'bg-[#c8102e]' },
   ];
@@ -116,6 +104,7 @@ export function AnalyticsCharts({ data, fa }: { data: AnalyticsSummary; fa: bool
                   </div>
                   <div className="text-end shrink-0 text-xs tabular-nums">
                     <div>{num(w.views)} {fa ? 'بازدید' : 'views'}</div>
+                    <div className="text-emerald-700">{num(w.consultations || 0)} {fa ? 'مشاوره' : 'consult'}</div>
                     <div className="text-[#c8102e]">{num(w.addToCart)} {fa ? 'سبد' : 'cart'}</div>
                   </div>
                 </div>

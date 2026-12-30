@@ -62,16 +62,12 @@ export class AnalyticsService {
     const allSessions = new Set<string>();
     const dailyMap = buildDailyBuckets(start, end);
     const pagesMap = new Map<string, { views: number; visitors: Set<string> }>();
-    const watchMap = new Map<string, { views: number; addToCart: number }>();
+    const watchMap = new Map<string, { views: number; addToCart: number; consultations: number }>();
     const sourceMap = new Map<string, { views: number; visitors: Set<string> }>();
     const browserMap = new Map<string, number>();
     const devices = { mobile: 0, desktop: 0, tablet: 0 };
 
-    let pageViews = 0;
-    let watchViews = 0;
-    let addToCart = 0;
-    let beginCheckout = 0;
-    let conciergeSubmits = 0;
+    let pageViews = 0, watchViews = 0, addToCart = 0, beginCheckout = 0, conciergeSubmits = 0, consultationClicks = 0;
 
     for (const row of rows) {
       allVisitors.add(row.visitorHash);
@@ -102,14 +98,20 @@ export class AnalyticsService {
       if (row.eventType === 'watch_view') {
         watchViews++;
         if (row.watchId) {
-          const w = watchMap.get(row.watchId) || { views: 0, addToCart: 0 };
+          const w = watchMap.get(row.watchId) || { views: 0, addToCart: 0, consultations: 0 };
           w.views++; watchMap.set(row.watchId, w);
         }
       } else if (row.eventType === 'add_to_cart') {
         addToCart++;
         if (row.watchId) {
-          const w = watchMap.get(row.watchId) || { views: 0, addToCart: 0 };
+          const w = watchMap.get(row.watchId) || { views: 0, addToCart: 0, consultations: 0 };
           w.addToCart++; watchMap.set(row.watchId, w);
+        }
+      } else if (row.eventType === 'whatsapp_click' || row.eventType === 'telegram_click') {
+        consultationClicks++;
+        if (row.watchId) {
+          const w = watchMap.get(row.watchId) || { views: 0, addToCart: 0, consultations: 0 };
+          w.consultations++; watchMap.set(row.watchId, w);
         }
       } else if (row.eventType === 'begin_checkout') {
         beginCheckout++;
@@ -119,7 +121,7 @@ export class AnalyticsService {
     }
 
     const topWatchIds = Array.from(watchMap.entries())
-      .sort((a, b) => b[1].views - a[1].views || b[1].addToCart - a[1].addToCart)
+      .sort((a, b) => b[1].views - a[1].views || b[1].consultations - a[1].consultations || b[1].addToCart - a[1].addToCart)
       .slice(0, 10)
       .map(([id]) => id);
     const watches = topWatchIds.length
@@ -140,6 +142,7 @@ export class AnalyticsService {
         addToCart,
         beginCheckout,
         conciergeSubmits,
+        consultationClicks,
         orders: ordersCount,
       },
       daily: Array.from(dailyMap.entries()).map(([date, v]) => ({
@@ -160,6 +163,7 @@ export class AnalyticsService {
           category: info?.category || 'original',
           views: stats.views,
           addToCart: stats.addToCart,
+          consultations: stats.consultations,
         };
       }),
       sources: Array.from(sourceMap.entries())

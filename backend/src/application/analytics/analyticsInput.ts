@@ -8,6 +8,8 @@ export const ANALYTICS_EVENT_TYPES = [
   'add_to_cart',
   'begin_checkout',
   'concierge_submit',
+  'whatsapp_click',
+  'telegram_click',
   'outbound_click',
 ] as const;
 

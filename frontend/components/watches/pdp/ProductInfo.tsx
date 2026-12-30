@@ -9,7 +9,9 @@ import { useSaleClock } from '../../../hooks/useSaleClock';
 import { useCart } from '../../../context/CartContext';
 import { CollectionActions } from '../../collections/CollectionActions';
 import { StockAlertButton } from '../StockAlertButton';
-export function ProductInfo({ lang, dict, watch, requestedVariantId }: { lang: string; dict: any; isFa: boolean; watch: Watch; requestedVariantId?: string }) {
+import { ProductConsultActions } from './ProductConsultActions';
+import type { ProductConsultationConfig } from '../../../services/catalog/consultation';
+export function ProductInfo({ lang, dict, watch, requestedVariantId, consultation, pageBaseUrl }: { lang: string; dict: any; isFa: boolean; watch: Watch; requestedVariantId?: string; consultation?: ProductConsultationConfig; pageBaseUrl?: string }) {
   const fa = lang === 'fa', category = watch.category || 'original', variants = watch.variants || [];
   const [variantId, setVariantId] = useState(initialVariantId(watch, requestedVariantId));
   const [added, setAdded] = useState(false);
@@ -19,6 +21,9 @@ export function ProductInfo({ lang, dict, watch, requestedVariantId }: { lang: s
   const conciergeOnly = requiresConciergeOrder(watch, pricing.price);
   const availability = watchAvailability(watch, stock, pricing.price);
   const conciergeHref = `/${lang}/concierge?model=${encodeURIComponent(watch.name)}`;
+  const activeSku = variant?.sku || watch.sku;
+  const variantLabel = variant ? `${variant.label}${variant.color ? ` / ${variant.color}` : ''}` : undefined;
+  const activeUrl = pageBaseUrl ? `${pageBaseUrl}${variant ? `?variant=${encodeURIComponent(variant.id)}` : ''}` : '';
   const availabilityClass = availability === 'out_of_stock' ? 'text-red-700' : availability === 'inquiry' ? 'text-ariwatch-black font-medium' : availability === 'only_one_left' ? 'text-amber-700 font-medium' : 'text-green-700';
   const availabilityLabel = availability === 'out_of_stock' ? (fa ? 'ناموجود' : 'Out of stock') : availability === 'inquiry' ? (dict.pdp.availableOnInquiry || (fa ? 'قابل سفارش با استعلام' : 'Available upon inquiry')) : availability === 'only_one_left' ? (dict.pdp.onlyOneLeft || (fa ? 'تنها ۱ عدد باقی‌مانده' : 'Only 1 remaining')) : dict.pdp.inStock;
   return <div className="w-full lg:w-[45%] flex flex-col">
@@ -40,6 +45,7 @@ export function ProductInfo({ lang, dict, watch, requestedVariantId }: { lang: s
         conciergeOnly ? <><Link href={conciergeHref} className="block bg-ariwatch-black text-white text-center p-4 text-sm">{dict.pdp.inquireOrder || (fa ? 'استعلام موجودی و ثبت سفارش' : 'INQUIRE & ORDER')}</Link>
           {dict.pdp.conciergeHighValueNote && <p className="mt-3 text-xs text-gray-500 leading-6">{dict.pdp.conciergeHighValueNote}</p>}</> :
         <button type="button" onClick={() => { if (addToCart(watch, variantId || undefined)) { setAdded(true); setTimeout(() => setAdded(false), 2000); } }} className="w-full bg-ariwatch-black text-white p-4 text-sm">{added ? (fa ? 'به سبد اضافه شد' : 'Added to cart') : dict.pdp.addToCart}</button>}
+      <ProductConsultActions watchId={watch.id} watchName={watch.name} sku={activeSku} variantLabel={variantLabel} pageUrl={activeUrl} lang={lang} dict={dict} consultation={consultation} />
       <CollectionActions id={watch.id} lang={lang} />
     </div>
     <div className="flex flex-wrap justify-between gap-2 border-b border-gray-200 py-4 text-sm"><span>{dict.pdp.availability}</span><span className={availabilityClass}>{availabilityLabel}</span></div>

@@ -14,6 +14,12 @@ import { InstagramPosts } from "../../components/home/InstagramPosts";
 import { watchService } from "../../services/watch.service";
 import { getStorefrontSettings } from "../../services/store-settings";
 import { getStorefrontMediaFiles } from "../../services/storefront-media";
+import { homeJsonLd, homeMetadata, safeJsonLd } from "../../services/seo";
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
+  const { lang: requestedLang } = await params;
+  return homeMetadata(requestedLang === "en" ? "en" : "fa");
+}
 
 export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
   const { lang: requestedLang } = await params;
@@ -22,9 +28,16 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const [watches, settings, mediaFiles] = await Promise.all([watchService.getAll(), getStorefrontSettings(), getStorefrontMediaFiles()]);
   const isFa = lang === 'fa';
   const sf = settings.storefront;
+  const socialUrls = [
+    sf.footer.showInstagram ? sf.footer.instagramUrl : '',
+    sf.footer.showTelegram ? sf.footer.telegramUrl : '',
+    sf.footer.showBale ? sf.footer.baleUrl : '',
+    sf.footer.showRubika ? sf.footer.rubikaUrl : '',
+  ].filter(Boolean);
 
   return (
     <div className="flex flex-col w-full">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(homeJsonLd(lang, socialUrls)) }} />
       <HeroSection lang={lang} dict={dict} isFa={isFa} heroStyle={settings.heroStyle} config={sf.hero} mediaFiles={mediaFiles} />
       <div className="relative z-10 bg-white shadow-[0_-25px_60px_rgba(0,0,0,0.3)]">
         <BuyingPathsSection lang={lang} dict={dict} isFa={isFa} config={sf.buyingPaths} />

@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import type { Metadata, Viewport } from "next";
+import type { Viewport } from "next";
 import "../globals.css";
 import { getDictionary } from "../dictionaries";
 import { Header } from "../../components/layout/Header";
@@ -10,11 +10,12 @@ import { ScrollRevealObserver } from "../../components/ui/ScrollRevealObserver";
 import { CartProvider } from "../../context/CartContext";
 import { CollectionProvider } from "../../context/CollectionContext";
 import { getStorefrontSettings } from "../../services/store-settings";
+import { homeMetadata } from "../../services/seo";
 
-export const metadata: Metadata = {
-  title: "ARIWATCH | Luxury Watches",
-  description: "Original, High Copy and Custom Order Watches",
-};
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
+  const { lang: requestedLang } = await params;
+  return homeMetadata(requestedLang === "en" ? "en" : "fa");
+}
 
 export const viewport: Viewport = {
   width: "device-width",

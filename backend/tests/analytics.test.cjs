@@ -76,6 +76,16 @@ test('analytics collect, privacy hashing, bot/admin filtering, dashboard summary
   assert.equal(r3.status, 202);
   assert.equal(r3.data.recorded, true);
 
+  for (const eventType of ['whatsapp_click', 'telegram_click']) {
+    const r = await req('/api/analytics/collect', {
+      method: 'POST',
+      headers: { 'user-agent': mobileUa, 'cf-ipcountry': 'IR' },
+      body: { eventType, path: `/fa/watches/${watch.id}`, watchId: watch.id, lang: 'fa', visitorId: 'visitor-alpha-1', sessionId: 'sess-alpha-1' },
+    });
+    assert.equal(r.status, 202);
+    assert.equal(r.data.recorded, true);
+  }
+
   const ignoredAdmin = await req('/api/analytics/collect', {
     method: 'POST',
     headers: { 'user-agent': desktopUa },
@@ -91,7 +101,7 @@ test('analytics collect, privacy hashing, bot/admin filtering, dashboard summary
   assert.equal(ignoredBot.data.recorded, false);
 
   const stored = (await pg.query('SELECT visitor_hash, event_type, device_type, browser, country, referrer_host, utm_source FROM analytics_events')).rows;
-  assert.equal(stored.length, 3);
+  assert.equal(stored.length, 5);
   assert.ok(stored.every(row => /^[0-9a-f]{64}$/.test(row.visitor_hash)));
 
   assert.equal((await req('/api/admin/analytics')).status, 401);
@@ -106,11 +116,15 @@ test('analytics collect, privacy hashing, bot/admin filtering, dashboard summary
   assert.equal(summary.data.totals.uniqueVisitors, 2);
   assert.equal(summary.data.totals.watchViews, 1);
   assert.equal(summary.data.totals.addToCart, 1);
+  assert.equal(summary.data.totals.consultationClicks, 2);
   assert.equal(summary.data.topWatches[0].name, 'Tissot PRX Powermatic');
   assert.equal(summary.data.topWatches[0].views, 1);
   assert.equal(summary.data.topWatches[0].addToCart, 1);
+  assert.equal(summary.data.topWatches[0].consultations, 2);
   assert.equal(summary.data.devices.mobile, 2);
-  assert.equal(summary.data.recentVisits.length, 3);
+  assert.equal(summary.data.recentVisits.length, 5);
+  assert.ok(summary.data.recentVisits.some(v => v.eventType === 'whatsapp_click'));
+  assert.ok(summary.data.recentVisits.some(v => v.eventType === 'telegram_click'));
 
   const adminRes = await req('/api/admin/analytics?days=1', { role: 'admin' });
   assert.equal(adminRes.status, 200);

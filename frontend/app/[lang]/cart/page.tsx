@@ -1,5 +1,11 @@
 import { getDictionary } from "../../dictionaries";
 import { CartView } from "../../../components/cart/CartView";
+import { privatePageMetadata } from "../../../services/seo";
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
+  const { lang: requestedLang } = await params;
+  return privatePageMetadata(requestedLang === "en" ? "en" : "fa", "سبد خرید", "Shopping Cart");
+}
 
 export default async function CartPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang: requestedLang } = await params;

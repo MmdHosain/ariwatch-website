@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { LookbookConfig } from "../../services/store-settings";
 import { SmartBackgroundVideo } from "../ui/SmartBackgroundVideo";
 import { PlayPauseIcon } from "../ui/PlayPauseIcon";
+import { getBrandBySlug } from "../../services/catalog/brands";
 
 export function LookbookRightCol({
   lang,
@@ -96,7 +97,11 @@ export function LookbookRightCol({
           </p>
           {cfg.showDetailsLink && (
             <Link
-              href={`/${lang}/watches?q=${encodeURIComponent(current.query)}`}
+              href={
+                getBrandBySlug(current.query)
+                  ? `/${lang}/brands/${getBrandBySlug(current.query)!.slug}`
+                  : `/${lang}/watches?q=${encodeURIComponent(current.query)}`
+              }
               className="inline-block pt-2 text-xs text-[#1a1a1a] border-b border-gray-300 pb-0.5 hover:text-[#c8102e] hover:border-[#c8102e] transition-colors"
             >
               {dict.lookbook.details}

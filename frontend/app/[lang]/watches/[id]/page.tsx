@@ -5,7 +5,8 @@ import { ProductInfo } from "../../../../components/watches/pdp/ProductInfo";
 import { ProductSpecs } from "../../../../components/watches/pdp/ProductSpecs";
 import { RelatedWatches } from "../../../../components/watches/pdp/RelatedWatches";
 import { notFound } from "next/navigation";
-import { watchMetadata, watchJsonLd, safeJsonLd } from "../../../../services/seo";
+import { watchMetadata, watchJsonLd, safeJsonLd, siteUrl } from "../../../../services/seo";
+import { getStorefrontSettings } from "../../../../services/store-settings";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string; id: string }> }) {
   const { lang: requestedLang,id } = await params;
@@ -24,13 +25,24 @@ export default async function ProductDetailPage({
   const query = await searchParams;
   const requestedVariantId = typeof query.variant === 'string' ? query.variant : undefined;
   const lang = requestedLang === "en" ? "en" : "fa";
-  const dict = await getDictionary(lang);
+  const [dict, watch, settings] = await Promise.all([
+    getDictionary(lang),
+    watchService.getById(id),
+    getStorefrontSettings(),
+  ]);
   const isFa = lang === 'fa';
-  const watch = await watchService.getById(id);
 
   if (!watch) {
     notFound();
   }
+
+  const consultation = {
+    showWhatsapp: settings.storefront.header.showWhatsapp,
+    whatsappUrl: settings.storefront.header.whatsappUrl,
+    showTelegram: settings.storefront.footer.showTelegram,
+    telegramUrl: settings.storefront.footer.telegramUrl,
+  };
+  const pageBaseUrl = `${siteUrl()}/${lang}/watches/${watch.id}`;
 
   return (
     <div className="w-full min-h-screen bg-white pt-20 md:pt-32 pb-16 md:pb-24">
@@ -39,7 +51,16 @@ export default async function ProductDetailPage({
         {/* Core Product Layout */}
         <div className="flex flex-col lg:flex-row gap-8 md:gap-12 lg:gap-20 mb-14 md:mb-20">
           <ProductGallery watch={watch} isFa={isFa} />
-          <ProductInfo key={`${watch.id}:${requestedVariantId || ''}`} lang={lang} dict={dict} isFa={isFa} watch={watch} requestedVariantId={requestedVariantId} />
+          <ProductInfo
+            key={`${watch.id}:${requestedVariantId || ''}`}
+            lang={lang}
+            dict={dict}
+            isFa={isFa}
+            watch={watch}
+            requestedVariantId={requestedVariantId}
+            consultation={consultation}
+            pageBaseUrl={pageBaseUrl}
+          />
         </div>
 
         {/* Extended Details */}

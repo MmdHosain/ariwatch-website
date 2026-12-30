@@ -1,5 +1,18 @@
 import Link from "next/link";
 
+function editorialHref(lang: string, key?: string): string {
+  if (key === "cartier" || key === "rolex" || key === "omega") {
+    return `/${lang}/brands/${key}`;
+  }
+  if (key === "patek") {
+    return `/${lang}/concierge?model=${encodeURIComponent("Patek Philippe")}`;
+  }
+  if (key === "swatch") {
+    return `/${lang}/concierge?model=${encodeURIComponent("Omega Swatch")}`;
+  }
+  return `/${lang}/brands`;
+}
+
 export function EditorialText({
   activeSlide,
   discoverText,
@@ -25,7 +38,7 @@ export function EditorialText({
       </p>
       {discoverText && (
         <Link
-          href={`/${lang}/watches`}
+          href={editorialHref(lang, activeSlide.key)}
           className="text-xs font-bold text-[#1a1a1a] border-b border-gray-400 pb-1 self-start hover:text-[#c8102e] hover:border-[#c8102e] transition-colors"
         >
           {discoverText}

@@ -11,6 +11,8 @@ const EVENT_LABELS: Record<string, { fa: string; en: string; cls: string }> = {
   add_to_cart: { fa: 'افزودن به سبد', en: 'Add to cart', cls: 'bg-amber-50 text-amber-800' },
   begin_checkout: { fa: 'شروع پرداخت', en: 'Checkout', cls: 'bg-purple-50 text-purple-700' },
   concierge_submit: { fa: 'سفارش اختصاصی', en: 'Concierge', cls: 'bg-emerald-50 text-emerald-700' },
+  whatsapp_click: { fa: 'مشاوره واتساپ', en: 'WhatsApp', cls: 'bg-emerald-50 text-emerald-700' },
+  telegram_click: { fa: 'مشاوره تلگرام', en: 'Telegram', cls: 'bg-sky-50 text-sky-700' },
   outbound_click: { fa: 'کلیک خروجی', en: 'Outbound', cls: 'bg-gray-100 text-gray-600' },
 };
 

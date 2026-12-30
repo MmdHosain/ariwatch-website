@@ -6,6 +6,7 @@ import { getPublicApiBaseUrl } from "../../services/api";
 import { DEFAULT_STOREFRONT_CONFIG, type LookbookConfig } from "../../services/store-settings";
 import { buildStorefrontVideoSources } from "../../services/storefront-media";
 import { LookbookRightCol } from "./LookbookRightCol";
+import { getBrandBySlug } from "../../services/catalog/brands";
 
 const PAIRED_MEDIA = [
   { wrist: "/resourses/photo-1547996160-81dfa63595aa.jpg", product: "/resourses/photo-1522312346375-d1a52e2b99b3.jpg" },
@@ -53,6 +54,10 @@ export function CategorisedLookbook({
 
   const title = (isFa ? cfg.customTitleFa : cfg.customTitleEn) || dict.lookbook.title;
   const current = slides[activeIdx % slides.length];
+  const matchedBrand = getBrandBySlug(current.query);
+  const currentHref = matchedBrand
+    ? `/${lang}/brands/${matchedBrand.slug}`
+    : `/${lang}/watches?q=${encodeURIComponent(current.query)}`;
   const media = PAIRED_MEDIA[activeIdx % PAIRED_MEDIA.length];
   const canPlayVideo = cfg.showVideo && !videoFailed;
   const toggleVideo = () => setPaused((prev) => !prev);
@@ -102,7 +107,7 @@ export function CategorisedLookbook({
               <img src={media.wrist} alt={current.title} className="w-full h-full object-cover" />
               {cfg.showBagButton && (
                 <Link
-                  href={`/${lang}/watches?q=${encodeURIComponent(current.query)}`}
+                  href={currentHref}
                   aria-label={dict.lookbook.cta}
                   className="absolute bottom-5 right-5 w-10 h-10 rounded-full bg-white shadow-md flex items-center justify-center text-ariwatch-black hover:scale-105 transition-transform"
                 >

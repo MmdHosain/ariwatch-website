@@ -66,7 +66,7 @@ export function BrandStoryTeaser({
             {title}
           </h2>
           <div className="inline-flex flex-wrap items-center justify-center gap-y-1 border-b border-gray-300 pb-2">
-            <Link href={`/${lang}/watches?category=original`} className="text-[10px] md:text-xs font-bold tracking-[0.18em] text-[#1a1a1a] uppercase hover:text-[#c8102e]">
+            <Link href={`/${lang}/brands`} className="text-[10px] md:text-xs font-bold tracking-[0.18em] text-[#1a1a1a] uppercase hover:text-[#c8102e]">
               {dict.header?.mega?.originalBrands || 'ORIGINAL BRANDS'}
             </Link>
             <span className="mx-2 text-gray-400">/</span>

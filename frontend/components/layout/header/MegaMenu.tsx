@@ -24,8 +24,8 @@ export function buildMegaSections(lang: string, dict: any, config: HeaderConfig)
       href: `/${lang}/watches`,
       items: [
         { label: m.allWatches || "ALL WATCHES", href: `/${lang}/watches` },
-        { label: m.men || "MEN", href: `/${lang}/watches?q=men` },
-        { label: m.women || "WOMEN", href: `/${lang}/watches?q=women` },
+        { label: lang === "fa" ? "همه برندها" : "ALL BRANDS", href: `/${lang}/brands` },
+        { label: lang === "fa" ? "امگا" : "OMEGA", href: `/${lang}/brands/omega` },
         { label: m.compareWatches || "COMPARE WATCHES", href: `/${lang}/compare` },
       ],
     },
@@ -48,8 +48,9 @@ export function buildMegaSections(lang: string, dict: any, config: HeaderConfig)
       href: `/${lang}/watches?category=original`,
       items: [
         { label: m.allOriginal || "ALL ORIGINAL WATCHES", href: `/${lang}/watches?category=original` },
-        { label: m.originalMen || "ORIGINAL MEN", href: `/${lang}/watches?category=original&q=men` },
-        { label: m.originalWomen || "ORIGINAL WOMEN", href: `/${lang}/watches?category=original&q=women` },
+        { label: lang === "fa" ? "همه برندها" : "ALL BRANDS", href: `/${lang}/brands` },
+        { label: lang === "fa" ? "امگا" : "OMEGA", href: `/${lang}/brands/omega` },
+        { label: lang === "fa" ? "رولکس" : "ROLEX", href: `/${lang}/brands/rolex` },
         { label: m.originalOrder || "CUSTOM ORIGINAL", href: `/${lang}/concierge` },
       ],
     },
